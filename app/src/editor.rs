@@ -222,16 +222,21 @@ const KIND_WIDTH: f32 = 96.0;
 
 /// The contact's picture in a circle, or a circle with its initials when it has none.
 fn avatar(ui: &mut egui::Ui, state: &mut AppState, c: &Contact) {
-    let size = egui::vec2(PICTURE, PICTURE);
+    circle(ui, state, c, PICTURE);
+}
+
+/// The contact's round picture, or its initials, this wide.
+pub(crate) fn circle(ui: &mut egui::Ui, state: &AppState, c: &Contact, across: f32) {
+    let size = egui::vec2(across, across);
     if let Some(texture) = c.photo.as_ref().and_then(|photo| state.picture(ui.ctx(), photo)) {
-        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(PICTURE / 2.0).alt_text("The contact's picture"));
+        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(across / 2.0).alt_text("The contact's picture"));
         return;
     }
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "The contact's picture"));
     let palette = crate::theme::of(ui);
-    ui.painter().circle_filled(rect.center(), PICTURE / 2.0, palette.capsule);
-    let font = egui::FontId::proportional(PICTURE * 0.4);
+    ui.painter().circle_filled(rect.center(), across / 2.0, palette.capsule);
+    let font = egui::FontId::proportional(across * 0.4);
     ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, initials(c), font, palette.secondary);
 }
 

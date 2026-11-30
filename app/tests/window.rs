@@ -2215,13 +2215,17 @@ fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     // That was Mario's last number that can be opened: on to the next contact with one. Ana's is answered already.
     harness.get_by_label("+1 212 555 0134");
     key(&mut harness, egui::Key::Y);
-    harness.get_by_label_contains("Nothing left to check: 3 on WhatsApp, 2 not, 1 can't be opened.");
+    harness.get_by_label("Nothing left to check");
+    harness.get_by_label("3 on WhatsApp, 2 not, 1 can't be opened.");
     picture(&mut harness, "check-done.png");
+    key(&mut harness, egui::Key::ArrowLeft);
+    harness.get_by_label("Zoe Smith");
     key(&mut harness, egui::Key::ArrowLeft);
     harness.get_by_label("Ana Lizano");
     // The answers are there at the next start, and by number: Ana has Mario's.
     let harness = check_view(egui::Theme::Dark, &dir);
     harness.get_by_label("5 of 6 numbers checked");
+    harness.get_by_label("Nothing left to check");
 }
 
 #[test]
@@ -2460,4 +2464,52 @@ fn the_answer_keys_do_nothing_under_a_question_or_in_an_emptied_book() {
     harness.run();
     press(&mut harness, "Close");
     press(&mut harness, "Toolbox");
+}
+
+#[test]
+fn the_new_dialogs_and_views_are_drawn_in_both_appearances() {
+    for (theme, end) in [(egui::Theme::Light, ""), (egui::Theme::Dark, "-dark")] {
+        let dir = scratch(&format!("pictures{end}"));
+        let mut harness = check_view(theme, &dir);
+        picture(&mut harness, &format!("check{end}.png"));
+        press(&mut harness, "Yes, +506 8300 0130");
+        press(&mut harness, "‹ Toolbox");
+        press(&mut harness, "Number Types");
+        picture(&mut harness, &format!("number-types{end}.png"));
+        harness.set_size(egui::vec2(860.0, 440.0));
+        harness.run();
+        picture(&mut harness, &format!("number-types-small{end}.png"));
+        let close = harness.get_by_label("Close").rect();
+        for label in ["Mario Lizano, +506 8300 0130", "Mario Lizano and 1 other, 8300 0132"] {
+            assert!(harness.get_by_label(label).rect().bottom() <= close.top(), "{label}");
+        }
+        let mut harness = window(theme, |state| {
+            state.add_book(sample());
+            state.say("The app closed by mistake last time".into(), "What happened is in /data/crash-1-shown.txt. It stays on this computer and is sent nowhere.".into());
+        });
+        harness.run();
+        picture(&mut harness, &format!("crash-report{end}.png"));
+        let file = dir.join("Family.vcf");
+        std::fs::write(&file, "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ana\r\nEND:VCARD\r\n").unwrap();
+        let data = dir.clone();
+        let mut harness = window(theme, move |state| {
+            state.data_dir = data.clone();
+            state.open_path(file.clone());
+        });
+        harness.run();
+        for _ in 0..2 {
+            let state = harness.state_mut().as_mut().unwrap();
+            state.books[0].changed = true;
+            state.save();
+        }
+        harness.state_mut().as_mut().unwrap().restore_backup();
+        harness.run();
+        harness.get_by_label("Also the WhatsApp answers");
+        picture(&mut harness, &format!("restore{end}.png"));
+        let mut harness = window(theme, |state| state.add_book(sample()));
+        harness.set_size(egui::vec2(1100.0, 780.0));
+        harness.run();
+        press(&mut harness, "Ana García");
+        picture(&mut harness, &format!("contacts-1100{end}.png"));
+    }
 }

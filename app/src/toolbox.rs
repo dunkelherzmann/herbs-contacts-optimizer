@@ -1333,7 +1333,7 @@ pub fn menu(ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
                     ui.add_space(6.0);
                     group_header(ui, "OVERVIEW");
                     ui.add_space(2.0);
-                    if tool_row(ui, "Number Types", "Mobile, fixed line, business: told from the number", false).clicked() {
+                    if tool_row(ui, "Number Types", "See which numbers are mobile, fixed or business lines", false).clicked() {
                         view = Some(false);
                     }
                     if tool_row(ui, "Check on WhatsApp", "Open each number in WhatsApp and record the answer", true).clicked() {

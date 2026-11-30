@@ -329,16 +329,28 @@ impl TypesView {
         let (mut back, mut close, mut check, mut go) = (false, false, false, None);
         let closed = pane(ui, "number types", |ui| {
             let all = entries(state);
-            back = ui.add(Button::new("‹ Toolbox")).on_hover_text("Back to the Toolbox").clicked();
-            ui.add_space(4.0);
-            ui.label(RichText::new("Number Types").size(17.0).variation("wght", 600.0).strong());
+            let low = ui.available_height() < 460.0;
+            let title = RichText::new("Number Types").size(17.0).variation("wght", 600.0).strong();
+            ui.horizontal(|ui| {
+                back = ui.add(Button::new("‹ Toolbox")).on_hover_text("Back to the Toolbox").clicked();
+                if low {
+                    ui.label(title.clone());
+                }
+            });
+            if !low {
+                ui.add_space(4.0);
+                ui.label(title);
+            }
             if all.is_empty() {
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| ui.label(RichText::new("No phone numbers in this address book").weak()));
                 footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
                 return;
             }
-            for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."] {
+            if low {
+                ui.add(Label::new(RichText::new("Told from the number alone; not on WhatsApp is no proof that it is dead.").small().weak()).truncate());
+            }
+            for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."].into_iter().filter(|_| !low) {
                 ui.label(RichText::new(line).weak());
             }
             ui.add_space(4.0);
@@ -352,24 +364,31 @@ impl TypesView {
             let of = |kind: NumberType| all.iter().filter(move |e| e.kind == kind);
             let kind = self.kind.filter(|&k| of(k).next().is_some()).or_else(|| NumberType::ALL.into_iter().find(|&k| of(k).next().is_some())).unwrap_or(NumberType::Mobile);
             self.kind = Some(kind);
-            let height = (ui.available_height() - FOOTER - 8.0).max(80.0);
+            let height = (ui.available_height() - FOOTER - 4.0).max(40.0);
             // Both columns end above the footer, the line between them too.
             let columns = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), height));
             ui.scope_builder(egui::UiBuilder::new().max_rect(columns).layout(Layout::left_to_right(Align::Min)), |ui| {
-                let narrow = ui.available_width() < 700.0;
+                ui.set_clip_rect(ui.clip_rect().intersect(columns));
+                let narrow = ui.available_width() < 560.0;
                 ui.allocate_ui_with_layout(egui::vec2(if narrow { 190.0 } else { 330.0 }, height), Layout::top_down(Align::Min), |ui| {
                     ui.set_width(if narrow { 190.0 } else { 330.0 });
                     ui.horizontal(|ui| {
                         group_header(ui, "TYPES");
                         if !narrow {
-                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                for title in ["NOT CHECKED", "NO", "YES"] {
-                                    ui.add_sized([if title == "NOT CHECKED" { 78.0 } else { 36.0 }, 14.0], Label::new(RichText::new(title).small().weak())).on_hover_text("Your answers in Check on WhatsApp");
-                                }
-                            });
+                            // Each heading ends where its figures end; ON WHATSAPP stands over the three answers.
+                            let (end, y) = (ui.max_rect().right() - 8.0, ui.min_rect().center().y);
+                            let (font, weak) = (egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
+                            for (back, heading) in [(0.0, "Not Checked"), (82.0, "No"), (126.0, "Yes"), (174.0, "All")] {
+                                ui.painter().text(egui::pos2(end - back, y + 14.0), egui::Align2::RIGHT_CENTER, heading, font.clone(), weak);
+                            }
+                            ui.painter().text(egui::pos2(end - 70.0, y), egui::Align2::CENTER_CENTER, "ON WHATSAPP", font, weak);
                         }
                     });
-                    list(ui, height - 24.0, |ui| {
+                    if !narrow {
+                        ui.add_space(14.0);
+                    }
+                    let room = (ui.max_rect().bottom() - ui.cursor().top()).max(28.0);
+                    list(ui, room, |ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
                         for each in NumberType::ALL {
                             let n = of(each).count();
@@ -394,7 +413,8 @@ impl TypesView {
                             } else {
                                 // All, then Yes, No and Not Checked under their headings.
                                 for (back, value) in [(0.0, n - yes - no), (82.0, no), (126.0, yes), (174.0, n)] {
-                                    p.text(egui::pos2(end - back, y), egui::Align2::RIGHT_CENTER, value.to_string(), font.clone(), weak);
+                                    let figure = if value == 0 && back > 0.0 && back < 170.0 { "–".to_string() } else { value.to_string() };
+                                    p.text(egui::pos2(end - back, y), egui::Align2::RIGHT_CENTER, figure, font.clone(), weak);
                                 }
                             }
                             let closed_off = of(each).filter(|e| !e.openable).count();
@@ -519,6 +539,8 @@ pub struct CheckView {
     at: usize,
     row: usize,
     done: Vec<Done>,
+    /// Set when the last unchecked number got its answer, or the view opened with none left.
+    finished: bool,
 }
 
 impl CheckView {
@@ -528,7 +550,7 @@ impl CheckView {
         let order = Self::order(state);
         let remembered = state.numbers.check_at.clone().filter(|(name, at)| *name == book && order.contains(at)).map(|(_, at)| at);
         let selected = state.selected.filter(|at| order.contains(at));
-        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new() };
+        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false };
         match selected.or(remembered) {
             Some(at) => view.at = at,
             None => {
@@ -538,6 +560,7 @@ impl CheckView {
             }
         }
         view.row = Self::next_row(state, view.at, None).unwrap_or(0);
+        view.finished = selected.is_none() && !order.iter().any(|&i| Self::next_row(state, i, None).is_some());
         Dialog::Check(Box::new(view))
     }
 
@@ -616,7 +639,7 @@ impl CheckView {
         let checked = all.iter().filter(|e| e.answer.is_some()).count();
         let closed_off = all.iter().filter(|e| !e.openable).count();
         let holders: HashMap<String, Vec<usize>> = all.iter().filter_map(|e| state.numbers.read(&e.shown).ok().map(|r| (r.full, e.holders.iter().map(|h| h.0).collect()))).collect();
-        let (mut back, mut close) = (false, false);
+        let (mut back, mut close, mut leave_finished) = (false, false, false);
         let (mut open, mut answer, mut take_back, mut delete, mut put_back, mut undo, mut previous, mut next) = (None, None, None, None, false, false, false, false);
         let was_unfocused = !ui.ctx().text_edit_focused() && !egui::Popup::is_any_open(ui.ctx()) && ui.is_enabled();
         let undo_key = egui::KeyboardShortcut::new(Modifiers::COMMAND, Key::Z);
@@ -632,7 +655,7 @@ impl CheckView {
                 };
                 back = ui.add(Button::new(label)).on_hover_text(hover).clicked();
                 if low {
-                    ui.label(RichText::new("Check on WhatsApp").size(15.0).strong());
+                    ui.label(RichText::new("Check on WhatsApp").size(15.0).variation("wght", 600.0).strong());
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if !low && closed_off > 0 {
@@ -667,6 +690,32 @@ impl CheckView {
                 ui.horizontal(|ui| country_row(ui, state, "Numbers without a country code are from"));
             }
             ui.separator();
+            let left = order.iter().any(|&i| Self::next_row(state, i, None).is_some());
+            // Finished: the figures alone. Previous, or Undo, goes back to a contact.
+            if !left && self.finished && total > 0 {
+                let (yes, no) = (all.iter().filter(|e| e.answer == Some(true)).count(), all.iter().filter(|e| e.answer == Some(false)).count());
+                ui.add_space((ui.available_height() - FOOTER) * 0.3);
+                ui.vertical_centered(|ui| {
+                    ui.label(RichText::new("Nothing left to check").size(17.0).variation("wght", 600.0).strong());
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(format!("{yes} on WhatsApp, {no} not, {closed_off} can't be opened.")).weak());
+                });
+                footer(ui, |ui| {
+                    ui.add_enabled(false, Button::new("Next Unchecked ›").min_size(crate::toolbox::BUTTON));
+                    leave_finished = button(ui, "‹ Previous").on_hover_text("Back to the last contact (←)").clicked();
+                    close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked();
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        undo = ui.add_enabled(!self.done.is_empty(), Button::new("Undo").min_size(crate::toolbox::BUTTON)).on_hover_text("Take back the last thing done here").clicked();
+                    });
+                });
+                if was_unfocused {
+                    ui.input_mut(|input| {
+                        undo |= input.consume_shortcut(&undo_key) && !self.done.is_empty();
+                        leave_finished |= input.consume_key(Modifiers::NONE, Key::ArrowLeft);
+                    });
+                }
+                return;
+            }
             let Some(c) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() else {
                 footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked());
                 return;
@@ -676,23 +725,28 @@ impl CheckView {
             let mine = format!("{}, {here} checked", count(c.phones.len(), "number"));
             ui.horizontal(|ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(RichText::new(mine).small().weak());
                     if low {
                         country_row_low(ui, state);
                     }
+                    ui.label(RichText::new(mine).small().weak());
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                        ui.add(Label::new(RichText::new(shown_name(&c)).size(16.0).strong()).truncate());
-                        let work: Vec<&str> = [c.title.as_str(), c.company.as_str()].into_iter().filter(|t| !t.is_empty()).collect();
-                        if !low && !work.is_empty() {
-                            ui.add(Label::new(RichText::new(work.join(", ")).weak()).truncate());
+                        let name = Label::new(RichText::new(shown_name(&c)).size(16.0).strong()).truncate();
+                        if low {
+                            ui.add(name);
+                            return;
                         }
+                        crate::editor::circle(ui, state, &c, 40.0);
+                        let work: Vec<&str> = [c.title.as_str(), c.company.as_str()].into_iter().filter(|t| !t.is_empty()).collect();
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.add(name);
+                            if !work.is_empty() {
+                                ui.add(Label::new(RichText::new(work.join(", ")).weak()).truncate());
+                            }
+                        });
                     });
                 });
             });
-            let next_here = order.iter().any(|&i| Self::next_row(state, i, None).is_some());
-            if !next_here && total > 0 {
-                ui.label(RichText::new(format!("Nothing left to check: {} on WhatsApp, {} not, {closed_off} can't be opened.", all.iter().filter(|e| e.answer == Some(true)).count(), all.iter().filter(|e| e.answer == Some(false)).count())).weak());
-            }
             let deleted = state.number_to_put_back(self.at).map(|n| n.value.clone());
             let keys = !low;
             let under = FOOTER + 8.0 + if deleted.is_some() { 32.0 } else { 0.0 } + if keys { 24.0 } else { 0.0 };
@@ -708,7 +762,7 @@ impl CheckView {
                         self.row = row;
                     }
                     if row == self.row {
-                        ui.painter().rect_filled(rect, 6.0, ui.visuals().widgets.inactive.weak_bg_fill.gamma_multiply(0.6));
+                        ui.painter().rect_filled(rect, 6.0, ui.visuals().selection.bg_fill.gamma_multiply(0.18));
                         ui.painter().rect_filled(egui::Rect::from_min_size(rect.min + egui::vec2(0.0, 6.0), egui::vec2(3.0, CHECK_ROW - 12.0)), 1.5, ui.visuals().selection.bg_fill);
                     } else if row % 2 == 1 {
                         ui.painter().rect_filled(rect, 6.0, ui.visuals().faint_bg_color);
@@ -744,7 +798,7 @@ impl CheckView {
                                         }
                                     }
                                 }
-                                let press = ui.add(Button::new(if narrow { "Open" } else { "Open in WhatsApp" }).min_size(egui::vec2(60.0, 24.0)));
+                                let press = ui.add(Button::new("Open in WhatsApp").min_size(egui::vec2(60.0, 24.0)));
                                 press.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Open {number} in WhatsApp")));
                                 if press.on_hover_text(format!("Open {number} in WhatsApp (O)")).clicked() {
                                     self.row = row;
@@ -756,21 +810,33 @@ impl CheckView {
                                     Reason::NoCountry => "No country code: choose a country above to open it".to_string(),
                                     other => format!("{}: it can't be opened", reason_words(*other)),
                                 };
-                                ui.add(Label::new(RichText::new(words).small().weak()).truncate());
+                                // Where the buttons would stand.
+                                let place = ui.available_rect_before_wrap();
+                                let width = (if narrow { 246.0_f32 } else { 326.0 }).min(place.width());
+                                ui.allocate_ui_with_layout(egui::vec2(width, 24.0), Layout::left_to_right(Align::Center), |ui| {
+                                    ui.set_width(width);
+                                    ui.add(Label::new(RichText::new(words).small().weak()).truncate());
+                                });
                             }
                         }
                         if !narrow && read.is_ok() {
                             if let Some(word) = state.numbers.word_beside(number, &phone.kind) {
-                                ui.add_sized([100.0, 20.0], Label::new(RichText::new(word).small().weak()));
+                                ui.allocate_ui_with_layout(egui::vec2(96.0, 20.0), Layout::left_to_right(Align::Center), |ui| {
+                                    ui.set_width(96.0);
+                                    ui.add(Label::new(RichText::new(word).small().weak()).truncate());
+                                });
                             }
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                            ui.add_sized([58.0, 20.0], Label::new(RichText::new(if phone.kind.is_empty() { "other" } else { &phone.kind }).weak()).halign(Align::RIGHT).truncate());
+                            ui.allocate_ui_with_layout(egui::vec2(58.0, 20.0), Layout::right_to_left(Align::Center), |ui| {
+                                ui.set_width(58.0);
+                                ui.add(Label::new(RichText::new(if phone.kind.is_empty() { "other" } else { &phone.kind }).weak()).truncate());
+                            });
                             ui.vertical(|ui| {
                                 let mut notes = Vec::new();
                                 if let Ok(r) = &read {
                                     if !number.trim_start().starts_with('+') {
-                                        notes.push(format!("opens {}", r.full));
+                                        notes.push(format!("opens {}", spaced_number(&r.full)));
                                     }
                                     let others: Vec<String> = holders.get(&r.full).into_iter().flatten().filter(|&&i| i != self.at).filter_map(|&i| state.books[state.current].contacts.get(i)).map(shown_name).collect();
                                     if !others.is_empty() {
@@ -790,15 +856,25 @@ impl CheckView {
                 }
             });
             if let Some(number) = deleted {
+                let y = ui.cursor().top() - 3.0;
+                ui.painter().hline(ui.max_rect().x_range(), y, egui::Stroke::new(1.0, crate::theme::of(ui).separator));
                 ui.horizontal(|ui| {
                     ui.add(Label::new(RichText::new(format!("Deleted {number}")).weak()).truncate());
                     put_back = ui.add(Button::new("Put Back")).on_hover_text("Bring the deleted number back, where it was").clicked();
                 });
             }
             if keys {
-                ui.add_space(2.0);
-                let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
-                ui.label(RichText::new(format!("O opens   Y yes   N no   C takes back   ↑ ↓ number   ← previous   → next unchecked   {} undo", if mac { "⌘Z" } else { "Ctrl+Z" })).small().weak());
+                // Always just above the footer; the keys darker than their words.
+                ui.add_space((ui.available_height() - FOOTER - 26.0).max(0.0));
+                let undo_key = ui.ctx().format_shortcut(&undo_key);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    for (key, word) in [("↑ ↓", "number"), ("O", "opens"), ("Y", "yes"), ("N", "no"), ("C", "takes back"), ("←", "previous"), ("→", "next unchecked"), (undo_key.as_str(), "undo")] {
+                        ui.label(RichText::new(key).small().variation("wght", 600.0));
+                        ui.label(RichText::new(word).small().weak());
+                        ui.add_space(7.0);
+                    }
+                });
             }
             let here = order.iter().position(|&i| i == self.at);
             let can_next = self.next_contact(state, &order).is_some();
@@ -870,7 +946,8 @@ impl CheckView {
             if now == Some(yes) || self.record(state, row, Some(yes)) {
                 match Self::next_row(state, self.at, Some(row)) {
                     Some(next_row) if by_key || now.is_none() => self.row = next_row,
-                    None if by_key => next |= self.next_contact(state, &order).is_some(),
+                    None if self.next_contact(state, &order).is_none() => self.finished = true,
+                    None if by_key => next = true,
                     _ => {}
                 }
             }
@@ -894,6 +971,9 @@ impl CheckView {
                     self.done.remove(at);
                 }
             }
+        }
+        if leave_finished || undo {
+            self.finished = false;
         }
         if undo {
             self.undo(state);
@@ -920,6 +1000,21 @@ impl CheckView {
         }
         if close || closed { Dialog::None } else { Dialog::Check(self) }
     }
+}
+
+/// A full number in groups: "+506 8300 0132".
+fn spaced_number(full: &str) -> String {
+    let code = hco_core::countries::code_of(full).unwrap_or_default();
+    let rest = full.strip_prefix(&code).unwrap_or(full);
+    let groups: Vec<String> = if rest.len() == 8 { rest.as_bytes().chunks(4).map(|c| String::from_utf8_lossy(c).into_owned()).collect() } else {
+        let first = rest.len() % 3;
+        let mut groups: Vec<String> = rest.as_bytes()[first..].chunks(3).map(|c| String::from_utf8_lossy(c).into_owned()).collect();
+        if first > 0 {
+            groups.insert(0, rest[..first].to_string());
+        }
+        groups
+    };
+    format!("{code} {}", groups.join(" "))
 }
 
 /// The country, short, on the contact's line of a low window (laid out right to left).
