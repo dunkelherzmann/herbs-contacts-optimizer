@@ -160,7 +160,7 @@ Edit → Edit Ticked Contacts changes all ticked contacts at once: company, depa
 country, add to a group, remove from a group, and a line added to the note. Only the fields filled in are
 applied. Copy To and Move To (the bar, or Main Menu → Edit) ask for another open address book or a new one; a read-only one
 can only be where contacts come from. Undo takes a copy or a move back in both address books at once; when the other one was changed
-since, it says so and changes nothing, and it never takes moved contacts away once the address book they came from is
+since, it says so and changes nothing (after fifty later changes there only this side goes back, so the contacts may be in both), and it never takes moved contacts away once the address book they came from is
 closed. Delete (⌫) is about the ticked contacts when there are any, else about the selected one; it asks
 first, with Cancel as the default.
 

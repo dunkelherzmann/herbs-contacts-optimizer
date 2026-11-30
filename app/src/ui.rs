@@ -860,7 +860,7 @@ impl AppState {
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(12)))
                 .show(ui, |ui| self.details(ui, &mut command));
         }
-        let margin = if listing { egui::Margin { left: 8, right: 4, top: 4, bottom: 0 } } else { egui::Margin::symmetric(12, 6) };
+        let margin = if listing { egui::Margin { left: 6, right: 6, top: 4, bottom: 0 } } else { egui::Margin::symmetric(12, 6) };
         egui::CentralPanel::default().frame(frame(palette.content).inner_margin(margin)).show(ui, |ui| {
             if self.in_main_area() {
                 self.work_view(ui);
@@ -899,7 +899,8 @@ impl AppState {
         ui.horizontal(|ui| {
             let room = ui.available_width() - commands;
             // In a narrow window the search field gives way, so nothing is drawn over anything.
-            let width = (room - 110.0).clamp(60.0, 180.0);
+            let filter_width = ui.fonts_mut(|fonts| fonts.layout_no_wrap("Filter (2)".into(), egui::TextStyle::Button.resolve(ui.style()), Color32::WHITE).size().x) + 20.0;
+            let width = (room - filter_width - 24.0).clamp(60.0, 180.0);
             let resting = self.working();
             let search = ui
                 .scope(|ui| {
@@ -1067,7 +1068,9 @@ impl AppState {
         let place = ui.available_rect_before_wrap();
         let merge_at = egui::Rect::from_min_max(egui::pos2(place.left(), place.bottom() - 26.0), place.max);
         let several = self.picked_books.len() > 1;
-        let merge = ui.add_enabled_ui(several, |ui| ui.put(merge_at, Button::new("Merge Address Books").truncate())).inner;
+        // On Linux the buttons have the sidebar's own colour.
+        let line = theme::of(ui).separator;
+        let merge = ui.add_enabled_ui(several, |ui| ui.put(merge_at, Button::new("Merge Address Books").truncate().stroke(egui::Stroke::new(1.0, line)))).inner;
         if merge.on_hover_text("Put the contacts of the selected address books into one new address book").on_disabled_hover_text(MERGE_FIRST).clicked() {
             *command = Some(Command::MergeBooks);
         }
@@ -1135,8 +1138,12 @@ impl AppState {
             self.selected = None;
             self.checked.clear();
         }
-        ui.add_space(10.0);
-        if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
+        ui.add_space(4.0);
+        let link = ui.horizontal(|ui| {
+            ui.add_space(8.0);
+            ui.link("Open a file…")
+        });
+        if link.inner.on_hover_text("Open a contacts file as an address book").clicked() {
             *command = Some(Command::Open);
         }
     }
@@ -1285,12 +1292,18 @@ impl AppState {
         let (mut clicked, mut toggled, mut all, mut sort) = (None, None, None, None);
         let (current_sort, descending) = (self.sort, self.descending);
         // The columns share the room; in a narrow list E-mail goes, whole.
-        const TICK: f32 = 24.0;
-        const HIGH: f32 = 30.0;
+        const TICK: f32 = 30.0;
+        const HIGH: f32 = 34.0;
         let gap = ui.spacing().item_spacing.x;
-        let with_email = ui.available_width() >= 400.0;
+        let with_email = ui.available_width() >= 390.0;
         let room = ui.available_width() - TICK - gap * if with_email { 3.0 } else { 2.0 } - 8.0;
-        let widths = if with_email { vec![room * 0.36, room * 0.31, room * 0.33] } else { vec![room * 0.52, room * 0.48] };
+        // A phone number of the usual length is whole; the name and the e-mail share the rest.
+        let usual = ui.fonts_mut(|fonts| fonts.layout_no_wrap("+00 00 0000 0000".into(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) + 2.0;
+        let phone = if room > 560.0 { room * 0.3 } else { usual.min(room * 0.5) };
+        let widths = if with_email { vec![(room - phone) * 0.48, phone, (room - phone) * 0.52] } else { vec![room - phone, phone] };
+        let across = ui.available_rect_before_wrap().x_range();
+        let (line, stripe) = (theme::of(ui).separator, ui.visuals().faint_bg_color);
+        ui.spacing_mut().item_spacing.y = 0.0;
         let mut columns = vec![("Name", Sort::Name), ("Phone", Sort::Phone)];
         if with_email {
             columns.push(("E-mail", Sort::Email));
@@ -1298,7 +1311,8 @@ impl AppState {
         let this: &AppState = self;
         let scroll = this.scroll_to_selected;
         let mut table = TableBuilder::new(ui)
-            .striped(true)
+            .striped(false)
+            .min_scrolled_height(0.0)
             .sense(Sense::click())
             .cell_layout(Layout::left_to_right(Align::Center))
             .column(Column::exact(TICK));
@@ -1311,8 +1325,11 @@ impl AppState {
             }
         }
         table
-            .header(24.0, |mut header| {
+            .header(28.0, |mut header| {
                 header.col(|ui| {
+                    let rect = ui.max_rect();
+                    across_painter(ui, across, egui::Rangef::EVERYTHING).hline(across, rect.bottom() - 0.5, egui::Stroke::new(1.0, line));
+                    ui.add_space(6.0);
                     let mut every = shown.iter().all(|index| self.checked.contains(index));
                     let box_ = checkbox(ui, &mut every, "", false);
                     box_.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, every, "Tick all"));
@@ -1340,8 +1357,18 @@ impl AppState {
                 body.rows(HIGH, shown.len(), |mut row| {
                     let index = shown[row.index()];
                     let contact = &book.contacts[index];
-                    row.set_selected(self.selected == Some(index));
+                    let striped = row.index() % 2 == 1;
+                    // The whole row is drawn here: rounded, and as wide as the list.
+                    row.set_hovered(false);
                     row.col(|ui| {
+                        let rect = egui::Rect::from_x_y_ranges(across, ui.max_rect().y_range()).shrink2(egui::vec2(0.0, 1.0));
+                        let painter = across_painter(ui, across, ui.clip_rect().y_range());
+                        if self.selected == Some(index) {
+                            painter.rect_filled(rect, 6.0, ui.visuals().selection.bg_fill);
+                        } else if striped {
+                            painter.rect_filled(rect, 6.0, stripe);
+                        }
+                        ui.add_space(6.0);
                         let mut ticked = self.checked.contains(&index);
                         let box_ = checkbox(ui, &mut ticked, "", false);
                         box_.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, ticked, format!("Tick {}", contact.name())));
@@ -1393,14 +1420,16 @@ impl AppState {
             return;
         };
         ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 28.0), Layout::right_to_left(Align::Center), |ui| {
-            if ui.add(danger_button(ui, "Delete")).on_hover_text(format!("Delete this contact, after asking ({DELETE_KEY})")).clicked() {
+            // The key is about the ticked contacts when there are any.
+            let key = if self.checked.is_empty() { format!(" ({DELETE_KEY})") } else { String::new() };
+            if ui.add(danger_button(ui, "Delete")).on_hover_text(format!("Delete this contact, after asking{key}")).clicked() {
                 *command = Some(Command::DeleteShown);
             }
             if ui.button("Edit").on_hover_text("Change this contact").clicked() {
                 *command = Some(Command::EditContact);
             }
         });
-        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink(false).min_scrolled_height(0.0).show(ui, |ui| {
             let work: Vec<&str> = [c.title.as_str(), c.department.as_str(), c.company.as_str()].into_iter().filter(|s| !s.is_empty()).collect();
             ui.horizontal(|ui| {
                 crate::editor::circle(ui, self, c, 54.0, &format!("Picture of {}", c.name()));
@@ -1798,7 +1827,7 @@ impl AppState {
         let Some(name) = self.books.get(self.current).filter(|book| book.id == from).map(|book| book.name.clone()) else { return Dialog::None };
         let (verb, hover) = if moving { ("Move", "Take them out of this address book and into the chosen one. The files change only when you save.") } else { ("Copy", "Put a copy of them into the chosen address book. Its file changes only when you save.") };
         let (mut go, mut close) = (false, false);
-        close |= modal(ui, "transfer", 310.0, |ui| {
+        close |= modal(ui, "transfer", 340.0, |ui| {
             ui.label(RichText::new(format!("{verb} {} To", count(self.checked.len(), "Contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             let rows = self.books.len() as f32;
@@ -1980,6 +2009,13 @@ pub(crate) fn heading(title: &str) -> RichText {
     RichText::new(title).small().weak().variation("wght", 600.0)
 }
 
+/// Paints over a whole row of the list from within its first cell, which is clipped to itself.
+fn across_painter(ui: &egui::Ui, x: egui::Rangef, y: egui::Rangef) -> egui::Painter {
+    let mut painter = egui::Painter::new(ui.ctx().clone(), ui.layer_id(), egui::Rect::from_x_y_ranges(x, y));
+    painter.set_opacity(ui.opacity());
+    painter
+}
+
 /// The word before a value, ending where every other one ends.
 pub(crate) fn kind_label(ui: &mut egui::Ui, kind: &str, height: f32) {
     const WIDTH: f32 = 58.0;
@@ -1998,7 +2034,7 @@ pub(crate) fn danger_button(ui: &egui::Ui, text: &str) -> Button<'static> {
 }
 
 /// A small button with a minus, drawn so it is sharp at any size.
-fn minus_button(ui: &mut egui::Ui, enabled: bool, color: Color32) -> egui::Response {
+pub(crate) fn minus_button(ui: &mut egui::Ui, enabled: bool, color: Color32) -> egui::Response {
     let button = ui.add_enabled(enabled, Button::new("   ").min_size(egui::vec2(26.0, 22.0)));
     let middle = button.rect.center();
     ui.painter().hline(middle.x - 5.0..=middle.x + 5.0, middle.y, egui::Stroke::new(1.6, if enabled { color } else { color.gamma_multiply(0.5) }));
@@ -2130,7 +2166,7 @@ fn typed_section(ui: &mut egui::Ui, title: &str, values: &[Typed]) {
 }
 
 /// The width of a filter's last box, so the Remove buttons line up.
-const VALUE_WIDTH: f32 = 220.0;
+const VALUE_WIDTH: f32 = 248.0;
 
 /// The three kinds of filter, as the first box of a filter row offers them.
 const KINDS: [&str; 6] = ["Text", "Data", "Group", "Number type", "WhatsApp", "Telegram"];

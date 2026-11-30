@@ -852,9 +852,15 @@ impl CheckView {
                     }
                     let inside = egui::UiBuilder::new().id_salt(("check row", row)).max_rect(rect.shrink2(egui::vec2(10.0, 0.0))).layout(Layout::right_to_left(Align::Center));
                     ui.scope_builder(inside, |ui| {
-                        let minus = ui.add(Button::new("   ").min_size(egui::vec2(26.0, 22.0)));
-                        let middle = minus.rect.center();
-                        ui.painter().hline(middle.x - 5.0..=middle.x + 5.0, middle.y, egui::Stroke::new(1.6, crate::theme::of(ui).danger));
+                        // On the number's first line.
+                        let minus = ui
+                            .allocate_ui_with_layout(egui::vec2(32.0, CHECK_ROW), Layout::top_down(Align::Max), |ui| {
+                                ui.set_width(32.0);
+                                ui.spacing_mut().interact_size.y = 22.0;
+                                ui.add_space(4.0);
+                                crate::ui::minus_button(ui, true, crate::theme::of(ui).danger)
+                            })
+                            .inner;
                         minus.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Delete {number}")));
                         if minus.on_hover_text("Delete this number from the contact; Put Back restores it. Not on WhatsApp is no proof that it is dead").clicked() {
                             delete = Some(row);
@@ -868,6 +874,9 @@ impl CheckView {
                                     ui.spacing_mut().item_spacing.y = 2.0;
                                     ui.spacing_mut().interact_size.y = 24.0;
                                     ui.add_space(4.0);
+                                    // Both lines' buttons stand under each other, whatever the font.
+                                    let words = ui.fonts_mut(|fonts| fonts.layout_no_wrap("Open in WhatsApp".into(), egui::TextStyle::Button.resolve(ui.style()), egui::Color32::WHITE).size().x);
+                                    let open_width = (words + 2.0 * ui.spacing().button_padding.x).max(130.0);
                                     for service in Service::ALL {
                                         let recorded = state.numbers.answer(service, number).cloned();
                                         let shift = if service == Service::Telegram { "⇧" } else { "" };
@@ -876,7 +885,7 @@ impl CheckView {
                                             ui.spacing_mut().item_spacing.x = 4.0;
                                             ui.spacing_mut().interact_size.y = 22.0;
                                             ui.spacing_mut().button_padding.y = 1.0;
-                                            let press = ui.add(Button::new(format!("Open in {whose}")).min_size(egui::vec2(130.0, 22.0)));
+                                            let press = ui.add(Button::new(format!("Open in {whose}")).min_size(egui::vec2(open_width, 22.0)));
                                             press.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Open {number} in {whose}")));
                                             if press.on_hover_text(format!("Open {number} in {whose} ({shift}O)")).clicked() {
                                                 self.row = row;
@@ -960,6 +969,7 @@ impl CheckView {
                             });
                         });
                     });
+                    ui.advance_cursor_after_rect(rect);
                 }
             });
             if self.gone_last && !left {
@@ -1147,8 +1157,11 @@ fn spaced_number(full: &str) -> String {
 
 /// The country, short, on the contact's line of a low window (laid out right to left).
 fn country_row_low(ui: &mut egui::Ui, state: &mut AppState) {
-    ui.allocate_ui_with_layout(egui::vec2(252.0, 26.0), Layout::left_to_right(Align::Center), |ui| {
-        ui.set_width(252.0);
+    // As wide as what is in it, so the list ends at the edge.
+    let words = ui.fonts_mut(|fonts| fonts.layout_no_wrap("No code:".into(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE).size().x);
+    let width = words + ui.spacing().item_spacing.x + 170.0;
+    ui.allocate_ui_with_layout(egui::vec2(width, 26.0), Layout::left_to_right(Align::Center), |ui| {
+        ui.set_width(width);
         country_row(ui, state, "No code:");
     });
 }

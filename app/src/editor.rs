@@ -269,7 +269,7 @@ fn add_link(ui: &mut egui::Ui, noun: &str, add: impl FnOnce()) {
 /// The "−" at the end of a row; true when it was pressed. Screen readers hear what it removes.
 fn remove_button(ui: &mut egui::Ui, noun: &str, n: usize) -> bool {
     let name = format!("Remove {} {}", noun.to_lowercase(), n + 1);
-    let response = ui.add(Button::new("−").min_size(egui::vec2(28.0, 0.0)));
+    let response = crate::ui::minus_button(ui, true, ui.visuals().text_color());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name.as_str()));
     response.on_hover_text(format!("Remove this {}", noun.to_lowercase())).clicked()
 }

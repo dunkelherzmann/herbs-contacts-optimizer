@@ -2439,8 +2439,21 @@ fn every_change_to_the_contacts_can_be_undone_and_done_again() {
     press(&mut harness, "Dana Müller");
     press(&mut harness, "Delete 0170 1234567");
     assert!(state(&harness).can_go(false).is_none() && state(&harness).can_go(true).is_some());
-    press(&mut harness, "Main Menu");
-    picture(&mut harness, "menu-undo.png");
+    for (theme, name) in [(egui::Theme::Light, "menu-undo.png"), (egui::Theme::Dark, "menu-undo-dark.png")] {
+        let mut harness = main_window(theme);
+        press(&mut harness, "Delete +34 600 111 222");
+        press(&mut harness, "Main Menu");
+        let edit = harness.query_all_by_label_contains("Edit").map(|node| node.rect()).find(|rect| rect.left() > 720.0 && rect.center().y > 85.0 && rect.center().y < 110.0).unwrap();
+        harness.hover_at(edit.center());
+        harness.run();
+        harness.drag_at(edit.center());
+        harness.drop_at(edit.center());
+        harness.run();
+        picture(&mut harness, name);
+        for label in ["Undo", "Redo", "Copy To…", "Move To…"] {
+            assert!(harness.query_all_by_label_contains(label).next().is_some(), "{label}");
+        }
+    }
 }
 
 #[test]
@@ -2654,6 +2667,17 @@ fn the_main_window_fits_the_smallest_size() {
         let bar: Vec<egui::Rect> = ["Copy To…", "Move To…", "Edit Ticked…", "Delete the ticked contacts", "Deselect All"].iter().map(|label| right_of(&harness, label)).collect();
         assert!(bar.windows(2).all(|pair| pair[0].right() < pair[1].left()) && bar[4].right() < 860.0, "{bar:?}");
         picture(&mut harness, file);
+        {
+            use hco_core::filter::{Field, Filter, Rule};
+            let state = harness.state_mut().as_mut().unwrap();
+            (state.show_filters, state.selected) = (true, None);
+            state.checked.clear();
+            state.filters = vec![Filter { rule: Rule::Text("lisbon".into()), negate: true }, Filter { rule: Rule::Has(Field::Email), negate: false }];
+            harness.run();
+            picture(&mut harness, &file.replace("main", "filters-two"));
+            right_of(&harness, "Filter (2)");
+            harness.state_mut().as_mut().unwrap().checked = [1, 5].into();
+        }
         // The filter bar too, however many filters there are: the list keeps some room.
         harness.state_mut().as_mut().unwrap().show_filters = true;
         for _ in 0..12 {
@@ -2677,6 +2701,11 @@ fn delete_in_the_panel_is_about_its_contact_even_with_others_ticked() {
     press(&mut harness, "Cancel");
     press(&mut harness, "Edit Ticked…");
     harness.get_by_label("Edit 2 Contacts");
+    press(&mut harness, "Cancel");
+    press(&mut harness, "Delete");
+    press(&mut harness, "Delete Contact");
+    assert_eq!(names(&harness, 0), ["Bob Stone", "Chen Wei", "chen  WEI", "Dana Müller", "Bob Stone"]);
+    assert_eq!(state(&harness).checked, [0, 4].into(), "the ticks stay on their contacts");
 }
 
 fn names(harness: &Harness<'_, Option<AppState>>, book: usize) -> Vec<String> {
@@ -2712,6 +2741,9 @@ fn ticked_contacts_are_copied_and_undo_takes_them_back_in_both() {
 
 #[test]
 fn moving_is_one_step_in_both_address_books() {
+    let mut harness = main_window(egui::Theme::Dark);
+    press(&mut harness, "Move To…");
+    picture(&mut harness, "move-to-dark.png");
     let mut harness = main_window(egui::Theme::Light);
     let before = state(&harness).books[0].contacts.clone();
     press(&mut harness, "Move To…");
@@ -2762,6 +2794,25 @@ fn with_the_other_address_book_closed_undo_never_loses_moved_contacts() {
         chord(&mut harness, false, egui::Key::Z);
         // Where they came from they return; where they went they stay, as the other file is gone from here.
         assert_eq!(names(&harness, at).iter().filter(|n| *n == "Bob Stone").count(), 2, "{kept}");
+    }
+}
+
+#[test]
+fn many_later_changes_on_one_side_never_lose_moved_contacts() {
+    for busy in [0, 2] {
+        let mut harness = main_window(egui::Theme::Light);
+        press(&mut harness, "Move To…");
+        press(&mut harness, "Move");
+        for n in 0..51 {
+            harness.state_mut().as_mut().unwrap().books[busy].contacts[0].note = format!("{n}");
+            harness.run();
+        }
+        // Undone from the other side: what was moved is still somewhere.
+        harness.state_mut().as_mut().unwrap().current = 2 - busy;
+        harness.run();
+        chord(&mut harness, false, egui::Key::Z);
+        let bobs = |at: usize| names(&harness, at).iter().filter(|n| *n == "Bob Stone").count();
+        assert!(bobs(0) + bobs(2) >= 2, "{busy}");
     }
 }
 
