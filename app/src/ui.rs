@@ -16,6 +16,14 @@ use std::path::PathBuf;
 const SAVE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::S);
 /// How the delete key is written in menus and hover texts.
 const DELETE_KEY: &str = if cfg!(target_os = "macos") { "⌫" } else { "Del" };
+/// Keep on Top: ⌃⌘T on the Mac, Ctrl+Alt+T on Windows; Ctrl+Shift+T on Linux, where Ctrl+Alt+T opens a terminal.
+#[cfg(target_os = "macos")]
+const KEEP_ON_TOP: KeyboardShortcut = KeyboardShortcut::new(Modifiers { ctrl: true, ..Modifiers::COMMAND }, Key::T);
+#[cfg(target_os = "linux")]
+const KEEP_ON_TOP: KeyboardShortcut = KeyboardShortcut::new(Modifiers { shift: true, ..Modifiers::COMMAND }, Key::T);
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+const KEEP_ON_TOP: KeyboardShortcut = KeyboardShortcut::new(Modifiers { alt: true, ..Modifiers::COMMAND }, Key::T);
+const KEEP_ON_TOP_HOVER: &str = "Keep this window above other windows";
 const QUIT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Q);
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
 const EXPORT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::E);
@@ -102,6 +110,7 @@ impl Sort {
 #[derive(Clone, Copy, PartialEq)]
 enum Command {
     Quit,
+    KeepOnTop,
     Open,
     Save,
     Restore,
@@ -197,6 +206,8 @@ pub struct AppState {
     pub appearance: Appearance,
     /// The appearance still has to be handed to the window.
     appearance_changed: bool,
+    /// Keep on Top, remembered between launches.
+    pub keep_on_top: bool,
     pub(crate) accounts: Accounts,
     /// Pictures already turned into textures, by a mark made from their bytes.
     pictures: std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>,
@@ -231,6 +242,7 @@ impl AppState {
             quitting: false,
             appearance: Appearance::System,
             appearance_changed: false,
+            keep_on_top: false,
             accounts: Accounts::default(),
             pictures: Default::default(),
             dialog: Dialog::None,
@@ -267,7 +279,13 @@ impl AppState {
     pub fn set_appearance(&mut self, appearance: Appearance) {
         self.appearance = appearance;
         self.appearance_changed = true;
-        let saved = std::fs::create_dir_all(&self.data_dir).and_then(|_| std::fs::write(self.data_dir.join("settings.txt"), format!("appearance={}\n", appearance.word())));
+        self.save_settings();
+    }
+
+    /// Writes the settings file.
+    fn save_settings(&mut self) {
+        let text = format!("appearance={}\nkeep_on_top={}\n", self.appearance.word(), u8::from(self.keep_on_top));
+        let saved = std::fs::create_dir_all(&self.data_dir).and_then(|_| std::fs::write(self.data_dir.join("settings.txt"), text));
         if let Err(error) = saved {
             self.status = format!("The setting could not be kept: {error}");
         }
@@ -277,6 +295,9 @@ impl AppState {
     pub fn load_settings(&mut self) {
         let Ok(text) = std::fs::read_to_string(self.data_dir.join("settings.txt")) else { return };
         for line in text.lines() {
+            if let Some(on) = line.strip_prefix("keep_on_top=") {
+                self.keep_on_top = on.trim() == "1";
+            }
             if let Some(word) = line.strip_prefix("appearance=") {
                 if let Some(found) = [Appearance::System, Appearance::Light, Appearance::Dark].into_iter().find(|a| a.word() == word.trim()) {
                     self.appearance = found;
@@ -450,15 +471,37 @@ impl AppState {
         !self.quitting && (self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
     }
 
+    /// Whether nothing is open over or in the window.
+    pub fn no_dialog(&self) -> bool {
+        matches!(self.dialog, Dialog::None)
+    }
+
+    /// Shows a message.
+    pub fn say(&mut self, title: String, text: String) {
+        self.dialog = Dialog::Message { title, text };
+    }
+
     /// Whether a work view is open: the Toolbox, a step, the wizard or the editor. These open in the
     /// window itself, and the toolbar, the address books and the list rest meanwhile.
     pub fn working(&self) -> bool {
-        self.in_main_area() || matches!(self.dialog, Dialog::Editor(_))
+        self.in_main_area() || self.editing()
+    }
+
+    /// What is open: under the quit question, what it will go back to.
+    fn view(&self) -> &Dialog {
+        match &self.dialog {
+            Dialog::ConfirmQuit(back) => back,
+            other => other,
+        }
+    }
+
+    fn editing(&self) -> bool {
+        matches!(self.view(), Dialog::Editor(_))
     }
 
     /// Whether a work view takes the place of the list.
     fn in_main_area(&self) -> bool {
-        matches!(self.dialog, Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_))
+        matches!(self.dialog, Dialog::ConfirmDelete(_, Some(_))) || matches!(self.view(), Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_))
     }
 
     pub fn open_toolbox(&mut self) {
@@ -568,6 +611,10 @@ impl AppState {
             Command::DeleteContact => self.ask_to_delete(),
             Command::About => self.show_about(),
             Command::Quit => {}
+            Command::KeepOnTop => {
+                self.keep_on_top = !self.keep_on_top;
+                self.save_settings();
+            }
         }
     }
 
@@ -638,6 +685,9 @@ impl AppState {
             if input.consume_shortcut(&QUIT) {
                 command = Some(Command::Quit);
             }
+            if input.consume_shortcut(&KEEP_ON_TOP) {
+                command = Some(Command::KeepOnTop);
+            }
             if working {
                 return;
             }
@@ -680,12 +730,12 @@ impl AppState {
                 ui.add_enabled_ui(!working, |ui| self.sidebar(ui, &mut command));
             });
         // The editor opens in the contact's panel, wider than the panel that shows the contact.
-        if matches!(self.dialog, Dialog::Editor(_)) {
+        if self.editing() {
             egui::Panel::right("editor")
                 .default_size(440.0)
                 .min_size(360.0)
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(16)))
-                .show(ui, |ui| self.editor_view(ui));
+                .show(ui, |ui| self.work_view(ui));
         } else if self.selected_contact().is_some() {
             egui::Panel::right("details")
                 .default_size(330.0)
@@ -722,49 +772,63 @@ impl AppState {
         let has_book = !self.books.is_empty();
         let key = |ui: &egui::Ui, shortcut: &KeyboardShortcut| ui.ctx().format_shortcut(shortcut);
         let has_book = has_book && !self.working();
+        // Search and Filter at the left; the commands, Keep on Top and the Main Menu end at the right edge. Their
+        // width is known once they are drawn, so it is kept for the next frame.
+        let id = egui::Id::new("toolbar commands");
+        let commands: f32 = ui.data(|data| data.get_temp(id)).unwrap_or(0.0);
         ui.horizontal(|ui| {
-            self.main_menu(ui, command);
-            ui.add_space(6.0);
-
-            if ui.add_enabled(!self.working(), Button::new("Open")).on_hover_text(format!("Open a contacts file ({})", key(ui, &OPEN))).clicked() {
-                *command = Some(Command::Open);
+            let room = ui.available_width() - commands;
+            // In a narrow window the search field gives way, so nothing is drawn over anything.
+            let width = (room - 110.0).clamp(60.0, 180.0);
+            let search = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(width));
+            if std::mem::take(&mut self.focus_search) {
+                search.request_focus();
             }
-            let save = ui.add_enabled(has_book, Button::new("Save"));
-            if save.on_hover_text(format!("Save the changes as a copy beside the file, “… - optimized”, leaving the file itself as it was ({})", key(ui, &SAVE))).clicked() {
-                *command = Some(Command::Save);
+            search.on_hover_text(format!("Show only contacts with this text ({})", key(ui, &FIND)));
+            let active = self.filters.iter().filter(|f| f.is_active()).count();
+            let title = if active == 0 { "Filter".to_string() } else { format!("Filter ({active})") };
+            let filter = ui.add_enabled(has_book, Button::new(title).selected(self.show_filters));
+            if filter.on_hover_text(format!("Show or hide the filters: by text, by data and by group ({})", key(ui, &FILTER))).clicked() {
+                *command = Some(Command::ToggleFilters);
             }
-            let export = ui.add_enabled(has_book, Button::new("Export"));
-            if export.on_hover_text(format!("Save the ticked contacts, or all when none is ticked, as a vCard file ({})", key(ui, &EXPORT))).clicked() {
-                *command = Some(Command::Export(Format::VCard3));
-            }
-            let duplicates = ui.add_enabled(has_book, Button::new("Find Duplicates"));
-            if duplicates.on_hover_text(format!("Look for identical contacts in this address book ({})", key(ui, &DUPLICATES))).clicked() {
-                *command = Some(Command::FindDuplicates);
-            }
-
-            if ui.add_enabled(has_book, Button::new("Wizard")).on_hover_text("Go through the clean-up steps one after another").clicked() {
-                *command = Some(Command::Wizard);
-            }
-            if ui.add_enabled(has_book, Button::new("Toolbox")).on_hover_text("Every clean-up tool on its own: merging, repairs, mass delete").clicked() {
-                *command = Some(Command::Toolbox);
-            }
-            if ui.add_enabled(has_book, Button::new("New Contact")).on_hover_text(format!("Add a contact to this address book ({})", key(ui, &NEW))).clicked() {
-                *command = Some(Command::NewContact);
-            }
-
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let search = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(180.0));
-                if std::mem::take(&mut self.focus_search) {
-                    search.request_focus();
+            ui.add_space((ui.available_width() - commands).max(0.0));
+            let drawn = ui.horizontal(|ui| {
+                if ui.add_enabled(!self.working(), Button::new("Open")).on_hover_text(format!("Open a contacts file ({})", key(ui, &OPEN))).clicked() {
+                    *command = Some(Command::Open);
                 }
-                search.on_hover_text(format!("Show only contacts with this text ({})", key(ui, &FIND)));
-                let active = self.filters.iter().filter(|f| f.is_active()).count();
-                let title = if active == 0 { "Filter".to_string() } else { format!("Filter ({active})") };
-                let filter = ui.add_enabled(has_book, Button::new(title).selected(self.show_filters));
-                if filter.on_hover_text(format!("Show or hide the filters: by text, by data and by group ({})", key(ui, &FILTER))).clicked() {
-                    *command = Some(Command::ToggleFilters);
+                let save = ui.add_enabled(has_book, Button::new("Save"));
+                if save.on_hover_text(format!("Save the changes as a copy beside the file, “… - optimized”, leaving the file itself as it was ({})", key(ui, &SAVE))).clicked() {
+                    *command = Some(Command::Save);
                 }
+                let export = ui.add_enabled(has_book, Button::new("Export"));
+                if export.on_hover_text(format!("Save the ticked contacts, or all when none is ticked, as a vCard file ({})", key(ui, &EXPORT))).clicked() {
+                    *command = Some(Command::Export(Format::VCard3));
+                }
+                let duplicates = ui.add_enabled(has_book, Button::new("Find Duplicates"));
+                if duplicates.on_hover_text(format!("Look for identical contacts in this address book ({})", key(ui, &DUPLICATES))).clicked() {
+                    *command = Some(Command::FindDuplicates);
+                }
+
+                if ui.add_enabled(has_book, Button::new("Wizard")).on_hover_text("Go through the clean-up steps one after another").clicked() {
+                    *command = Some(Command::Wizard);
+                }
+                if ui.add_enabled(has_book, Button::new("Toolbox")).on_hover_text("Every clean-up tool on its own: merging, repairs, mass delete").clicked() {
+                    *command = Some(Command::Toolbox);
+                }
+                if ui.add_enabled(has_book, Button::new("New Contact")).on_hover_text(format!("Add a contact to this address book ({})", key(ui, &NEW))).clicked() {
+                    *command = Some(Command::NewContact);
+                }
+                ui.add_space(6.0);
+                if pin_button(ui, self.keep_on_top, &key(ui, &KEEP_ON_TOP)).clicked() {
+                    *command = Some(Command::KeepOnTop);
+                }
+                self.main_menu(ui, command);
             });
+            let now = drawn.response.rect.width();
+            if (now - commands).abs() > 0.5 {
+                ui.data_mut(|data| data.insert_temp(id, now));
+                ui.ctx().request_repaint();
+            }
         });
     }
 
@@ -774,7 +838,7 @@ impl AppState {
         // While a work view is open, only View and Help work: the rest would change what it shows.
         let free = !self.working();
         let key = |ui: &egui::Ui, shortcut: &KeyboardShortcut| ui.ctx().format_shortcut(shortcut);
-        let (menu, _) = egui::containers::menu::MenuButton::from_button(Button::new("     ")).ui(ui, |ui| {
+        let (menu, _) = egui::containers::menu::MenuButton::from_button(Button::new("     ").min_size(egui::vec2(34.0, 26.0))).ui(ui, |ui| {
             ui.set_min_width(230.0);
             ui.menu_button("File", |ui| {
                 if !free {
@@ -811,6 +875,11 @@ impl AppState {
                 item(ui, command, Command::DeselectAll, !self.checked.is_empty(), "Deselect All", "Esc", "Untick every contact");
             });
             ui.menu_button("View", |ui| {
+                let pin = Button::new("Keep on Top").selected(self.keep_on_top).shortcut_text(key(ui, &KEEP_ON_TOP));
+                if ui.add(pin).on_hover_text(KEEP_ON_TOP_HOVER).clicked() {
+                    *command = Some(Command::KeepOnTop);
+                }
+                ui.separator();
                 let title = if self.show_filters { "Hide Filters" } else { "Show Filters" };
                 item(ui, command, Command::ToggleFilters, has_book, title, &key(ui, &FILTER), "Show or hide the filters above the list: by text, by data and by group");
                 item(ui, command, Command::ClearFilters, !self.filters.is_empty(), "Clear Filters", "", "Remove every filter and show all contacts again");
@@ -1231,21 +1300,31 @@ impl AppState {
 
     /// The Toolbox, a step or the wizard, in the place of the list.
     fn work_view(&mut self, ui: &mut egui::Ui) {
-        self.dialog = match std::mem::replace(&mut self.dialog, Dialog::None) {
+        let dialog = std::mem::replace(&mut self.dialog, Dialog::None);
+        self.dialog = self.draw_view(ui, dialog);
+    }
+
+    /// Draws an open work view or editor; under a question it stays in sight, resting.
+    fn draw_view(&mut self, ui: &mut egui::Ui, dialog: Dialog) -> Dialog {
+        match dialog {
             Dialog::Toolbox => toolbox::menu(ui, self),
             Dialog::Step(step) => step.show(ui, self),
             Dialog::ChooseSteps(steps) => toolbox::choose_steps(steps, ui, self),
             Dialog::Summary(wizard) => wizard.summary(ui, self),
-            other => other,
-        };
-    }
-
-    /// The editor, in the contact's panel.
-    fn editor_view(&mut self, ui: &mut egui::Ui) {
-        self.dialog = match std::mem::replace(&mut self.dialog, Dialog::None) {
             Dialog::Editor(editor) => editor.show(ui, self),
+            Dialog::ConfirmQuit(back) => {
+                ui.disable();
+                Dialog::ConfirmQuit(Box::new(self.draw_view(ui, *back)))
+            }
+            Dialog::ConfirmDelete(index, Some(step)) => {
+                ui.disable();
+                match step.show(ui, self) {
+                    Dialog::Step(step) => Dialog::ConfirmDelete(index, Some(Box::new(step))),
+                    other => other,
+                }
+            }
             other => other,
-        };
+        }
     }
 
     fn dialogs(&mut self, ui: &mut egui::Ui) {
@@ -1510,7 +1589,8 @@ pub(crate) fn pane(ui: &mut egui::Ui, id: &'static str, add: impl FnOnce(&mut eg
         widgets.hovered.bg_stroke = egui::Stroke::new(1.0, line);
         add(ui);
     });
-    ui.input(|input| input.key_pressed(Key::Escape))
+    // Under a question the view rests: the key is the question's.
+    ui.is_enabled() && ui.input(|input| input.key_pressed(Key::Escape))
 }
 
 /// A scrolling list of exactly this height. Dialogs size themselves to their content, so a list
@@ -1528,6 +1608,19 @@ pub(crate) fn list(ui: &mut egui::Ui, height: f32, add: impl FnOnce(&mut egui::U
 
 pub(crate) fn count(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
+}
+
+/// The toolbar's Keep on Top: an upright outline push pin, drawn so it needs no font; highlighted while on.
+fn pin_button(ui: &mut egui::Ui, on: bool, shortcut: &str) -> egui::Response {
+    let (fill, color) = if on { (ui.visuals().selection.bg_fill, Color32::WHITE) } else { (ui.visuals().widgets.inactive.weak_bg_fill, ui.visuals().widgets.inactive.fg_stroke.color) };
+    let response = ui.add(Button::new("     ").fill(fill).min_size(egui::vec2(34.0, 26.0)));
+    let (c, v, stroke, p) = (response.rect.center(), egui::vec2, egui::Stroke::new(1.4, color), ui.painter());
+    // Head, body narrowing to a collar, the collar, and the needle.
+    for (from, to) in [(v(-4.0, -7.5), v(4.0, -7.5)), (v(-2.5, -7.5), v(-2.5, -2.0)), (v(2.5, -7.5), v(2.5, -2.0)), (v(-2.5, -2.0), v(-5.5, 1.5)), (v(2.5, -2.0), v(5.5, 1.5)), (v(-5.5, 1.5), v(5.5, 1.5)), (v(0.0, 1.5), v(0.0, 8.0))] {
+        p.line_segment([c + from, c + to], stroke);
+    }
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, "Keep on Top"));
+    response.on_hover_text(format!("{KEEP_ON_TOP_HOVER} ({shortcut})"))
 }
 
 fn item(ui: &mut egui::Ui, command: &mut Option<Command>, value: Command, enabled: bool, label: &str, shortcut: &str, hover: &str) {

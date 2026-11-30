@@ -1096,7 +1096,7 @@ impl Wizard {
                 }
             });
             footer(ui, |ui| {
-                done = primary(ui, true, "Done").on_hover_text("Keep the changes (Esc or Return)").clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter));
+                done = primary(ui, true, "Done").on_hover_text("Keep the changes (Esc or Return)").clicked() || (ui.is_enabled() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     undo = button(ui, "Undo All").on_hover_text("Put every contact back as it was before the wizard").clicked();
                 });

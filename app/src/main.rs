@@ -2,20 +2,66 @@
 
 use herbs_contacts_optimizer::{ui::AppState, APP_NAME, ICON_PNG};
 
-struct Window(AppState);
+struct Window {
+    state: AppState,
+    /// Keep on Top as the system was last told.
+    on_top: Option<bool>,
+    #[cfg(target_os = "linux")]
+    answer: std::sync::Arc<std::sync::Mutex<Option<herbs_contacts_optimizer::keep_on_top::Outcome>>>,
+}
 
 #[cfg(target_os = "macos")]
 unsafe extern "C" {
-    /// `macos/quit.m`: while something is unsaved, ⌘Q and the Dock's Quit ask as the window's button does.
+    /// `macos/window.m`: while something is unsaved, ⌘Q and the Dock's Quit ask as the window's button does.
     fn hco_set_unsaved(unsaved: bool);
+    /// `macos/window.m`: Keep on Top over other apps' full-screen windows too.
+    fn hco_float_over_full_screen(on: bool);
 }
 
 impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.0.draw(ui);
+        self.state.draw(ui);
+        self.follow_keep_on_top(ui.ctx());
         #[cfg(target_os = "macos")]
         unsafe {
-            hco_set_unsaved(self.0.unsaved());
+            hco_set_unsaved(self.state.unsaved());
+        }
+    }
+}
+
+impl Window {
+    /// Tells the system whenever Keep on Top changes, and once at the start. On GNOME the app's own helper does it.
+    fn follow_keep_on_top(&mut self, ctx: &egui::Context) {
+        let on = self.state.keep_on_top;
+        if self.on_top != Some(on) {
+            #[cfg(target_os = "linux")]
+            let chosen_now = self.on_top.is_some();
+            self.on_top = Some(on);
+            ctx.send_viewport_cmd(egui::ViewportCommand::WindowLevel(if on { egui::WindowLevel::AlwaysOnTop } else { egui::WindowLevel::Normal }));
+            #[cfg(target_os = "macos")]
+            unsafe {
+                hco_float_over_full_screen(on);
+            }
+            #[cfg(target_os = "linux")]
+            {
+                let (answer, ctx) = (self.answer.clone(), ctx.clone());
+                std::thread::spawn(move || {
+                    let outcome = herbs_contacts_optimizer::keep_on_top::apply(on);
+                    if chosen_now {
+                        *answer.lock().unwrap() = Some(outcome);
+                        ctx.request_repaint();
+                    }
+                });
+            }
+        }
+        // What the user needs to know about a change they made, once nothing else is open.
+        #[cfg(target_os = "linux")]
+        if self.state.no_dialog() {
+            let outcome = self.answer.lock().unwrap().take();
+            if let Some((title, text)) = outcome.as_ref().and_then(herbs_contacts_optimizer::keep_on_top::message) {
+                self.state.say(title, text);
+                ctx.request_repaint();
+            }
         }
     }
 }
@@ -42,7 +88,7 @@ fn main() -> eframe::Result {
         .with_title(APP_NAME)
         .with_app_id("org.herbscontactsoptimizer.app")
         .with_inner_size([1100.0, 780.0])
-        .with_min_inner_size([760.0, 440.0]);
+        .with_min_inner_size([860.0, 440.0]);
     if let Ok(icon) = eframe::icon_data::from_png_bytes(ICON_PNG) {
         viewport = viewport.with_icon(icon);
     }
@@ -58,7 +104,12 @@ fn main() -> eframe::Result {
             for path in std::env::args_os().skip(1).filter(|arg| !arg.to_string_lossy().starts_with("--")) {
                 state.open_path(path.into());
             }
-            Ok(Box::new(Window(state)))
+            Ok(Box::new(Window {
+                state,
+                on_top: None,
+                #[cfg(target_os = "linux")]
+                answer: Default::default(),
+            }))
         }),
     )
 }

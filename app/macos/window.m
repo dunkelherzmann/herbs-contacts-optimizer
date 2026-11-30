@@ -1,4 +1,6 @@
-// Quitting on the Mac: ⌘Q, the app menu, the Dock and logging out end the program through
+// What the Mac's window needs beyond egui: asking before quitting, and Keep on Top over full screen.
+//
+// Quitting: ⌘Q, the app menu, the Dock and logging out end the program through
 // `terminate:`, which never asks the window. While something is unsaved it is turned into closing
 // the window, so the app's own question comes up.
 #import <AppKit/AppKit.h>
@@ -31,5 +33,13 @@ void hco_set_unsaved(bool value) {
         NSApp.delegate = nil;
         NSApp.delegate = delegate;
         installed = true;
+    }
+}
+
+/// Keep on Top also floats the window over other apps' full-screen windows and on every desktop.
+void hco_float_over_full_screen(bool on) {
+    NSWindowCollectionBehavior floating = NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorCanJoinAllSpaces;
+    for (NSWindow *window in NSApp.windows) {
+        window.collectionBehavior = on ? (window.collectionBehavior | floating) : (window.collectionBehavior & ~floating);
     }
 }
