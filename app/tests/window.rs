@@ -30,7 +30,7 @@ fn sample() -> Book {
         person("Dana Müller", "0170 1234567", "dana@example.org"),
         person("Bob Stone", "555-0100", "bob@example.org"),
     ];
-    Book { name: "Family.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
+    Book { id: Default::default(), name: "Family.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 /// A window of the given state, 1000 × 780 points at double sharpness.
@@ -143,7 +143,7 @@ fn messy() -> Book {
     let mut broken = person("Broken", "n/a", "not-an-address");
     broken.note = "Works at Acme".into();
     let contacts = vec![ana, person("bob stone", "555 0100", "bob@example.org"), person("Stone Bob", "555 0199", "bob@example.org"), nameless, broken];
-    Book { name: "Messy.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
+    Book { id: Default::default(), name: "Messy.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn contacts<'a>(harness: &'a Harness<'_, Option<AppState>>) -> &'a [Contact] {
@@ -306,7 +306,7 @@ fn a_contact_is_edited_added_and_deleted() {
 /// A book with one editable contact whose name parts are set.
 fn one_name(first: &str, middle: &str, last: &str) -> Book {
     let c = Contact { first: first.into(), middle: middle.into(), last: last.into(), ..Contact::default() };
-    Book { name: "Names.vcf".into(), path: None, format: Format::VCard3, contacts: vec![c], changed: false }
+    Book { id: Default::default(), name: "Names.vcf".into(), path: None, format: Format::VCard3, contacts: vec![c], changed: false }
 }
 
 #[test]
@@ -341,7 +341,7 @@ fn the_editor_flattens_and_splits_the_name() {
 fn merged_book() -> Book {
     let artefact = Contact { first: "Allan Michael Turing".into(), middle: "Michael".into(), last: "Turing".into(), display_name: "Allan Michael Turing".into(), ..Contact::default() };
     let healthy = Contact { first: "Grace".into(), last: "Hopper".into(), display_name: "Grace Hopper".into(), ..Contact::default() };
-    Book { name: "Merged.vcf".into(), path: None, format: Format::VCard3, contacts: vec![artefact, healthy], changed: false }
+    Book { id: Default::default(), name: "Merged.vcf".into(), path: None, format: Format::VCard3, contacts: vec![artefact, healthy], changed: false }
 }
 
 #[test]
@@ -667,7 +667,7 @@ fn the_keyboard_moves_through_the_list_and_acts_on_the_contact() {
 
 fn small(name: &str, people: &[&str]) -> Book {
     let contacts = people.iter().map(|p| person(p, "555 0100", "x@example.org")).collect();
-    Book { name: name.into(), path: None, format: Format::VCard3, contacts, changed: false }
+    Book { id: Default::default(), name: name.into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 #[test]
@@ -1459,7 +1459,7 @@ fn cafes() -> Book {
     full.company = "Café A y A".into();
     let mut contacts = vec![person("Zoe", "555 0101", "zoe@example.org"), person("A y A", "555 0111", ""), full, person("Yan", "555 0102", "yan@example.org"), person("A y A", "555 0333", ""), person("A y A", "555 0444", "")];
     contacts.iter_mut().for_each(|c| c.emails.retain(|e| !e.value.is_empty()));
-    Book { name: "Cafes.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
+    Book { id: Default::default(), name: "Cafes.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn merging_cafes(theme: egui::Theme) -> Harness<'static, Option<AppState>> {
@@ -1968,7 +1968,7 @@ fn tico() -> Book {
     mario.title = "Ventas".into();
     mario.company = "Ferretería Ejemplo".into();
     let contacts = vec![mario, with("Ana Lizano", &[("mobile", "+506 8300 0132")]), with("Nadie", &[]), with("Zoe Smith", &[("mobile", "+1 212 555 0134")])];
-    Book { name: "Phone.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
+    Book { id: Default::default(), name: "Phone.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn tico_window(theme: egui::Theme, dir: &std::path::Path) -> Harness<'static, Option<AppState>> {
@@ -2246,7 +2246,7 @@ fn both_views_fit_the_smallest_window() {
 
 #[test]
 fn put_back_belongs_to_its_own_contact_and_book() {
-    let twins = || Book { name: "Twins.vcf".into(), path: None, format: Format::VCard3, contacts: vec![person("Ana", "555 0101", "a@example.org"), person("Ana", "555 0101", "a@example.org")], changed: false };
+    let twins = || Book { id: Default::default(), name: "Twins.vcf".into(), path: None, format: Format::VCard3, contacts: vec![person("Ana", "555 0101", "a@example.org"), person("Ana", "555 0101", "a@example.org")], changed: false };
     let mut harness = window(egui::Theme::Light, move |state| state.add_book(twins()));
     harness.run();
     let select = |harness: &mut Harness<'_, Option<AppState>>, index: usize| {
@@ -2390,4 +2390,132 @@ fn the_new_dialogs_and_views_are_drawn_in_both_appearances() {
         press(&mut harness, "Ana García");
         picture(&mut harness, &format!("contacts-1100{end}.png"));
     }
+}
+
+fn chord(harness: &mut Harness<'_, Option<AppState>>, shift: bool, key: egui::Key) {
+    harness.key_press_modifiers(egui::Modifiers { shift, ..egui::Modifiers::COMMAND }, key);
+    harness.run();
+}
+
+#[test]
+fn every_change_to_the_contacts_can_be_undone_and_done_again() {
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    let start = sample().contacts;
+    // A deletion, a number, an edit and a tool, each one step.
+    press(&mut harness, "Chen Wei");
+    press(&mut harness, "Delete");
+    press(&mut harness, "Delete Contact");
+    press(&mut harness, "Ana García");
+    press(&mut harness, "Delete +34 600 111 222");
+    press(&mut harness, "Edit");
+    type_into(&mut harness, "First name", "Anna");
+    press(&mut harness, "Save Contact");
+    harness.state_mut().as_mut().unwrap().open_step(herbs_contacts_optimizer::toolbox::Kind::SimplifyNumbers);
+    harness.run();
+    harness.get_by_label_contains("Fix ").click();
+    harness.run();
+    let end = contacts(&harness).to_vec();
+    let mut seen = vec![end.clone()];
+    for _ in 0..4 {
+        assert!(state(&harness).books[0].changed);
+        chord(&mut harness, false, egui::Key::Z);
+        seen.push(contacts(&harness).to_vec());
+    }
+    assert!(contacts(&harness) == start.as_slice() && !state(&harness).books[0].changed, "back to the start, nothing is unsaved");
+    assert!(seen.windows(2).all(|pair| pair[0] != pair[1]), "every step was one change");
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(contacts(&harness), start.as_slice());
+    for expected in seen.iter().rev().skip(1) {
+        chord(&mut harness, true, egui::Key::Z);
+        assert_eq!(contacts(&harness), expected.as_slice());
+    }
+    assert!(contacts(&harness) == end.as_slice() && state(&harness).books[0].changed);
+    // A new change ends Redo.
+    chord(&mut harness, false, egui::Key::Z);
+    press(&mut harness, "Dana Müller");
+    press(&mut harness, "Delete 0170 1234567");
+    assert!(state(&harness).can_go(false).is_none() && state(&harness).can_go(true).is_some());
+    press(&mut harness, "Main Menu");
+    picture(&mut harness, "menu-undo.png");
+}
+
+#[test]
+fn undo_belongs_to_its_own_address_book_and_not_to_text_fields_or_open_views() {
+    let mut harness = window(egui::Theme::Dark, |state| {
+        state.add_book(sample());
+        state.add_book(sample());
+    });
+    harness.run();
+    press(&mut harness, "Ana García");
+    press(&mut harness, "Delete +34 600 111 222");
+    // The other book of the same name has nothing to undo.
+    harness.state_mut().as_mut().unwrap().current = 0;
+    harness.run();
+    assert!(state(&harness).can_go(true).is_none());
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(state(&harness).books[1].contacts[0].phones.len(), 1);
+    harness.state_mut().as_mut().unwrap().current = 1;
+    harness.state_mut().as_mut().unwrap().selected = Some(0);
+    harness.run();
+    // Typing in Search keeps the keys; so does an open view.
+    harness.get_by_role(egui::Role::TextInput).focus();
+    harness.run();
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(state(&harness).books[1].contacts[0].phones.len(), 1);
+    press(&mut harness, "Toolbox");
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(state(&harness).books[1].contacts[0].phones.len(), 1);
+    press(&mut harness, "Close");
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(state(&harness).books[1].contacts, sample().contacts);
+}
+
+#[test]
+fn a_wizard_run_is_one_thing_to_undo_and_saving_moves_the_clean_point() {
+    let dir = scratch("undo-save");
+    let file = dir.join("Messy.vcf");
+    std::fs::write(&file, hco_core::Format::VCard3.write(&messy().contacts).unwrap()).unwrap();
+    let data = dir.clone();
+    let mut harness = window(egui::Theme::Light, move |state| {
+        state.data_dir = data.clone();
+        state.open_path(file.clone());
+    });
+    harness.run();
+    let start = contacts(&harness).to_vec();
+    for label in ["Wizard", "Deselect All", "Capitalization", "Simplify Numbers", "Start"] {
+        press(&mut harness, label);
+    }
+    for _ in 0..2 {
+        harness.get_by_label_contains("Fix ").click();
+        harness.run();
+    }
+    press(&mut harness, "Done");
+    let wizard = contacts(&harness).to_vec();
+    assert_ne!(wizard, start);
+    harness.state_mut().as_mut().unwrap().save();
+    harness.run();
+    chord(&mut harness, false, egui::Key::Z);
+    assert!(contacts(&harness) == start.as_slice() && state(&harness).books[0].changed, "the file has the wizard's changes: going back is unsaved");
+    chord(&mut harness, true, egui::Key::Z);
+    assert!(contacts(&harness) == wizard.as_slice() && !state(&harness).books[0].changed);
+}
+
+#[test]
+fn deleting_the_last_unchecked_number_says_nothing_is_left() {
+    let dir = scratch("check-gone");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    for number in ["+506 8300 0130", "+506 2200 0131", "8300 0132", "800 000 0133"] {
+        press(&mut harness, &format!("Yes, {number}"));
+    }
+    press(&mut harness, "Next Unchecked ›");
+    press(&mut harness, "Delete +1 212 555 0134");
+    harness.get_by_label("Nothing left to check");
+    harness.get_by_label("Put Back");
+    // With all checked, changing an old answer stays on its contact.
+    press(&mut harness, "‹ Previous");
+    press(&mut harness, "‹ Previous");
+    harness.get_by_label("Mario Lizano");
+    press(&mut harness, "No, 800 000 0133");
+    harness.get_by_label("Mario Lizano");
 }

@@ -2,6 +2,7 @@
 //! looks, and Check on WhatsApp, where the user opens each number and records what WhatsApp shows.
 //! The app itself asks WhatsApp nothing.
 
+use crate::history::BookId;
 use crate::toolbox::{button, footer, group_header, shown_name, FOOTER};
 use crate::ui::{count, list, pane, AppState, Dialog};
 use egui::{Align, Button, Key, Label, Layout, Modifiers, RichText, Sense};
@@ -21,15 +22,15 @@ pub struct Numbers {
     /// The country for numbers without a code, as chosen, and else as most numbers here have it.
     chosen: Option<&'static str>,
     guess: Option<&'static str>,
-    guessed_for: Option<String>,
+    guessed_for: Option<BookId>,
     seen: RefCell<HashMap<String, Result<Read, Reason>>>,
     pub answers: Answers,
     /// The answers' file could not be read or set aside: it is never written over.
     blocked: bool,
     backed_up: Option<String>,
     /// Where the two views were, for this address book.
-    types_at: Option<(String, NumberType, AnswerFilter)>,
-    check_at: Option<(String, usize)>,
+    types_at: Option<(BookId, NumberType, AnswerFilter)>,
+    check_at: Option<(BookId, usize)>,
 }
 
 fn country_name(iso: &str) -> &str {
@@ -65,9 +66,9 @@ impl Numbers {
     }
 
     /// The country most of this address book's numbers have, for those without a code.
-    pub fn guess_from(&mut self, book: &str, contacts: &[Contact]) {
+    pub fn guess_from(&mut self, book: BookId, contacts: &[Contact]) {
         // Once for an address book: an answer recorded under the guess must not lose its number when a contact goes.
-        if self.guessed_for.as_deref() == Some(book) {
+        if self.guessed_for == Some(book) {
             return;
         }
         let mut counts: BTreeMap<&'static str, usize> = BTreeMap::new();
@@ -76,7 +77,7 @@ impl Numbers {
         }
         counts.remove("001");
         self.guess = counts.into_iter().max_by_key(|&(_, n)| n).map(|(iso, _)| iso);
-        self.guessed_for = Some(book.to_string());
+        self.guessed_for = Some(book);
         self.seen.borrow_mut().clear();
     }
 
@@ -320,8 +321,8 @@ pub struct TypesView {
 
 impl TypesView {
     pub fn open(state: &mut AppState) -> Dialog {
-        let book = state.books.get(state.current).map(|b| b.name.clone()).unwrap_or_default();
-        let at = state.numbers.types_at.clone().filter(|(name, _, _)| *name == book);
+        let book = state.books.get(state.current).map(|b| b.id);
+        let at = state.numbers.types_at.filter(|(id, _, _)| Some(*id) == book);
         Dialog::NumberTypes(TypesView { kind: at.as_ref().map(|a| a.1), answer: at.map_or(AnswerFilter::Any, |a| a.2) })
     }
 
@@ -506,7 +507,7 @@ impl TypesView {
             footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
         });
         if let (Some(book), Some(kind)) = (state.books.get(state.current), self.kind) {
-            state.numbers.types_at = Some((book.name.clone(), kind, self.answer));
+            state.numbers.types_at = Some((book.id, kind, self.answer));
         }
         if let Some(index) = go {
             state.selected = Some(index);
@@ -543,16 +544,18 @@ pub struct CheckView {
     done: Vec<Done>,
     /// Set when the last unchecked number got its answer, or the view opened with none left.
     finished: bool,
+    /// The last unchecked number was deleted: the contact stays, with its Put Back and a line saying so.
+    gone_last: bool,
 }
 
 impl CheckView {
     pub fn open(state: &mut AppState, from: From) -> Dialog {
         state.back_up_answers();
-        let book = state.books.get(state.current).map(|b| b.name.clone()).unwrap_or_default();
+        let book = state.books.get(state.current).map(|b| b.id);
         let order = Self::order(state);
-        let remembered = state.numbers.check_at.clone().filter(|(name, at)| *name == book && order.contains(at)).map(|(_, at)| at);
+        let remembered = state.numbers.check_at.filter(|(id, at)| Some(*id) == book && order.contains(at)).map(|(_, at)| at);
         let selected = state.selected.filter(|at| order.contains(at));
-        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false };
+        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false, gone_last: false };
         match selected.or(remembered) {
             Some(at) => view.at = at,
             None => {
@@ -751,7 +754,7 @@ impl CheckView {
             });
             let deleted = state.number_to_put_back(self.at).map(|n| n.value.clone());
             let keys = !low;
-            let under = FOOTER + 8.0 + if deleted.is_some() { 32.0 } else { 0.0 } + if keys { 24.0 } else { 0.0 };
+            let under = FOOTER + 8.0 + if self.gone_last && !left { 24.0 } else { 0.0 } + if deleted.is_some() { 32.0 } else { 0.0 } + if keys { 24.0 } else { 0.0 };
             let room = (ui.available_height() - under).max(64.0);
             list(ui, (c.phones.len() as f32 * CHECK_ROW).min(room).max(1.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
@@ -857,6 +860,9 @@ impl CheckView {
                     });
                 }
             });
+            if self.gone_last && !left {
+                ui.label(RichText::new("Nothing left to check").variation("wght", 600.0));
+            }
             if let Some(number) = deleted {
                 let y = ui.cursor().top() - 3.0;
                 ui.painter().hline(ui.max_rect().x_range(), y, egui::Stroke::new(1.0, crate::theme::of(ui).separator));
@@ -948,7 +954,8 @@ impl CheckView {
             if now == Some(yes) || self.record(state, row, Some(yes)) {
                 match Self::next_row(state, self.at, Some(row)) {
                     Some(next_row) if by_key || now.is_none() => self.row = next_row,
-                    None if self.next_contact(state, &order).is_none() => self.finished = true,
+                    // Changing an old answer, with all checked before, stays where it is.
+                    None if self.next_contact(state, &order).is_none() => self.finished = now.is_none(),
                     None if by_key => next = true,
                     _ => {}
                 }
@@ -963,6 +970,9 @@ impl CheckView {
             let what = number_at(state, self.at, row).unwrap_or_default();
             if state.delete_number(self.at, row) {
                 self.done.push(Done::Deleted { index: self.at, row, what: format!("{what}, deleted") });
+                // The last unchecked number may be gone with it; its Put Back stays in sight until the next look.
+                self.finished = false;
+                self.gone_last = !order.iter().any(|&i| Self::next_row(state, i, None).is_some());
             }
         }
         if put_back {
@@ -992,7 +1002,7 @@ impl CheckView {
             }
         }
         if let Some(book) = state.books.get(state.current) {
-            state.numbers.check_at = Some((book.name.clone(), self.at));
+            state.numbers.check_at = Some((book.id, self.at));
         }
         if back {
             return match self.from {

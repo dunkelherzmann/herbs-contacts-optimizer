@@ -2,6 +2,7 @@
 //! the status bar and the dialogs (About, duplicates, errors).
 
 use crate::editor::Editor;
+use crate::history::{BookId, History};
 use crate::numbers;
 use crate::theme;
 use crate::toolbox::{self, Step, Wizard};
@@ -24,6 +25,10 @@ const KEEP_ON_TOP: KeyboardShortcut = KeyboardShortcut::new(Modifiers { shift: t
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 const KEEP_ON_TOP: KeyboardShortcut = KeyboardShortcut::new(Modifiers { alt: true, ..Modifiers::COMMAND }, Key::T);
 const KEEP_ON_TOP_HOVER: &str = "Keep this window above other windows";
+const UNDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Z);
+const REDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers { shift: true, ..Modifiers::COMMAND }, Key::Z);
+/// Redo's other key outside the Mac.
+const REDO_Y: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Y);
 const QUIT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Q);
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
 const EXPORT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::E);
@@ -35,6 +40,7 @@ const FILTER: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(M
 
 /// One opened file: an address book in the sidebar.
 pub struct Book {
+    pub id: BookId,
     pub name: String,
     pub path: Option<PathBuf>,
     pub format: Format,
@@ -109,6 +115,8 @@ impl Sort {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Command {
+    Undo,
+    Redo,
     Quit,
     KeepOnTop,
     Open,
@@ -166,8 +174,7 @@ pub enum Dialog {
 /// A number deleted on its own: where it stood, and the contact as it is without it.
 #[derive(Clone)]
 pub(crate) struct DeletedNumber {
-    book: String,
-    path: Option<PathBuf>,
+    book: BookId,
     /// The contact's place, and how many there were: another contact, though alike, is not this one.
     index: usize,
     of: usize,
@@ -215,6 +222,7 @@ pub struct AppState {
     appearance_changed: bool,
     /// Keep on Top, remembered between launches.
     pub keep_on_top: bool,
+    pub(crate) histories: std::collections::HashMap<BookId, History>,
     /// The list's order and the filter bar as the settings file has them.
     remembered: (Sort, bool, bool),
     /// What the app knows about phone numbers: their country, types and recorded answers.
@@ -255,6 +263,7 @@ impl AppState {
             appearance: Appearance::System,
             appearance_changed: false,
             keep_on_top: false,
+            histories: Default::default(),
             remembered: (Sort::None, false, false),
             numbers: numbers::Numbers::default(),
             deleted_numbers: Vec::new(),
@@ -271,7 +280,7 @@ impl AppState {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let read = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|bytes| hco_core::read(&bytes));
         match read {
-            Ok((format, contacts)) => self.add_book(Book { name, path: Some(path), format, contacts, changed: false }),
+            Ok((format, contacts)) => self.add_book(Book { id: Default::default(), name, path: Some(path), format, contacts, changed: false }),
             Err(error) => self.dialog = Dialog::Message { title: format!("“{name}” could not be opened"), text: plain_error(&path, error) },
         }
     }
@@ -649,6 +658,8 @@ impl AppState {
                 }
             }
             Command::About => self.show_about(),
+            Command::Undo => self.go(true),
+            Command::Redo => self.go(false),
             Command::Quit => {}
             Command::KeepOnTop => {
                 self.keep_on_top = !self.keep_on_top;
@@ -698,7 +709,7 @@ impl AppState {
         }
         let name = format!("Merged ({} address books)", self.picked_books.len());
         let total = contacts.len();
-        self.add_book(Book { name: name.clone(), path: None, format: Format::VCard3, contacts, changed: true });
+        self.add_book(Book { id: Default::default(), name: name.clone(), path: None, format: Format::VCard3, contacts, changed: true });
         self.status = format!("{name}: {}. Export it to keep it.", count(total, "contact"));
     }
 
@@ -716,11 +727,12 @@ impl AppState {
             self.picked_books.insert(self.current);
         }
         if let Some(book) = self.books.get(self.current) {
-            self.numbers.guess_from(&book.name, &book.contacts);
+            self.numbers.guess_from(book.id, &book.contacts);
         }
         let mut command = None;
         // ⇧⌘F comes before ⌘F: a shortcut without Shift also takes the key with Shift.
         let working = self.working();
+        let list_has_keys = self.no_dialog() && !ui.ctx().text_edit_focused();
         ui.input_mut(|input| {
             if input.consume_shortcut(&QUIT) {
                 command = Some(Command::Quit);
@@ -730,6 +742,15 @@ impl AppState {
             }
             if working {
                 return;
+            }
+            // A text field keeps ⌘Z for what is typed in it. ⇧⌘Z first: ⌘Z also takes the key with Shift.
+            if list_has_keys {
+                if input.consume_shortcut(&REDO) || (!cfg!(target_os = "macos") && input.consume_shortcut(&REDO_Y)) {
+                    command = Some(Command::Redo);
+                }
+                if input.consume_shortcut(&UNDO) {
+                    command = Some(Command::Undo);
+                }
             }
             for (shortcut, c) in [(EXPORT, Command::Export(Format::VCard3)), (OPEN, Command::Open), (SAVE, Command::Save), (FILTER, Command::ToggleFilters), (FIND, Command::Find), (DUPLICATES, Command::FindDuplicates), (NEW, Command::NewContact)] {
                 if input.consume_shortcut(&shortcut) {
@@ -807,6 +828,7 @@ impl AppState {
             }
             self.run(command);
         }
+        self.note_changes();
     }
 
     fn toolbar(&mut self, ui: &mut egui::Ui, command: &mut Option<Command>) {
@@ -903,6 +925,12 @@ impl AppState {
                     ui.disable();
                 }
                 let selected = self.selected.is_some();
+                for (back, label, value, shortcut) in [(true, "Undo", Command::Undo, &UNDO), (false, "Redo", Command::Redo, &REDO)] {
+                    let what = self.can_go(back).map(str::to_string);
+                    let hover = what.as_ref().map_or(format!("Nothing to {}", label.to_lowercase()), |what| format!("{label}: {what}"));
+                    item(ui, command, value, what.is_some(), label, &key(ui, shortcut), &hover);
+                }
+                ui.separator();
                 item(ui, command, Command::NewContact, has_book, "New Contact", &key(ui, &NEW), "Add a contact to this address book");
                 item(ui, command, Command::EditContact, selected, "Edit Contact", "", "Change the selected contact");
                 let ticked = !self.checked.is_empty();
@@ -1350,7 +1378,7 @@ impl AppState {
         }
         let number = c.phones.remove(at);
         self.status = format!("Deleted the number {}.", number.value);
-        self.deleted_numbers.push(DeletedNumber { book: book.name.clone(), path: book.path.clone(), index, of, after: c.clone(), at, number });
+        self.deleted_numbers.push(DeletedNumber { book: book.id, index, of, after: c.clone(), at, number });
         book.changed = true;
         true
     }
@@ -1359,7 +1387,7 @@ impl AppState {
     fn last_deleted(&self, index: usize) -> Option<usize> {
         let book = self.books.get(self.current)?;
         let c = book.contacts.get(index)?;
-        self.deleted_numbers.iter().rposition(|d| d.book == book.name && d.path == book.path && d.index == index && d.of == book.contacts.len() && d.after == *c)
+        self.deleted_numbers.iter().rposition(|d| d.book == book.id && d.index == index && d.of == book.contacts.len() && d.after == *c)
     }
 
     pub(crate) fn number_to_put_back(&self, index: usize) -> Option<&Typed> {

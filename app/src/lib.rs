@@ -5,6 +5,7 @@ pub mod crash;
 pub mod editor;
 #[cfg(target_os = "linux")]
 pub mod keep_on_top;
+pub mod history;
 pub mod numbers;
 pub mod theme;
 pub mod toolbox;
