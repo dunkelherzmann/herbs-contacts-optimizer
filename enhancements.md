@@ -89,7 +89,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Windows
   - Next (plan 2026-11-28, done first with crash reports): Linux static binary beside the Flatpak; Windows Inno Setup installer, uninstaller and install script, adapted from Herb's DM; then the side-by-side pictures against the Mac in both appearances.
 - [x] 2026-11-27 (Mac): Security and dependency checks in scripts/check.sh: gitleaks on the history, cargo audit on the dependencies (PR #17)
-- [x] 2026-11-27: Local crash reports: when the app crashes it saves a report (what happened, the version, the stack) in its own data folder on that machine, never sent anywhere, and shows it at the next start so the agent can read it. Done in #PR.
+- [x] 2026-11-27: Local crash reports: when the app crashes it saves a report (what happened, the version, the stack) in its own data folder on that machine, never sent anywhere, and shows it at the next start so the agent can read it. Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
@@ -185,11 +185,11 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (window tests pass; installed in /Applications)
   - [x] Linux (tests pass; Flatpak installed, self-check passed)
   - [x] Windows (tests pass; `.exe` on the Desktop, self-check passed)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Classify numbers: fixed line, mobile, business.** Evaluate whether a number's type can be told from the number itself, with a WhatsApp API or whatever existing method there is. Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Classify numbers: fixed line, mobile, business.** Evaluate whether a number's type can be told from the number itself, with a WhatsApp API or whatever existing method there is. Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first. Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first. Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
@@ -201,7 +201,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** His choice: for every number of every contact, a button opens it in WhatsApp, he sees the answer and records it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (his main countries, with the USA). Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** His choice: for every number of every contact, a button opens it in WhatsApp, he sees the answer and records it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (his main countries, with the USA). Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
