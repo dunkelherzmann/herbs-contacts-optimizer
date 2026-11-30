@@ -993,11 +993,17 @@ impl AppState {
                 for (back, label, value, shortcut, nothing) in [(true, "Undo", Command::Undo, &UNDO, "Nothing to take back"), (false, "Redo", Command::Redo, &REDO, "Nothing to do again")] {
                     let what = self.can_go(back).map(str::to_string);
                     let hover = what.as_ref().map_or(nothing.to_string(), |what| format!("{label}: {what}"));
-                    item(ui, command, value, what.is_some(), label, &key(ui, shortcut), &hover);
+                    // Named by what it takes back, as far as it fits; the hover text has it whole.
+                    let name = what.as_ref().map_or(label.to_string(), |what| {
+                        let what = what.split(". ").next().unwrap_or_default().trim_end_matches('.');
+                        let short: String = what.chars().take(34).collect();
+                        format!("{label}: {short}{}", if short.len() < what.len() { "…" } else { "" })
+                    });
+                    item(ui, command, value, what.is_some(), &name, &key(ui, shortcut), &hover);
                 }
                 ui.separator();
-                item(ui, command, Command::NewContact, has_book, "New Contact", &key(ui, &NEW), "Add a contact to this address book");
                 item(ui, command, Command::EditContact, selected, "Edit Contact", "", "Change the selected contact");
+                item(ui, command, Command::NewContact, has_book, "New Contact", &key(ui, &NEW), "Add a contact to this address book");
                 let ticked = !self.checked.is_empty();
                 item(ui, command, Command::EditTicked, ticked, "Edit Ticked Contacts…", "", "Change company, address, groups or note of all ticked contacts at once");
                 item(ui, command, Command::CopyTo, ticked, "Copy To…", "", COPY_HOVER);
@@ -1107,7 +1113,10 @@ impl AppState {
             }
         }
         if self.books.is_empty() {
-            ui.label(RichText::new("None yet").weak());
+            ui.horizontal(|ui| {
+                ui.add_space(8.0);
+                ui.label(RichText::new("None yet").weak());
+            });
         }
         if !ui.input(|input| input.pointer.primary_down()) {
             self.drag_from = None;
@@ -1298,9 +1307,14 @@ impl AppState {
         let with_email = ui.available_width() >= 390.0;
         let room = ui.available_width() - TICK - gap * if with_email { 3.0 } else { 2.0 } - 8.0;
         // A phone number of the usual length is whole; the name and the e-mail share the rest.
-        let usual = ui.fonts_mut(|fonts| fonts.layout_no_wrap("+00 00 0000 0000".into(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) + 2.0;
+        let usual = ui.fonts_mut(|fonts| fonts.layout_no_wrap("+00 00 0000 0000".into(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) - 4.0;
+        let any_email = shown.iter().any(|&at| book.contacts[at].emails.first().is_some_and(|e| !e.value.is_empty()));
         let phone = if room > 560.0 { room * 0.3 } else { usual.min(room * 0.5) };
-        let widths = if with_email { vec![(room - phone) * 0.48, phone, (room - phone) * 0.52] } else { vec![room - phone, phone] };
+        let widths = if with_email { {
+            // With no e-mail in the list its column keeps only its heading.
+            let email = if any_email { (room - phone) * 0.48 } else { 60.0 };
+            vec![room - phone - email, phone, email]
+        } } else { vec![room - phone, phone] };
         let across = ui.available_rect_before_wrap().x_range();
         let (line, stripe) = (theme::of(ui).separator, ui.visuals().faint_bg_color);
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -1845,7 +1859,7 @@ impl AppState {
                     to = None;
                 }
             });
-            ui.label(RichText::new(if moving { format!("They are taken out of {name}; Copy To keeps them in it.") } else { format!("{name} keeps them; Move To takes them out of it.") }).weak());
+            ui.label(RichText::new(if moving { format!("They leave {name}; Copy To keeps them there.") } else { format!("{name} keeps them; Move To takes them out of it.") }).weak());
             ui.add_space(8.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 go = toolbox::primary(ui, true, verb).on_hover_text(hover).clicked() || ui.input(|i| i.key_pressed(Key::Enter));
@@ -1945,6 +1959,8 @@ pub(crate) fn modal(ui: &mut egui::Ui, id: &'static str, width: f32, add: impl F
         .frame(frame)
         .show(ui.ctx(), |ui| {
             ui.set_width(width);
+            // In GNOME's dark a button has the dialog's own colour: the line gives it its shape.
+            outline_fields(ui);
             add(ui);
         })
         .should_close()

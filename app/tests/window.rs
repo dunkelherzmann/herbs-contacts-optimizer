@@ -2658,7 +2658,8 @@ fn the_main_window_is_as_approved() {
 fn the_main_window_fits_the_smallest_size() {
     for (theme, file) in [(egui::Theme::Light, "main-small.png"), (egui::Theme::Dark, "main-small-dark.png")] {
         let mut harness = main_window(theme);
-        harness.set_size(egui::vec2(860.0, 440.0));
+        // 860 by 440 inside the test's own frame.
+        harness.set_size(egui::vec2(876.0, 456.0));
         harness.run();
         harness.run();
         // E-mail goes first, whole; the count goes from Find Duplicates.

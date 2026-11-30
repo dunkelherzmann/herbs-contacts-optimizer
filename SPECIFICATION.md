@@ -381,7 +381,7 @@ the changes.
 ### 6.2.1 Undo and Redo
 
 Undo and Redo (☰ → Edit; ⌘Z and ⇧⌘Z, Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y on Linux and Windows) take back and do again every change to the
-contacts, whatever made it, up to fifty for each address book, until it is closed. The menu's hover text says what. What a tool, the wizard or Check
+contacts, whatever made it, up to fifty for each address book, until it is closed. The menu items name it. What a tool, the wizard or Check
 Numbers did while open is one change. A number's Put Back is the same step as undoing its deletion: it takes that deletion off the list,
 wherever it stands there. A copy or move is one step of both address books (3.2). Going back to the contacts as opened or saved, nothing is unsaved any more. A text
 field keeps the keys for its own text, and an open view or dialog keeps them for itself. Recorded answers are not
