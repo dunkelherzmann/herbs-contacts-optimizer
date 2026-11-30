@@ -13,12 +13,19 @@ pub struct Editor {
     /// The Toolbox or wizard step the editor was opened from; it comes back when the editor closes.
     return_to: Option<Box<Step>>,
     picture_error: String,
+    /// The contact and its groups as the form opened.
+    original: (Contact, String),
 }
 
 impl Editor {
     pub fn new(index: Option<usize>, contact: Contact) -> Self {
         let groups = contact.groups.join(", ");
-        Editor { index, draft: contact, groups, return_to: None, picture_error: String::new() }
+        Editor { index, original: (contact.clone(), groups.clone()), draft: contact, groups, return_to: None, picture_error: String::new() }
+    }
+
+    /// True when something was typed or changed in the form.
+    pub fn changed(&self) -> bool {
+        self.draft != self.original.0 || self.groups != self.original.1
     }
 
     /// Makes these bytes the contact's picture, as they are; says so when they are not a picture.

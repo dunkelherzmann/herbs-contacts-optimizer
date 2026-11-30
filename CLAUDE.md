@@ -50,8 +50,9 @@ macOS first, then Linux and Windows, in Rust.
   `std::mem::replace(&mut self.dialog, Dialog::None)` so the "working" dialog it set survives.
 - `scripts/mark-done.py "text" "note"` adds a platform note to one line of `enhancements.md`.
 
-- The toolbar is identical on all three systems: Main Menu first, never moved. So every
-  system keeps its own title bar; don't run the toolbar up into the Mac's title bar again.
+- The toolbar is identical on all three systems: Search and Filter at the left; Open to New Contact at the right,
+  then Keep on Top and ☰ at the right end (Herbert's picture, 2026-11-30). Every system keeps its own title bar; don't run
+  the toolbar up into the Mac's title bar again. Shared design rules win over older notes here unless he says otherwise.
 
 ## Traps
 
@@ -91,6 +92,6 @@ macOS first, then Linux and Windows, in Rust.
   because both fonts are variable (SF on the Mac, `app/assets/Inter-Variable.ttf` elsewhere). An egui `ScrollArea` is
   never shorter than 64 points unless given `min_scrolled_height` (`ui::list` passes its height).
 - A work view's body goes inside `ui::list(ui, available - FOOTER, …)`: content that overflows grows the panel, and the
-  footer (placed from `ui.max_rect()`) leaves the window. Test new views at 760 × 440 (`harness.set_size`). A widget
+  footer (placed from `ui.max_rect()`) leaves the window. Test new views at 860 × 440 (`harness.set_size`). A widget
   clipped out of view is not in the test's tree, so `get_by_label` panics on it. The harness isn't a Mac: shortcuts in
   its pictures read Ctrl.

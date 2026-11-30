@@ -7,9 +7,9 @@ Each system keeps its own separate title bar: the toolbar never runs into it (pr
 ## Main window (`main-light.svg`, `main-dark.svg`)
 
 1. Title bar: the system's own, smallest size, "Herb's Contacts Optimizer" only (1).
-2. Toolbar, left to right: ☰ Main Menu first (it never moves: his request for this project, which overrides the
-   general right-end convention), Open, Save, Export · Find Duplicates (count) · Wizard, Toolbox · New Contact; at
-   the right: Filter (count), Search field, Keep on Top (pin) (2-5).
+2. Toolbar (Herbert's picture, 2026-11-30; the mockup pictures drawn before it show the old order), at the left: Search
+   field, Filter (count); at the right, ending at the edge: Open, Save, Export, Find Duplicates (count), Wizard, Toolbox, New
+   Contact, then Keep on Top (pin) and ☰ Main Menu at the right end (2-5).
 3. Sidebar: ADDRESS BOOKS with count, "(read-only)", unsaved dot; Open a file…; Merge Address Books at the foot (6).
 4. Contact list: header (tick-all, Name, Phone, E-mail, sortable), rows with tick box, picture, name, phone,
    e-mail (7, 8); the ticked-contacts bar at its foot while any are ticked (9).
@@ -62,3 +62,8 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 - **Last:** Quit Herb's Contacts Optimizer (⌘Q) on the Mac, Quit (Ctrl+Q) on Linux, Exit (Ctrl+Q) on Windows
 
 No Accounts menu (accounts removed 2026-11-28).
+
+## Closing the window
+
+Closing or quitting with unsaved changes, or with something typed in an open form, asks first: Cancel (default) goes back,
+Quit Without Saving loses it. What was open stays in sight behind the question.
