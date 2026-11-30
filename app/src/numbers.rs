@@ -1101,9 +1101,10 @@ impl CheckView {
                                 ui.horizontal(|ui| {
                                     // Menus draw plain words: the field and its button are drawn as in the window.
                                     crate::ui::outline_fields(ui);
-                                    let palette = crate::theme::of(ui);
+                                    let (palette, dark) = (crate::theme::of(ui), ui.visuals().dark_mode);
                                     let widgets = &mut ui.visuals_mut().widgets;
-                                    widgets.inactive.weak_bg_fill = palette.capsule;
+                                    // GNOME's dark menus have the buttons' own colour: there the fill is a step lighter.
+                                    widgets.inactive.weak_bg_fill = if cfg!(target_os = "linux") && dark { egui::Color32::from_rgb(0x42, 0x42, 0x47) } else { palette.capsule };
                                     widgets.hovered.weak_bg_fill = palette.capsule_on;
                                     widgets.active.weak_bg_fill = palette.capsule_on;
                                     let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(170.0).align(egui::Align2::LEFT_CENTER));
