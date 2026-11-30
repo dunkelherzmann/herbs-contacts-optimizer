@@ -239,7 +239,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **A label of your own for a number in Check Numbers.** "Add the ability to add a custom label for number type". Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **A label of your own for a number in Check Numbers.** "Add the ability to add a custom label for number type". Done in #44.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
