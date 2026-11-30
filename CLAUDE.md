@@ -79,6 +79,9 @@ macOS first, then Linux and Windows, in Rust.
   enough. Ordinary buttons take the instant click. A button made with `.selected(…)` is a toggle for
   assistive tools: `toggle` it, since `press` does nothing there.
 - The 8-point margin around the test pictures is the test harness's own frame, not the app's.
+- Linux and Windows draw with Inter, wider than the Mac's font. Before a three-machine round, run the window tests once on the
+  Mac with the font line in `theme.rs` swapped for `Inter-Variable.ttf` (then put it back): it shows cut text in a minute.
+- `Painter::with_clip_rect` can only shrink: to paint a whole list row from its first cell use `across_painter`.
 - In egui `RichText::strong()` only changes the colour: a heavier weight needs `.variation("wght", 600.0)`, which works
   because both fonts are variable (SF on the Mac, `app/assets/Inter-Variable.ttf` elsewhere). An egui `ScrollArea` is
   never shorter than 64 points unless given `min_scrolled_height` (`ui::list` passes its height).
