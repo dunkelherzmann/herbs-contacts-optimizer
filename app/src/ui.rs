@@ -939,10 +939,8 @@ impl AppState {
             }
         }
         ui.add_space(10.0);
-        if self.accounts_locked() {
-            if ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
-                *command = Some(Command::UnlockAccounts);
-            }
+        if self.accounts_locked() && ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
+            *command = Some(Command::UnlockAccounts);
         }
         if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
             *command = Some(Command::Open);
