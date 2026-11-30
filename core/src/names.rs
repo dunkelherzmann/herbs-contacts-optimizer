@@ -117,26 +117,32 @@ impl Contact {
 /// before a capital ("iPhone", "eBay"). Words all in capitals or all small have no seam to find.
 pub fn spaced(text: &str) -> String {
     let fix = |word: &str| -> String {
+        let address = word.contains(['@', '/', ':']);
         let chars: Vec<char> = word.chars().collect();
         let dotted = chars.windows(3).any(|w| w[1] == '.' && w[0].is_alphanumeric() && w[2].is_lowercase());
-        if dotted || word.contains(['@', '/', ':']) {
+        if dotted || address {
             return word.to_string();
         }
+        let chars: Vec<char> = word.replace('_', " ").chars().collect();
         let (mut out, mut start) = (String::new(), 0);
         for (i, &c) in chars.iter().enumerate() {
             let before: String = chars[start..i].iter().collect();
             let seam = i > 0 && c.is_uppercase() && (chars[i - 1].is_lowercase() || (chars[i - 1].is_uppercase() && chars.get(i + 1).is_some_and(|next| next.is_lowercase())));
             // "IBMs": a run of capitals with only a plural s after it is one word.
             let plural = chars.get(i + 1) == Some(&'s') && chars.get(i + 2).is_none_or(|c| !c.is_lowercase()) && i > 0 && chars[i - 1].is_uppercase();
-            if seam && !plural && !matches!(before.as_str(), "Mc" | "Mac") && !(before.chars().count() == 1 && before.chars().all(char::is_lowercase)) {
+            if seam && !plural && !matches!(before.as_str(), "Mc" | "Mac" | "Ph") && !(before.chars().count() == 1 && before.chars().all(char::is_lowercase)) {
                 out.push(' ');
                 start = i;
+            }
+            if c == ' ' {
+                start = i + 1;
             }
             out.push(c);
         }
         out
     };
-    text.replace('_', " ").split_whitespace().map(fix).collect::<Vec<_>>().join(" ")
+    let fixed = text.split_whitespace().map(fix).collect::<Vec<_>>().join(" ");
+    fixed.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// A business or job name in ordinary capitals: "FERRETERIA EL ÁNGEL" → "Ferreteria El Ángel", "jefe de
@@ -324,11 +330,11 @@ mod tests {
 
     #[test]
     fn joined_words_get_their_spaces() {
-        for (joined, apart) in [("LikeThis", "Like This"), ("FerreteríaElÁngel", "Ferretería El Ángel"), ("BACCredomatic", "BAC Credomatic"), ("Like_This", "Like This"), ("  Like   This ", "Like This"), ("LaCasaDeLuis S.A.", "La Casa De Luis S.A."), ("JefeVentas", "Jefe Ventas"), ("ñandúÑandú", "ñandú Ñandú")] {
+        for (joined, apart) in [("LikeThis", "Like This"), ("FerreteríaElÁngel", "Ferretería El Ángel"), ("BACCredomatic", "BAC Credomatic"), ("Like_This", "Like This"), ("  Like   This ", "Like This"), ("LaCasaDeLuis S.A.", "La Casa De Luis S.A."), ("JefeVentas", "Jefe Ventas"), ("ñandúÑandú", "ñandú Ñandú"), ("El_Rey", "El Rey"), ("_ElRey_", "El Rey"), ("S.A.DeCV", "S.A.De CV"), ("Pérez-GómezHnos", "Pérez-Gómez Hnos"), ("O'BrienHnos", "O'Brien Hnos"), ("Like\nThis", "Like This")] {
             assert_eq!(spaced(joined), apart);
             assert_eq!(spaced(apart), apart, "done once, it stays");
         }
-        for whole in ["Like This", "McDonald", "MacDonald", "iPhone", "eBay", "AbanicosCostaRica.com", "ventas@LikeThis.com", "LIKETHIS", "likethis", "IBMs", "S.A.", "", "ICE"] {
+        for whole in ["Like This", "McDonald", "MacDonald", "iPhone", "eBay", "AbanicosCostaRica.com", "ventas@LikeThis.com", "LIKETHIS", "likethis", "IBMs", "S.A.", "", "ICE", "PhD", "juan_perez@x.com", "mi_sitio.com", "https://mi_sitio.com/LikeThis", "4x4", "3M", "Peña", "De la O"] {
             assert_eq!(spaced(whole), whole);
         }
     }

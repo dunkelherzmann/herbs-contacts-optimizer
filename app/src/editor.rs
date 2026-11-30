@@ -23,6 +23,11 @@ impl Editor {
         Editor { index, original: (contact.clone(), groups.clone()), draft: contact, groups, return_to: None, picture_error: String::new() }
     }
 
+    /// The contact as it stands in the form, for the tests.
+    pub fn draft_mut(&mut self) -> &mut Contact {
+        &mut self.draft
+    }
+
     /// True when something was typed or changed in the form.
     pub fn changed(&self) -> bool {
         self.draft != self.original.0 || self.groups != self.original.1

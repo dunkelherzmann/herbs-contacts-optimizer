@@ -2008,6 +2008,16 @@ fn one_number_is_deleted_from_the_panel_and_put_back() {
         press(&mut harness, "Put Back");
         assert_eq!(phones_of(&harness)[0], vec!["+34 600 111 222", "+34 910 000 000"]);
         assert!(harness.query_by_label("Put Back").is_none());
+        // While a step is open the numbers rest; once the contact changed otherwise there is no way back.
+        press(&mut harness, "Delete +34 600 111 222");
+        harness.state_mut().as_mut().unwrap().open_toolbox();
+        harness.run();
+        assert!(harness.get_by_label("Put Back").accesskit_node().is_disabled());
+        press(&mut harness, "Close");
+        press(&mut harness, "Edit");
+        type_into(&mut harness, "First name", "Anna");
+        press(&mut harness, "Save Contact");
+        assert!(harness.query_by_label("Put Back").is_none());
     }
 }
 
@@ -2049,4 +2059,26 @@ fn business_and_job_names_get_their_spaces() {
     press(&mut harness, "Fix 4 Texts");
     let (a, b) = (&contacts(&harness)[0], &contacts(&harness)[1]);
     assert_eq!((a.company.as_str(), a.title.as_str(), b.display_name.as_str(), b.company.as_str()), ("Ferretería El Ángel", "Jefe Ventas", "Soda La Pista", "Taller Mecanico"));
+}
+
+#[test]
+fn a_tidied_text_changed_in_the_editor_loses_its_tick() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        let mut book = cafes();
+        book.contacts.truncate(2);
+        book.contacts[0].title = "JefeVentas".into();
+        book.contacts[1].title = "JefeCompras".into();
+        state.add_book(book);
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::TidyBusiness);
+    });
+    harness.run();
+    press(&mut harness, "Select All");
+    picture(&mut harness, "step-tidy-business-light.png");
+    harness.get_all_by_label("Edit").next().unwrap().click();
+    harness.run();
+    let editor = harness.state_mut().as_mut().unwrap().editor_mut().unwrap();
+    editor.draft_mut().title = "JefaVentas".into();
+    press(&mut harness, "Save Contact");
+    harness.get_by_label("→ Jefa Ventas (job title)");
+    harness.get_by_label("1 of 2 selected");
 }

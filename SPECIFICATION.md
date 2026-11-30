@@ -309,7 +309,8 @@ as nothing else changed in the contact. While a step is open the numbers rest.
 Tidy Business and Job Names (Toolbox, Repairs) lists every business name, department, job title and name with words
 written together ("LikeThis" → "Like This", "BACCredomatic" → "BAC Credomatic", underscores and double spaces too), one
 line per text, each ticked on its own; nothing comes ticked, as where a word begins is a guess from the capitals. Web and
-e-mail addresses, "McDonald" and "iPhone" are left alone, and words all in small letters or all in capitals have no seam
+e-mail addresses, "McDonald", "PhD" and "iPhone" are left alone (a name like "YouTube" is offered, for you to leave
+unticked), a name line fixes every name field of its contact, and words all in small letters or all in capitals have no seam
 to find. "Fix" can also turn business, department and job names in all capitals or all small letters into ordinary ones;
 abbreviations of up to four capitals stay.
 

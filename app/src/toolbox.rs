@@ -269,11 +269,12 @@ impl Step {
         };
         for p in &mut self.proposals {
             if let Some(o) = old.iter().find(|o| sorted(&o.contacts) == sorted(&p.contacts) && o.phone == p.phone) {
-                p.ticked = o.ticked;
+                // A text changed in the editor is a new one to look over.
+                p.ticked = o.ticked && (self.kind != Kind::TidyBusiness || o.title == p.title);
                 if self.kind == Kind::CountryCodes {
                     (p.code, p.country) = (o.code.clone(), o.country);
                 }
-            } else if let Some(o) = old.iter().find(|o| o.contacts.first() == p.contacts.first() && o.phone == p.phone) {
+            } else if let Some(o) = old.iter().find(|o| o.contacts.first() == p.contacts.first() && o.phone == p.phone && self.kind != Kind::TidyBusiness) {
                 p.ticked = o.ticked;
             }
         }
