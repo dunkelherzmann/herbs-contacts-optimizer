@@ -1573,3 +1573,198 @@ fn every_work_view_has_the_same_footer() {
     harness.run();
     assert_eq!(bottom(&harness, "Done"), toolbox, "the summary's footer should be where the Toolbox's is");
 }
+
+/// Zoe, then four entries of the same café with a number each, and an unrelated contact between them.
+fn cafes() -> Book {
+    let mut full = person("A y A", "2663 6768", "cafe@example.org");
+    full.company = "Café A y A".into();
+    let mut contacts = vec![person("Zoe", "555 0101", "zoe@example.org"), person("A y A", "555 0111", ""), full, person("Yan", "555 0102", "yan@example.org"), person("A y A", "555 0333", ""), person("A y A", "555 0444", "")];
+    contacts.iter_mut().for_each(|c| c.emails.retain(|e| !e.value.is_empty()));
+    Book { name: "Cafes.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+}
+
+fn merging_cafes(theme: egui::Theme) -> Harness<'static, Option<AppState>> {
+    let mut harness = window(theme, |state| {
+        state.add_book(cafes());
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::Merging);
+    });
+    harness.run();
+    harness.get_by_label("One at a Time").click();
+    harness.run();
+    harness.get_by_label("Next Found").click();
+    harness.run();
+    harness
+}
+
+fn press(harness: &mut Harness<'_, Option<AppState>>, label: &str) {
+    harness.get_by_label(label).click();
+    harness.run();
+}
+
+fn phones_of(harness: &Harness<'_, Option<AppState>>) -> Vec<Vec<String>> {
+    contacts(harness).iter().map(|c| c.phones.iter().map(|p| p.value.clone()).collect()).collect()
+}
+
+#[test]
+fn a_set_viewed_on_its_own_is_a_list_and_only_its_ticked_entries_merge() {
+    for (theme, name) in [(egui::Theme::Light, "merge-set.png"), (egui::Theme::Dark, "merge-set-dark.png")] {
+        let mut harness = merging_cafes(theme);
+        harness.get_by_label("4 SIMILAR CONTACTS");
+        harness.get_by_label("0 of 4 ticked");
+        // Only another set counts as the next one: this set's own entries are all here already.
+        assert!(harness.get_by_label("Next Found").accesskit_node().is_disabled());
+        // One tick merges nothing yet.
+        press(&mut harness, "Merge A y A, 2663 6768");
+        harness.get_by_label("0 of 1 selected");
+        assert!(harness.get_by_label("Merge").accesskit_node().is_disabled());
+        press(&mut harness, "Merge A y A, 555 0333");
+        press(&mut harness, "Merge A y A, 555 0444");
+        harness.get_by_label("3 of 4 ticked");
+        harness.get_by_label("1 of 1 selected");
+        // The first ticked one keeps its data until another is chosen; unticking it passes that on.
+        press(&mut harness, "Merge into A y A, 555 0333");
+        press(&mut harness, "Merge A y A, 555 0444");
+        press(&mut harness, "Preview");
+        harness.get_by_label("MERGED CONTACT, FROM 2");
+        harness.get_by_label("+ 2663 6768");
+        picture(&mut harness, name);
+        press(&mut harness, "Merge");
+        assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0111"], vec!["555 0102"], vec!["555 0333", "2663 6768"], vec!["555 0444"]]);
+    }
+}
+
+#[test]
+fn unticking_the_kept_entry_passes_the_merge_to_the_next_ticked_one() {
+    let mut harness = merging_cafes(egui::Theme::Light);
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
+    harness.get_by_label("4 of 4 ticked");
+    press(&mut harness, "Merge A y A, 555 0111");
+    press(&mut harness, "Merge A y A, 2663 6768");
+    // Select and Select All leave a choice made by hand as it is.
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
+    press(&mut harness, "Select All");
+    harness.get_by_label("2 of 4 ticked");
+    press(&mut harness, "Show the List");
+    harness.get_by_label("+ A y A (2 left out)");
+    picture(&mut harness, "merge-set-partly.png");
+    press(&mut harness, "Merge");
+    assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0111"], vec!["2663 6768"], vec!["555 0102"], vec!["555 0333", "555 0444"]]);
+}
+
+#[test]
+fn deleting_an_entry_of_a_set_stays_on_the_set_and_keeps_the_ticks() {
+    let mut harness = merging_cafes(egui::Theme::Light);
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
+    press(&mut harness, "Merge A y A, 555 0444");
+    press(&mut harness, "Merge into A y A, 555 0333");
+    // The entry the view stands on is deleted.
+    press(&mut harness, "Delete A y A, 555 0111");
+    press(&mut harness, "Delete Contact");
+    harness.get_by_label("3 SIMILAR CONTACTS");
+    harness.get_by_label("2 of 3 ticked");
+    // Cancel changes nothing.
+    press(&mut harness, "Delete A y A, 2663 6768");
+    press(&mut harness, "Cancel");
+    harness.get_by_label("2 of 3 ticked");
+    // An entry changed in the editor keeps its tick too.
+    press(&mut harness, "Edit A y A, 2663 6768");
+    press(&mut harness, "Save Contact");
+    harness.get_by_label("2 of 3 ticked");
+    press(&mut harness, "Merge");
+    assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0102"], vec!["555 0333", "2663 6768"], vec!["555 0444"]]);
+}
+
+#[test]
+fn deleting_down_to_one_entry_leaves_no_set_to_merge() {
+    let mut harness = merging_cafes(egui::Theme::Light);
+    for phone in ["555 0111", "2663 6768", "555 0333"] {
+        press(&mut harness, &format!("Delete A y A, {phone}"));
+        press(&mut harness, "Delete Contact");
+    }
+    assert_eq!(contacts(&harness).len(), 3);
+    harness.get_by_label("Nothing for this step in this contact.");
+    assert!(harness.get_by_label("Merge").accesskit_node().is_disabled());
+}
+
+#[test]
+fn a_long_set_scrolls_and_keeps_its_buttons_in_view() {
+    let mut harness = window(egui::Theme::Dark, |state| {
+        let mut book = cafes();
+        book.contacts = (0..40).map(|n| person("A y A", &format!("555 {n:04}"), "")).collect();
+        book.contacts.iter_mut().for_each(|c| c.emails.clear());
+        state.add_book(book);
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::Merging);
+    });
+    harness.run();
+    press(&mut harness, "One at a Time");
+    press(&mut harness, "Select All");
+    press(&mut harness, "Preview");
+    let bottom = harness.get_by_label("Next Found").rect().bottom();
+    assert!(bottom < harness.get_by_label("MERGED CONTACT, FROM 40").rect().top());
+    assert!(harness.get_by_label("Merge").rect().bottom() < 780.0);
+    picture(&mut harness, "merge-set-long.png");
+}
+
+#[test]
+fn a_set_fits_the_smallest_window() {
+    let mut harness = merging_cafes(egui::Theme::Dark);
+    harness.set_size(egui::vec2(760.0, 440.0));
+    harness.run();
+    picture(&mut harness, "merge-set-small.png");
+    let footer = harness.get_by_label("Merge").rect().top();
+    assert!(harness.get_by_label("Next Found").rect().bottom() < footer);
+    picture(&mut harness, "merge-set-small.png");
+    let place = |harness: &Harness<'_, Option<AppState>>| (harness.get_by_label("Merge").rect(), harness.get_by_label("Close").rect());
+    let before = place(&harness);
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
+    press(&mut harness, "Preview");
+    picture(&mut harness, "merge-set-small-preview.png");
+    assert_eq!(place(&harness), before);
+    assert!(before.0.bottom() < 440.0);
+}
+
+#[test]
+fn the_wizard_merges_only_a_sets_ticked_entries() {
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(cafes()));
+    harness.run();
+    press(&mut harness, "Wizard");
+    press(&mut harness, "Deselect All");
+    press(&mut harness, "Merge Contacts");
+    press(&mut harness, "Start");
+    harness.get_by_label("STEP 1 OF 1");
+    press(&mut harness, "One at a Time");
+    press(&mut harness, "Next Found");
+    press(&mut harness, "Merge A y A, 555 0111");
+    press(&mut harness, "Merge A y A, 555 0333");
+    press(&mut harness, "Delete A y A, 2663 6768");
+    press(&mut harness, "Delete Contact");
+    harness.get_by_label("2 of 3 ticked");
+    press(&mut harness, "Merge");
+    harness.get_by_label("Summary");
+    assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0111", "555 0333"], vec!["555 0102"], vec!["555 0444"]]);
+    // Undo All brings back the deleted entry too.
+    press(&mut harness, "Undo All");
+    assert_eq!(contacts(&harness).len(), 6);
+}
+
+#[test]
+fn a_preview_stays_with_its_set_when_the_set_before_it_goes() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        let mut book = cafes();
+        book.contacts.splice(0..0, [person("Abel", "555 0901", ""), person("Abel", "555 0902", "")]);
+        state.add_book(book);
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::Merging);
+    });
+    harness.run();
+    harness.get_all_by_label("Preview").last().unwrap().click();
+    harness.run();
+    harness.get_by_label("MERGED CONTACT, FROM 4");
+    harness.get_all_by_label("Delete").next().unwrap().click();
+    harness.run();
+    press(&mut harness, "Delete Contact");
+    harness.get_by_label("MERGED CONTACT, FROM 4");
+}

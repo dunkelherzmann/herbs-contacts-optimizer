@@ -27,6 +27,8 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   "›" (34); Close at the right. A row opens its step.
 - **Toolbox step** (`toolbox-step.svg`): "‹ Toolbox", title, one line; tick-list header (17); lines (18);
   preview (19); footer with Close and the step's button (20).
+- **Merge Contacts, one at a time** (asked by Herbert 2026-11-30): "N SIMILAR CONTACTS", the count ticked and
+  Preview; a row per entry: tick box and name, one value, Into, Edit, Delete; Previous, Next Found · Leave, Select.
 - **Wizard start** (`wizard-start.svg`): the empty progress strip; title and line; "11 of 11 ticked", Select All,
   Deselect All (17); the 11 steps ticked, each with its line (35); Cancel and Start at the right.
 - **Wizard step** (`wizard-step.svg`): progress strip (21), "STEP N OF 11", title, line; tick-list header (17);
