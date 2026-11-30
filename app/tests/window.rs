@@ -634,6 +634,12 @@ fn an_account_is_added_changed_saved_and_unlocked_again() {
     });
     harness.run();
     harness.get_by_label("Unlock Accounts");
+    picture(&mut harness, "unlock.png");
+    harness.ctx.set_theme(egui::Theme::Dark);
+    harness.run();
+    picture(&mut harness, "unlock-dark.png");
+    harness.ctx.set_theme(egui::Theme::Light);
+    harness.run();
     type_into(&mut harness, "App password", "guess");
     harness.get_by_label("Unlock").click();
     harness.run();
@@ -1790,4 +1796,15 @@ fn the_look_rules_quit_last_open_a_file_and_dialogs_near_the_top() {
     press(&mut harness, "Delete A y A, 555 0111");
     assert!(harness.get_by_label("Delete this contact?").rect().top() < 200.0);
     picture(&mut harness, "delete-from-set.png");
+}
+
+#[test]
+fn a_message_dialog_is_drawn_in_both_appearances() {
+    for (theme, name) in [(egui::Theme::Light, "message.png"), (egui::Theme::Dark, "message-dark.png")] {
+        let mut harness = window(theme, |state| state.open_path("/nowhere/Missing.vcf".into()));
+        harness.run();
+        picture(&mut harness, name);
+        press(&mut harness, "OK");
+        assert!(harness.query_by_label("OK").is_none());
+    }
 }
