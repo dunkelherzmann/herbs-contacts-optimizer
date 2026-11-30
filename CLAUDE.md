@@ -90,3 +90,7 @@ macOS first, then Linux and Windows, in Rust.
 - In egui `RichText::strong()` only changes the colour: a heavier weight needs `.variation("wght", 600.0)`, which works
   because both fonts are variable (SF on the Mac, `app/assets/Inter-Variable.ttf` elsewhere). An egui `ScrollArea` is
   never shorter than 64 points unless given `min_scrolled_height` (`ui::list` passes its height).
+- A work view's body goes inside `ui::list(ui, available - FOOTER, …)`: content that overflows grows the panel, and the
+  footer (placed from `ui.max_rect()`) leaves the window. Test new views at 760 × 440 (`harness.set_size`). A widget
+  clipped out of view is not in the test's tree, so `get_by_label` panics on it. The harness isn't a Mac: shortcuts in
+  its pictures read Ctrl.

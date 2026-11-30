@@ -17,3 +17,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · whole app against the shared look rules (46 pictures; Mac off screen) · Designer FAIL, 4 high · round 1 · @ af66879+changes · gaps in bugs.md; four conflicts between project and shared rules wait for Herbert
 - 2026-11-30 · look fixes: Quit, dialogs, accent buttons, red Delete, Open a file… (target/pictures; Mac off screen) · Designer FAIL, 2 high · round 1 · @ 5d4e0e3+changes · Open a file… twice in the empty window, grey main button in two dialogs; both fixed
 - 2026-11-30 · look fixes (target/pictures; Mac off screen) · Designer FAIL, 1 high · round 2 · @ 6b4dffb+changes · both round 1 highs fixed; no pictures of the Unlock and message dialogs, now drawn in light and dark
+- 2026-11-30 · look fixes: Unlock and message dialogs (target/pictures; Mac off screen) · Designer PASS, 0 high · round 3 · @ 08c2317+changes · judged at 08c2317; 9 low, in bugs.md or logged before
