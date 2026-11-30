@@ -10,3 +10,7 @@
 
 - The Linux and Windows versions carry the Inter font, version 4.001 with all its weights (`app/assets/Inter-Variable.ttf`), © The Inter Project
   Authors, SIL Open Font License 1.1 (github.com/rsms/inter; the licence is `app/assets/Inter-LICENSE.txt`).
+
+- The ranges of every kind of phone number (`core/src/number_data.rs`) come from the same `PhoneNumberMetadata.xml`,
+  version 9.0.44, through `scripts/number_types.py`. The test answers (`core/tests/data/number_types.tsv`) were made
+  with the Python port of libphonenumber, `phonenumbers` 9.0.44 (Apache License 2.0), which the app does not carry.

@@ -29,6 +29,9 @@ the sidebar instead of as dialogs over a dimmed window (`toolbox`, `toolbox-step
 | `wizard-preview.png` | reference app's final screen before overwriting | new (queued request), after the last step and before the summary: All · Changed · Deleted, one mark per row, the contact after the run with the details pane's picture-and-name header |
 | `wizard-summary.png` | reference app's statistics screen | before, after, modified as three figures; a table per step: Found, Deleted, Merged, Repaired, Added |
 | `editor.png` | Thunderbird's edit form (picture beside the name, a group per kind with its own Add); GNOME's Cancel/Done in the pane header | approved: in the details pane instead of a dialog; names in two columns; new groups: Instant Messaging, Organizations (several, each with its address), Relatives; Delete Contact at the end |
+| `number-types.png`, `number-types-business.png`, `number-types-empty.png` | libphonenumber's and Twilio's types, Woosender's number-type filter | new (asked 2026-11-30), not yet approved: types with counts beside the numbers; `toolbox.png` gained the row that opens it |
+| `number-types-details.png` | Android keeps label and number apart | new, not yet approved: a small grey type on a number's row |
+| `number-types-filter.png` | Woosender's number-type filter | new, not yet approved: Filter by Number type |
 
 The wizard pictures share one worked example (5 before, 3 after, 3 modified), set out in `layout.md`.
 

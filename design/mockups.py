@@ -160,7 +160,8 @@ def chrome(s, disabled_tools=False, filter_count=0, dup=3, open_ok=True):
     s.l(0, TOP, W, TOP)
 
 
-def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, False), ("Old phone.vcf", 214, False, True))):
+def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, False), ("Old phone.vcf", 214, False, True)),
+            unsaved=True):
     c = s.c
     s.r(0, TOP, SIDE, H - TOP - STAT, c["side"])
     s.l(SIDE, TOP, SIDE, H - STAT)
@@ -170,7 +171,7 @@ def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, Fal
     for name, cnt, sel, ro in books:
         if sel:
             s.r(6, y, SIDE - 12, 26, c["sel"], rx=5)
-        s.t(18, y + 18, name + ("  •" if sel else ""), 13)
+        s.t(18, y + 18, name + ("  •" if sel and unsaved else ""), 13)
         if ro:
             s.t(18 + len(name) * 7 + 6, y + 18, "(read-only)", 11, c["dim"])
         s.t(SIDE - 16, y + 18, str(cnt), 12, c["dim"], "end")
@@ -658,6 +659,7 @@ TOOLS = [
                  ("Country Codes", "Put a country code in front of numbers that have none"),
                  ("Simplify Numbers", "Strip spaces and punctuation from phone numbers"),
                  ("Search and Replace", "Replace a text in all contacts")]),
+    ("OVERVIEW", [("Number Types", "See which numbers are mobile, fixed or business lines")]),
     ("MASS DELETE", [("Delete Contacts", "Delete the contacts you tick"),
                      ("Delete Data", "Delete one kind of data from the contacts you tick")]),
 ]
@@ -679,6 +681,8 @@ def toolbox():
             if i % 2:
                 s.r(x0 - 6, y, x1 - x0 + 12, 26, c["stripe"], rx=4)
             s.t(x0 + 4, y + 18, name, 13)
+            if name == "Number Types":
+                s.n(x0 + 172, y + 13, 43)
             s.t(x0 + 190, y + 18, line, 13, c["dim"])
             s.t(x1 - 6, y + 18, "›", 16, c["dim"], "end")
             y += 26
@@ -724,6 +728,198 @@ def wizard_start():
     s.save("wizard-start.svg")
 
 
+# ---------- number types (invented names and numbers; counts in realistic proportions) ----------
+
+NT_BOOK = (("Phone.vcf", 612, True, False),)
+NT_TYPES = [("Mobile", 528, "Numbers in a range used only for mobile phones."),
+            ("Fixed Line", 28, "Numbers in a range used only for fixed lines."),
+            ("Fixed or Mobile", 16, "The US, Canada and a few more countries share one range for both, so it can't be told."),
+            ("Business Line", 2, "Toll-free, shared-cost, premium-rate and company-wide numbers."),
+            ("Internet", 5, "Numbers in a range used for calls over the internet (VoIP)."),
+            ("Other", 0, "Pager, voicemail and personal numbers."),
+            ("Unknown", 5, "Not a valid number in its country, or no country to read it by.")]
+NT_MOBILE = [("Adriana Solano", "+506 8300 0101"), ("Alonso Brenes", "8300 0102"), ("Andrea Quirós", "+506 7000 0103"),
+             ("Beatriz Mora", "+506 6000 0104"), ("Bernal Ugalde", "+506 8300 0105"), ("Carla Esquivel and 1 other", "+506 8300 0106"),
+             ("Dana Müller", "+49 170 0000108"), ("Daniel Chaves", "8300-0107"), ("Elena Vargas", "+506 7000 0109"),
+             ("Esteban Rojas", "+506 8300 0110"), ("Fabiola Campos", "+506 6000 0111"), ("Gabriel Zúñiga", "+506 8300 0112"),
+             ("Gloria Araya", "+506 8300 0113"), ("Hugo Ledezma", "+506 7000 0114")]
+NT_BUSINESS = [("Banco Ejemplo", "+506 800 000 0101"), ("Seguros Ejemplo", "+1 800 555 0102")]
+
+
+def hover(s, x, y, lines):
+    w = max(text_w(t, 12) for t in lines) + 20
+    h = 12 + 17 * len(lines)
+    s.r(x, y, w, h, s.c["card"], s.c["line"], rx=6)
+    for i, t in enumerate(lines):
+        s.t(x + 10, y + 19 + i * 17, t, 12)
+
+
+def number_types(kind, rows, out, types=NT_TYPES, tip=None):
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, disabled_tools=True, open_ok=False, dup=0)
+    sidebar(s, books=NT_BOOK if rows else (("New.vcf", 3, True, False),), unsaved=False)
+    x0, x1 = SIDE + 24, W - 24
+    y = work_area_header(s, "", "Number Types", "What each phone number is, told from the number alone. Nothing is changed.", back="‹ Toolbox")
+    s.n(SIDE + 12, TOP + 16, 16)
+    # the limit, said plainly and always shown
+    s.t(x0, y + 4, "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", 13, c["dim"])
+    s.n(x0 + 560, y, 40)
+    y += 26
+    if not rows:
+        s.t(SIDE + (W - SIDE) / 2, 400, "No phone numbers in this address book", 15, c["dim"], "middle")
+        s.n(SIDE + (W - SIDE) / 2 + 160, 395, 37)
+    else:
+        s.t(x0, y + 18, "Numbers without a country code are from", 13, c["text"])
+        bx = x0 + text_w("Numbers without a country code are from") + 22
+        s.btn(bx, y, "Costa Rica (+506)", w=210, chev=True)
+        s.n(bx + 224, y + 13, 38)
+    y += 42
+    fy = H - STAT - 48
+    if rows:
+        s.l(x0, y, x1, y)
+        # left: the types with their counts; right: the numbers of the chosen one
+        lw = 220
+        s.t(x0 + 6, y + 24, "TYPES", 11, c["dim"], bold=True)
+        s.n(x0 + 60, y + 20, 37)
+        ty = y + 34
+        for name, cnt, _ in types:
+            if name == kind:
+                s.r(x0, ty, lw - 14, 28, c["sel"], rx=5)
+            col = c["text"] if cnt else c["dim"]
+            s.t(x0 + 12, ty + 19, name, 13, col)
+            s.t(x0 + lw - 26, ty + 19, str(cnt), 13, c["dim"], "end")
+            ty += 30
+        s.l(x0 + lw, y, x0 + lw, fy)
+        rx = x0 + lw + 14
+        line = dict((n, l) for n, _, l in types)[kind]
+        s.t(rx + 6, y + 24, kind.upper(), 11, c["dim"], bold=True)
+        s.t(rx + 6, y + 44, line, 12, c["dim"])
+        s.n(rx + 22 + text_w(line, 12), y + 40, 44)
+        ry = y + 54
+        n = 0
+        for name, num in rows:
+            if ry + 30 > fy:
+                break
+            if n % 2:
+                s.r(rx, ry, x1 - rx - 12, 30, c["stripe"], rx=4)
+            if tip == n:
+                s.r(rx, ry, x1 - rx - 12, 30, c["btn"], rx=4)
+            s.t(rx + 6, ry + 20, name, 13)
+            s.t(rx + 330, ry + 20, num, 13, c["dim"])
+            s.t(x1 - 22, ry + 20, "›", 16, c["dim"], "end")
+            ry += 30
+            n += 1
+        s.n(x1 - 50, y + 54 + 15, 39)
+        if n < dict((a, b) for a, b, _ in types)[kind]:
+            s.r(x1 - 6, y + 54, 4, 60, c["line"], rx=2)
+        if tip is not None:
+            hover(s, rx + 330, y + 54 + 30 * len(rows) + 8, ["Toll-free line, Costa Rica", "Saved in Banco Ejemplo as work", "Click to go to the contact"])
+    s.r(SIDE + 1, fy, W - SIDE - 1, 48, c["bg"])
+    s.l(SIDE, fy, W, fy)
+    s.btn(x1 - 80, fy + 11, "Close", w=80)
+    s.n(x1 - 92, fy + 12, 20)
+    status(s, "612 contacts" if rows else "3 contacts", "")
+    s.save(out)
+
+
+def initials(name):
+    words = name.split()
+    return words[0][0] + (words[1][0] if len(words) > 1 else "")
+
+
+NT_LIST = [(initials(n), n.split(" and ")[0], p, "") for n, p in NT_MOBILE[4:]] + [
+    ("IC", "Ignacio Calvo", "+506 8300 0115", "ignacio@example.org"), ("LM", "Laura Monge", "8300 0116", ""),
+    ("ML", "Mario Lizano", "+506 8300 0130", "mario@example.org"), ("NS", "Natalia Segura", "+506 7000 0117", ""),
+    ("ÓB", "Óscar Blanco", "+506 8300 0118", "oscar@example.org"), ("PA", "Paula Alfaro", "+506 6000 0119", ""),
+    ("RC", "Roberto Coto", "+506 8300 0120", ""), ("TS", "Teresa Soto", "+506 2200 0140", "")]
+NT_FIXED = [(initials(n), n, p, e) for n, p, e in (
+    ("Bufete Cedros", "+506 2200 0151", ""), ("Clínica Ejemplo", "+506 2200 0152", "citas@example.org"),
+    ("Doña Sonia", "2200 0153", ""), ("Ebais Ejemplo", "+506 2200 0154", ""), ("Familia Mora", "+506 2200 0155", ""),
+    ("Hotel Ejemplo", "+506 2200 0156", "hotel@example.org"), ("Librería Ejemplo", "2200-0157", ""),
+    ("Mario Lizano", "+506 8300 0130", "mario@example.org"), ("Mecánica Ejemplo", "+506 2200 0158", ""),
+    ("Óptica Ejemplo", "+506 2200 0159", ""), ("Panadería Ejemplo", "+506 2200 0160", ""),
+    ("Rosa Méndez", "+506 2200 0161", ""), ("Salón Ejemplo", "2200 0162", ""), ("Teresa Soto", "+506 2200 0140", ""),
+    ("Veterinaria Ejemplo", "+506 2200 0163", ""), ("Zapatería Ejemplo", "+506 2200 0164", ""))]
+
+
+def number_details():
+    """The details pane with each number's type."""
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, dup=0)
+    sidebar(s, books=NT_BOOK, unsaved=False)
+    lx, lw = SIDE, 560
+    contact_list(s, lx, TOP, lw, H - TOP - STAT, rows=NT_LIST,
+                 selected=12)
+    x = lx + lw
+    s.l(x, TOP, x, H - STAT)
+    s.btn(W - 150, TOP + 14, "Edit", w=60)
+    s.btn(W - 82, TOP + 14, "Delete", w=66, danger=True)
+    s.avatar(x + 52, TOP + 80, 34, "ML")
+    s.n(x + 90, TOP + 54, 10)
+    s.t(x + 100, TOP + 78, "Mario Lizano", 22)
+    s.t(x + 100, TOP + 100, "Ventas, Ferretería Ejemplo", 13, c["dim"])
+    yy = TOP + 145
+    s.t(x + 18, yy, "PHONES", 11, c["dim"], bold=True)
+    s.n(x + 86, yy - 4, 41)
+    yy += 22
+    ph = [("mobile", "+506 8300 0130", ""), ("home", "+506 2200 0131", "fixed line"), ("work", "+506 8300 0132", "mobile"),
+          ("work", "+506 800 000 0133", "business line"), ("other", "+1 212 555 0134", "fixed or mobile")]
+    for i, (k, v, typ) in enumerate(ph):
+        s.t(x + 100, yy, k, 13, c["dim"], "end")
+        s.t(x + 112, yy, v, 13)
+        s.t(W - 18, yy, typ, 11, c["dim"], "end")
+        yy += 22
+    hover(s, x + 112, yy - 6, ["Fixed or mobile, United States", "The US shares one range for both"])
+    yy += 66
+    for head, rows in (("E-MAILS", [("work", "mario@example.org")]), ("OTHER", [("groups", "Proveedores")])):
+        s.t(x + 18, yy, head, 11, c["dim"], bold=True)
+        yy += 22
+        for k, v in rows:
+            s.t(x + 100, yy, k, 13, c["dim"], "end")
+            s.t(x + 112, yy, v, 13)
+            yy += 22
+        yy += 12
+    status(s, "612 contacts", "")
+    s.save("number-types-details.svg")
+
+
+def number_filter():
+    """The filter bar with a filter by number type, its value list open."""
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, filter_count=1, dup=0)
+    sidebar(s, books=NT_BOOK, unsaved=False)
+    x, w = SIDE, W - SIDE
+    s.r(x, TOP, w, 84, c["card"])
+    s.l(x, TOP + 84, x + w, TOP + 84)
+    y = TOP + 12
+    xx = s.btn(x + 14, y, "Number type", w=140, chev=True) + 8
+    xx = s.btn(xx, y, "Has", w=170, chev=True) + 8
+    vx = xx
+    s.btn(xx, y, "a fixed line", w=260, chev=True)
+    s.btn(xx + 268, y, "−", w=30)
+    s.n(xx + 316, y + 13, 42)
+    xx = s.btn(x + 14, y + 38, "Add Filter") + 8
+    s.btn(xx, y + 38, "Clear Filters")
+    s.btn(x + w - 80, y + 38, "Done", w=66)
+    contact_list(s, x, TOP + 85, 600, H - TOP - STAT - 85, rows=NT_FIXED, selected=-1)
+    s.l(x + 600, TOP + 85, x + 600, H - STAT)
+    s.t(x + 600 + (w - 600) / 2, 560, "No contact selected", 15, c["dim"], "middle")
+    # the open value list, the same words in the same order as the view
+    vals = ["a mobile number", "a fixed line", "a fixed or mobile number", "a business line", "an internet number",
+            "another kind of number", "an unknown number"]
+    s.r(vx, y + 30, 260, 12 + 28 * len(vals), c["bg"], c["line"], rx=6)
+    for i, v in enumerate(vals):
+        yy = y + 36 + i * 28
+        if i == 1:
+            s.r(vx + 5, yy, 250, 28, c["sel"], rx=4)
+        s.t(vx + 14, yy + 19, v, 13)
+    status(s, "26 of 612 contacts", "")
+    s.save("number-types-filter.svg")
+
+
 main_window(LIGHT, "main-light.svg")
 main_window(DARK, "main-dark.svg")
 empty_window()
@@ -736,3 +932,8 @@ wizard_preview()
 wizard_summary()
 editor()
 copy_to()
+number_types("Mobile", NT_MOBILE, "number-types.svg")
+number_types("Business Line", NT_BUSINESS, "number-types-business.svg", tip=0)
+number_types("Mobile", [], "number-types-empty.svg")
+number_details()
+number_filter()

@@ -13,6 +13,8 @@ pub mod ldif;
 pub mod mock;
 pub mod model;
 pub mod names;
+mod number_data;
+pub mod numbers;
 pub mod optimize;
 pub mod text;
 pub mod vault;
