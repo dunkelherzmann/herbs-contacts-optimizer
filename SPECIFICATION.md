@@ -153,6 +153,8 @@ also offers Last Name and the file's own order. Contacts without the value sorte
 | ⌘A, Esc | tick all shown, untick all |
 
 The keys rest while a dialog is open or a text field has the cursor.
+Shortcuts other than Quit and Keep on Top rest too while anything is open, and a file dropped on the window meanwhile opens once it
+is closed, so nothing changes which address book a question or form is about.
 
 Export writes the ticked contacts, or all of them when none is ticked.
 

@@ -222,13 +222,13 @@ const KIND_WIDTH: f32 = 96.0;
 
 /// The contact's picture in a circle, or a circle with its initials when it has none.
 fn avatar(ui: &mut egui::Ui, state: &mut AppState, c: &Contact) {
-    circle(ui, state, c, PICTURE, "The contact's picture");
+    circle(ui, &state.pictures, c, PICTURE, "The contact's picture");
 }
 
 /// The contact's round picture, or its initials, this wide.
-pub(crate) fn circle(ui: &mut egui::Ui, state: &AppState, c: &Contact, across: f32, label: &str) {
+pub(crate) fn circle(ui: &mut egui::Ui, pictures: &crate::ui::Pictures, c: &Contact, across: f32, label: &str) {
     let size = egui::vec2(across, across);
-    if let Some(texture) = c.photo.as_ref().and_then(|photo| state.picture(ui.ctx(), photo)) {
+    if let Some(texture) = c.photo.as_ref().and_then(|photo| pictures.picture(ui.ctx(), photo)) {
         ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(across / 2.0).alt_text(label));
         return;
     }

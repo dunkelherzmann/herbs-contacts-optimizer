@@ -367,7 +367,8 @@ impl TypesView {
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                country_row(ui, state, "Numbers without a country code are from");
+                // In the smallest window the long words would push the list under the next one.
+                country_row(ui, state, if low { "No code:" } else { "Numbers without a country code are from" });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     check = button(ui, "Check Numbers").on_hover_text("Open each number in WhatsApp or Telegram yourself and record the answer").clicked();
                     let combo = egui::ComboBox::from_id_salt("service shown").selected_text(self.service.name()).width(90.0).show_ui(ui, |ui| {
@@ -395,7 +396,10 @@ impl TypesView {
                         group_header(ui, "TYPES");
                         if !narrow {
                             // Each heading ends where its figures end; ON WHATSAPP stands over the three answers.
-                            let (end, y) = (ui.max_rect().right() - 8.0, ui.min_rect().center().y);
+                            // When the types scroll, their rows end before the scroll bar, and the headings with them.
+                            let below = height - ui.min_rect().height() - 20.0;
+                            let bar = if below < 28.0 * NumberType::ALL.len() as f32 { ui.spacing().scroll.allocated_width() } else { 0.0 };
+                            let (end, y) = (ui.max_rect().right() - 8.0 - bar, ui.min_rect().center().y);
                             let (font, weak) = (egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
                             for (back, heading) in [(0.0, "Not Checked"), (82.0, "No"), (126.0, "Yes"), (174.0, "All")] {
                                 ui.painter().text(egui::pos2(end - back, y + 14.0), egui::Align2::RIGHT_CENTER, heading, font.clone(), weak);
@@ -461,7 +465,7 @@ impl TypesView {
                             combo.response.on_hover_text("Show only the numbers with this answer");
                         });
                     });
-                    ui.add(Label::new(RichText::new(kind.line()).weak()).truncate());
+                    ui.add(Label::new(if low { RichText::new(kind.line()).small().weak() } else { RichText::new(kind.line()).weak() }).wrap());
                     let Some(book) = state.books.get(state.current) else { return };
                     let mut rows: Vec<&Entry> = of(kind).filter(|e| self.answer.lets_through(e.answer)).collect();
                     rows.sort_by_cached_key(|e| hco_core::text::plain(&book.contacts[e.holders[0].0].name()));
@@ -718,14 +722,11 @@ impl CheckView {
                     ui.label(RichText::new("Check Numbers").size(15.0).variation("wght", 600.0).strong());
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if !low && closed_off > 0 {
-                        ui.label(RichText::new(&unopened).small().weak()).on_hover_text("Not valid, or without a country code");
-                    }
                     if low {
                         let words = figures.iter().map(|(each, done, ..)| format!("{} {done}", each.name())).collect::<Vec<_>>().join(", ");
                         ui.label(RichText::new(format!("{words} of {total}")).small().weak()).on_hover_text(&unopened);
                     } else if total > 0 {
-                        ui.allocate_ui_with_layout(egui::vec2(236.0, 36.0), Layout::top_down(Align::Max), |ui| {
+                        ui.allocate_ui_with_layout(egui::vec2(236.0, 52.0), Layout::top_down(Align::Max), |ui| {
                             ui.set_width(236.0);
                             ui.spacing_mut().item_spacing.y = 0.0;
                             ui.spacing_mut().interact_size.y = 16.0;
@@ -738,6 +739,9 @@ impl CheckView {
                                     ui.painter().rect_filled(track, 2.5, ui.visuals().widgets.inactive.weak_bg_fill);
                                     ui.painter().rect_filled(part, 2.5, ui.visuals().selection.bg_fill);
                                 });
+                            }
+                            if closed_off > 0 {
+                                ui.label(RichText::new(&unopened).small().weak()).on_hover_text("Not valid, or without a country code");
                             }
                         });
                     }
@@ -819,7 +823,7 @@ impl CheckView {
                             ui.add(name);
                             return;
                         }
-                        crate::editor::circle(ui, state, &c, 40.0, "The contact's picture");
+                        crate::editor::circle(ui, &state.pictures, &c, 40.0, "The contact's picture");
                         let work: Vec<&str> = [c.title.as_str(), c.company.as_str()].into_iter().filter(|t| !t.is_empty()).collect();
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;
@@ -961,10 +965,11 @@ impl CheckView {
                                     }
                                 }
                                 ui.spacing_mut().item_spacing.y = 0.0;
-                                ui.add_space(if notes.is_empty() { (CHECK_ROW - 18.0) / 2.0 } else { (CHECK_ROW - 32.0) / 2.0 });
+                                ui.add_space((CHECK_ROW - 18.0 - 14.0 * notes.len() as f32) / 2.0);
                                 ui.add(Label::new(number).truncate()).on_hover_text(state.numbers.hover(number));
-                                if !notes.is_empty() {
-                                    ui.add(Label::new(RichText::new(notes.join(", ")).small().weak()).truncate());
+                                // One line each, so neither is cut short by the other.
+                                for note in notes {
+                                    ui.add(Label::new(RichText::new(note).small().weak()).truncate());
                                 }
                             });
                         });

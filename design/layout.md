@@ -324,7 +324,7 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 
 - **File:** Open… (⌘O), Save (⌘S), Export… (⇧⌘E), Merge Address Books, Close Address Book, Restore Backup…
 - **Edit:** Undo (⌘Z), Redo (⇧⌘Z; Ctrl+Y on Linux and Windows) (65), Edit Contact, New Contact (⌘N), Edit Ticked Contacts…, Copy To…, Move To… (also in the ticked-contacts bar),
-  Delete (⌫), Select All (⌘A), Deselect All (Esc)
+  Delete (⌫), Find (⌘F), Select All (⌘A), Deselect All (Esc)
 - **View:** Show Filters (⇧⌘F), Clear Filters, Sort By ▸ (Name, Last Name, Phone, E-mail, File Order),
   Appearance ▸ (As the System, Light, Dark), Keep on Top
 - **Tools:** Find Duplicates (⌘D), Delete Duplicates…, Optimization Wizard, Toolbox

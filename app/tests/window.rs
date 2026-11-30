@@ -2892,3 +2892,140 @@ fn the_check_shows_three_rows_in_the_smallest_window() {
     assert!(third.bottom() < line - 8.0, "{third:?} {line}");
     picture(&mut harness, "check-small.png");
 }
+
+fn drop_file(harness: &mut Harness<'_, Option<AppState>>, file: &std::path::Path) {
+    harness.state_mut().as_mut().unwrap().take_files(vec![file.to_path_buf()]);
+    harness.run();
+}
+
+#[test]
+fn a_file_waits_while_a_question_or_view_is_open() {
+    let dir = scratch("drop");
+    let file = dir.join("Other.vcf");
+    std::fs::write(&file, Format::VCard3.write(&[person("Olga", "555 0900", ""), person("Otto", "555 0901", "")]).unwrap()).unwrap();
+    let open: [&[&str]; 5] = [&["Delete"], &["Delete the ticked contacts"], &["Edit Ticked…"], &["Edit"], &["Toolbox", "Capitalization"]];
+    for labels in open {
+        let mut harness = main_window(egui::Theme::Light);
+        for label in labels {
+            press(&mut harness, label);
+        }
+        drop_file(&mut harness, &file);
+        assert!(state(&harness).current == 0 && state(&harness).books.len() == 3, "{labels:?}");
+        harness.get_by_label_contains("Other.vcf opens once");
+        // Shortcuts rest too: none may bring another address book or question under this one.
+        for k in [egui::Key::N, egui::Key::D, egui::Key::F] {
+            chord(&mut harness, false, k);
+        }
+        assert!(!state(&harness).no_dialog() && state(&harness).current == 0);
+        for _ in 0..3 {
+            if !state(&harness).no_dialog() {
+                harness.key_press(egui::Key::Escape);
+                harness.run();
+            }
+        }
+        harness.run();
+        assert_eq!(state(&harness).books.last().unwrap().name, "Other.vcf", "{labels:?}");
+        assert_eq!(names(&harness, 0).len(), 6);
+    }
+    // The question's own contact is deleted, and only then the file opens.
+    let mut harness = main_window(egui::Theme::Light);
+    press(&mut harness, "Delete");
+    drop_file(&mut harness, &file);
+    press(&mut harness, "Delete Contact");
+    harness.run();
+    assert!(names(&harness, 0).len() == 5 && !names(&harness, 0).contains(&"Ana García".to_string()));
+    assert!(names(&harness, 3) == ["Olga", "Otto"] && state(&harness).current == 3);
+}
+
+#[test]
+fn edit_ticked_contacts_fits_the_smallest_window_and_stays_readable_under_the_quit_question() {
+    let mut harness = main_window(egui::Theme::Dark);
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    press(&mut harness, "Edit Ticked…");
+    harness.run();
+    picture(&mut harness, "bulk-edit-small-dark.png");
+    for label in ["Edit 2 Contacts", "Change 2 Contacts", "Cancel"] {
+        let rect = harness.get_by_label(label).rect();
+        assert!(rect.top() > 0.0 && rect.bottom() < 448.0, "{label}: {rect:?}");
+    }
+    harness.set_size(egui::vec2(1000.0, 780.0));
+    harness.run();
+    type_into(&mut harness, "Company", "Apex");
+    assert!(close_window(&mut harness));
+    harness.run();
+    picture(&mut harness, "quit-over-edit-dark.png");
+    let question = harness.get_by_label("Quit without saving?").rect();
+    assert!(question.top() > harness.get_by_label("Company").rect().bottom() + 10.0, "{question:?}");
+}
+
+#[test]
+fn number_types_smallest_window_has_nothing_over_anything() {
+    for theme in [egui::Theme::Light, egui::Theme::Dark] {
+        let dir = scratch(&format!("types-small-{theme:?}"));
+        let mut harness = tico_window(theme, &dir);
+        press(&mut harness, "Toolbox");
+        press(&mut harness, "Number Types");
+        harness.set_size(egui::vec2(876.0, 456.0));
+        harness.run();
+        picture(&mut harness, &format!("number-types-smallest-{}.png", if theme == egui::Theme::Light { "light" } else { "dark" }));
+        let (country, service) = (harness.get_by_label_contains("Country: ").rect(), harness.get_by_label_contains("Answers of: ").rect());
+        assert!(country.right() < service.left() && service.right() < harness.get_by_role_and_label(egui::Role::Button, "Check Numbers").rect().left(), "{country:?} {service:?}");
+    }
+}
+
+#[test]
+fn the_smallest_window_shows_a_sets_preview_at_once() {
+    let mut harness = merging_cafes(egui::Theme::Light);
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    picture(&mut harness, "merge-set-smallest.png");
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
+    press(&mut harness, "Preview");
+    harness.run();
+    picture(&mut harness, "merge-set-small-preview-light.png");
+    let footer = harness.get_by_label("Close").rect().top();
+    assert!(harness.get_by_label("MERGED CONTACT, FROM 4").rect().bottom() < footer - 40.0);
+    press(&mut harness, "Preview");
+    harness.get_by_label("Merge A y A, 555 0111");
+}
+
+#[test]
+fn a_row_of_a_merge_by_hand_has_one_value() {
+    let harness = step(herbs_contacts_optimizer::toolbox::Kind::ManualMerging);
+    harness.get_by_label("+34 (600) 111-222");
+    assert!(harness.query_by_label_contains("+34 (600) 111-222, ").is_none());
+}
+
+/// Every step and view in both appearances, for a look.
+#[test]
+fn everything_is_drawn_in_light_and_dark() {
+    use herbs_contacts_optimizer::toolbox::Kind;
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+        for kind in [Kind::InnerDuplicates, Kind::Similar, Kind::Merging, Kind::ManualMerging, Kind::Invalid, Kind::Missing, Kind::FillNames, Kind::TidyNames, Kind::TidyBusiness, Kind::Capitalization, Kind::CountryCodes, Kind::SimplifyNumbers, Kind::SearchReplace, Kind::MassDelete, Kind::MassDeleteData] {
+            let mut harness = window(theme, move |state| {
+                state.add_book(messy());
+                state.open_step(kind);
+            });
+            harness.run();
+            picture(&mut harness, &format!("all-{}-{end}.png", kind.title().replace(' ', "-").to_lowercase()));
+        }
+        let mut harness = window(theme, |_| {});
+        harness.run();
+        picture(&mut harness, &format!("all-welcome-{end}.png"));
+        let mut harness = main_window(theme);
+        press(&mut harness, "Edit");
+        harness.get_by_label("Display name").focus();
+        harness.run();
+        picture(&mut harness, &format!("all-editor-{end}.png"));
+        press(&mut harness, "Cancel");
+        harness.state_mut().as_mut().unwrap().picked_books = [0, 1, 2].into();
+        harness.run();
+        picture(&mut harness, &format!("all-books-selected-{end}.png"));
+        // A hover text.
+        harness.get_by_label("Copy To…").hover();
+        harness.run_steps(60);
+        picture(&mut harness, &format!("all-hover-{end}.png"));
+    }
+}
