@@ -29,3 +29,7 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · Number Types, Check on WhatsApp and look changes as built (.build/pictures; Mac off screen) · Designer FAIL, 7 high · round 1 · @ c2a9c65 · finished state, headings, picture, whole button, low window fixed; Linux and Windows pictures and the two dialogs drawn
 - 2026-11-30 · Number Types, Check on WhatsApp and look changes as built (.build/pictures*; three systems off screen) · Designer FAIL, 2 high · round 2 · @ 748b204 · seven highs of round 1 gone; pale red fill on Linux and Windows dark and cut numbers in the smallest window, both fixed
 - 2026-11-30 · Number Types, Check on WhatsApp and look changes as built (.build/round3-*; three systems off screen) · Designer PASS, 0 high · round 3 · @ a1f0059 · 3 low: meaning line cut in the smallest window, long numbers and other red buttons not pictured
+- 2026-11-30 · mockups of the main window, title bar A/B, icons, Check Numbers with Telegram (design/, branch design/next) · Designer FAIL, 2 high · round 1 · @ c9bcae9+changes · broken picture; a Telegram No without its limit in sight; back with the Drafter
+- 2026-11-30 · title bar A (design/titlebar-compare.png) · Herbert APPROVED · @ c9bcae9+changes · "Title Bar A"
+- 2026-11-30 · app icon 3 (design/icons.png) · Herbert APPROVED · @ c9bcae9+changes · "Icon 3"; seen before the 16 px drawing was simplified
+- 2026-11-30 · last mockups (design/, branch design/next) · Designer PASS, 0 high · round 2 · @ c9bcae9+changes · 9 low

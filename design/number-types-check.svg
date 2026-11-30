@@ -51,146 +51,199 @@
 <text x="14" y="104" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">ADDRESS BOOKS</text>
 <circle cx="192" cy="100" r="9" fill="#e07b00"/>
 <text x="192" y="104" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">6</text>
-<rect x="6" y="116" width="198" height="26" rx="5" fill="#9fb6d6"/>
-<text x="18" y="134" font-size="13" fill="#222" text-anchor="start">Phone.vcf</text>
-<text x="194" y="134" font-size="12" fill="#7a7a7a" text-anchor="end">612</text>
+<rect x="6" y="116" width="198" height="26" rx="5" fill="#4a6fa5"/>
+<text x="18" y="134" font-size="13" fill="#ffffff" text-anchor="start">Phone.vcf</text>
+<text x="194" y="134" font-size="12" fill="#ffffff" text-anchor="end">612</text>
 <text x="18" y="166" font-size="13" fill="#4a6fa5" text-anchor="start">Open a file…</text>
 <rect x="12" y="714" width="186" height="26" rx="6" fill="#dedede"/>
 <text x="105.0" y="731.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Merge Address Books</text>
 <rect x="234" y="100" width="123.5" height="26" rx="6" fill="#dedede"/>
 <text x="295.75" y="117.5" font-size="13" fill="#222" text-anchor="middle">‹ Number Types</text>
-<text x="234" y="154" font-size="20" fill="#222" text-anchor="start">Check on WhatsApp</text>
+<text x="234" y="154" font-size="20" fill="#222" text-anchor="start">Check Numbers</text>
 <text x="234" y="178" font-size="13" fill="#7a7a7a" text-anchor="start">You open a number in WhatsApp and record what it shows. The app itself asks WhatsApp nothing.</text>
 <circle cx="222" cy="96" r="9" fill="#e07b00"/>
 <text x="222" y="100" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">16</text>
-<text x="1176" y="116" font-size="13" fill="#222" text-anchor="end">37 of 584 numbers checked</text>
-<rect x="976" y="126" width="200" height="6" rx="3" fill="#dedede"/>
-<rect x="976" y="126" width="12.67123287671233" height="6" rx="3" fill="#4a6fa5"/>
+<text x="1040" y="107" font-size="12" fill="#222" text-anchor="end">WhatsApp 37 of 584</text>
+<rect x="1050" y="100" width="126" height="6" rx="3" fill="#dedede"/>
+<rect x="1050" y="100" width="7.982876712328767" height="6" rx="3" fill="#4a6fa5"/>
+<text x="1040" y="127" font-size="12" fill="#222" text-anchor="end">Telegram 12 of 584</text>
+<rect x="1050" y="120" width="126" height="6" rx="3" fill="#dedede"/>
+<rect x="1050" y="120" width="2.589041095890411" height="6" rx="3" fill="#4a6fa5"/>
 <text x="1176" y="150" font-size="12" fill="#7a7a7a" text-anchor="end">5 can't be opened</text>
-<circle cx="962" cy="129" r="9" fill="#e07b00"/>
-<text x="962" y="133" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">51</text>
+<circle cx="912" cy="112" r="9" fill="#e07b00"/>
+<text x="912" y="116" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">51</text>
 <text x="234" y="198" font-size="13" fill="#7a7a7a" text-anchor="start">No is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp.</text>
-<text x="234" y="218" font-size="13" fill="#7a7a7a" text-anchor="start">Yes shows that the number is in use, not whose it is.</text>
+<text x="234" y="216" font-size="13" fill="#7a7a7a" text-anchor="start">Yes shows that the number is in use, not whose it is.</text>
+<text x="234" y="234" font-size="13" fill="#7a7a7a" text-anchor="start">The same for Telegram, where No may also mean that the person hides from being found by number.</text>
 <circle cx="884" cy="194" r="9" fill="#e07b00"/>
 <text x="884" y="198" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">52</text>
-<text x="234" y="250" font-size="13" fill="#222" text-anchor="start">Numbers without a country code are from</text>
-<rect x="494.9000000000001" y="232" width="210" height="26" rx="6" fill="#dedede"/>
-<text x="593.9000000000001" y="249.5" font-size="13" fill="#222" text-anchor="middle">Costa Rica (+506)</text>
-<text x="691.9000000000001" y="249.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
-<circle cx="718.9000000000001" cy="245" r="9" fill="#e07b00"/>
-<text x="718.9000000000001" y="249" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">38</text>
-<line x1="234" y1="272" x2="1176" y2="272" stroke="#c8c8c8" stroke-width="1"/>
-<circle cx="258" cy="306" r="22" fill="#dedede" stroke="#c8c8c8"/>
-<text x="258" y="313.7" font-size="19" fill="#7a7a7a" text-anchor="middle">ML</text>
-<text x="292" y="304" font-size="18" fill="#222" text-anchor="start">Mario Lizano</text>
-<text x="292" y="324" font-size="12" fill="#7a7a7a" text-anchor="start">Ventas, Ferretería Ejemplo</text>
-<text x="1176" y="304" font-size="12" fill="#7a7a7a" text-anchor="end">5 numbers, 3 checked</text>
-<circle cx="424" cy="298" r="9" fill="#e07b00"/>
-<text x="424" y="302" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">53</text>
-<text x="282" y="365" font-size="13" fill="#7a7a7a" text-anchor="end">mobile</text>
-<text x="292" y="365" font-size="13" fill="#222" text-anchor="start">+506 8300 0130</text>
-<text x="424" y="365" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
-<rect x="1150" y="347" width="26" height="26" rx="6" fill="#dedede"/>
-<text x="1163.0" y="364.5" font-size="13" fill="#222" text-anchor="middle">−</text>
-<rect x="524" y="347" width="150" height="26" rx="6" fill="#dedede"/>
-<text x="599.0" y="364.5" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
-<rect x="690" y="347" width="50" height="26" rx="6" fill="#4a6fa5"/>
-<text x="715.0" y="364.5" font-size="13" fill="#fff" text-anchor="middle">Yes</text>
-<rect x="742" y="347" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="767.0" y="364.5" font-size="13" fill="#222" text-anchor="middle">No</text>
-<text x="808" y="364" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
-<rect x="228" y="384" width="954" height="44" rx="5" fill="#f6f6f6"/>
-<text x="282" y="411" font-size="13" fill="#7a7a7a" text-anchor="end">home</text>
-<text x="292" y="411" font-size="13" fill="#222" text-anchor="start">+506 2200 0131</text>
-<text x="424" y="411" font-size="12" fill="#7a7a7a" text-anchor="start">fixed line</text>
-<rect x="1150" y="393" width="26" height="26" rx="6" fill="#dedede"/>
-<text x="1163.0" y="410.5" font-size="13" fill="#222" text-anchor="middle">−</text>
-<rect x="524" y="393" width="150" height="26" rx="6" fill="#dedede"/>
-<text x="599.0" y="410.5" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
-<rect x="690" y="393" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="715.0" y="410.5" font-size="13" fill="#222" text-anchor="middle">Yes</text>
-<rect x="742" y="393" width="50" height="26" rx="6" fill="#4a6fa5"/>
-<text x="767.0" y="410.5" font-size="13" fill="#fff" text-anchor="middle">No</text>
-<text x="808" y="410" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
-<text x="282" y="450" font-size="13" fill="#7a7a7a" text-anchor="end">work</text>
-<text x="292" y="450" font-size="13" fill="#222" text-anchor="start">+506 8300 0132</text>
-<text x="292" y="466" font-size="11" fill="#7a7a7a" text-anchor="start">also in Ana Lizano</text>
-<text x="424" y="450" font-size="12" fill="#7a7a7a" text-anchor="start">mobile</text>
-<rect x="1150" y="439" width="26" height="26" rx="6" fill="#dedede"/>
-<text x="1163.0" y="456.5" font-size="13" fill="#222" text-anchor="middle">−</text>
-<rect x="524" y="439" width="150" height="26" rx="6" fill="#dedede"/>
-<text x="599.0" y="456.5" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
-<rect x="690" y="439" width="50" height="26" rx="6" fill="#4a6fa5"/>
-<text x="715.0" y="456.5" font-size="13" fill="#fff" text-anchor="middle">Yes</text>
-<rect x="742" y="439" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="767.0" y="456.5" font-size="13" fill="#222" text-anchor="middle">No</text>
-<text x="808" y="456" font-size="12" fill="#7a7a7a" text-anchor="start">2026-10-02</text>
-<rect x="228" y="476" width="954" height="44" rx="5" fill="#9fb6d6" fill-opacity="0.25"/>
-<rect x="228" y="476" width="3" height="44" rx="0" fill="#4a6fa5"/>
-<text x="282" y="496" font-size="13" fill="#7a7a7a" text-anchor="end">work</text>
-<text x="292" y="496" font-size="13" fill="#222" text-anchor="start">8300 0135</text>
-<text x="292" y="512" font-size="11" fill="#7a7a7a" text-anchor="start">opens +506 8300 0135</text>
-<text x="424" y="496" font-size="12" fill="#7a7a7a" text-anchor="start">mobile</text>
-<rect x="1150" y="485" width="26" height="26" rx="6" fill="#dedede"/>
-<text x="1163.0" y="502.5" font-size="13" fill="#222" text-anchor="middle">−</text>
-<rect x="524" y="485" width="150" height="26" rx="6" fill="#dedede"/>
-<text x="599.0" y="502.5" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
-<rect x="690" y="485" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="715.0" y="502.5" font-size="13" fill="#222" text-anchor="middle">Yes</text>
-<rect x="742" y="485" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="767.0" y="502.5" font-size="13" fill="#222" text-anchor="middle">No</text>
-<text x="808" y="502" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
-<text x="282" y="549" font-size="13" fill="#7a7a7a" text-anchor="end">other</text>
-<text x="292" y="549" font-size="13" fill="#222" text-anchor="start">+1 212 555 0134</text>
-<text x="424" y="549" font-size="12" fill="#7a7a7a" text-anchor="start">fixed or mobile</text>
-<rect x="1150" y="531" width="26" height="26" rx="6" fill="#dedede"/>
-<text x="1163.0" y="548.5" font-size="13" fill="#222" text-anchor="middle">−</text>
-<rect x="524" y="531" width="150" height="26" rx="6" fill="#dedede"/>
-<text x="599.0" y="548.5" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
-<rect x="690" y="531" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="715.0" y="548.5" font-size="13" fill="#222" text-anchor="middle">Yes</text>
-<rect x="742" y="531" width="50" height="26" rx="6" fill="#dedede"/>
-<text x="767.0" y="548.5" font-size="13" fill="#222" text-anchor="middle">No</text>
-<text x="808" y="548" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
-<circle cx="524" cy="344" r="9" fill="#e07b00"/>
-<text x="524" y="348" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">54</text>
-<circle cx="690" cy="344" r="9" fill="#e07b00"/>
-<text x="690" y="348" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">55</text>
-<circle cx="1150" cy="344" r="9" fill="#e07b00"/>
-<text x="1150" y="348" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">56</text>
-<text x="234" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">↑ ↓</text>
-<text x="258.5230769230769" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">number</text>
-<text x="315.75384615384615" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">O</text>
-<text x="331.6923076923077" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">open</text>
-<text x="375.53846153846155" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">Y</text>
-<text x="391.4769230769231" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">yes</text>
-<text x="428.86153846153843" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">N</text>
-<text x="444.79999999999995" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">no</text>
-<text x="475.72307692307686" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">C</text>
-<text x="491.6615384615384" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">take back</text>
-<text x="562.0923076923076" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">←</text>
-<text x="576.553846153846" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">previous</text>
-<text x="640.5230769230768" y="694" font-size="12" fill="#222" text-anchor="start" font-weight="600">→</text>
-<text x="654.9846153846153" y="694" font-size="12" fill="#7a7a7a" text-anchor="start">next unchecked</text>
-<circle cx="854" cy="690" r="9" fill="#e07b00"/>
-<text x="854" y="694" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">58</text>
-<line x1="210" y1="706" x2="1200" y2="706" stroke="#c8c8c8" stroke-width="1"/>
-<rect x="234" y="717" width="57.6" height="26" rx="6" fill="#dedede"/>
-<text x="262.8" y="734.5" font-size="13" fill="#222" text-anchor="middle">Undo</text>
-<circle cx="305.6" cy="730" r="9" fill="#e07b00"/>
-<text x="305.6" y="734" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">60</text>
-<rect x="878.3" y="717" width="61.5" height="26" rx="6" fill="#dedede"/>
-<text x="909.05" y="734.5" font-size="13" fill="#222" text-anchor="middle">Close</text>
-<rect x="945.8" y="717" width="90.3" height="26" rx="6" fill="#dedede"/>
-<text x="990.9499999999999" y="734.5" font-size="13" fill="#222" text-anchor="middle">‹ Previous</text>
-<rect x="1042.1" y="717" width="133.9" height="26" rx="6" fill="#dedede"/>
-<text x="1109.05" y="734.5" font-size="13" fill="#222" text-anchor="middle">Next Unchecked ›</text>
-<circle cx="864.3" cy="730" r="9" fill="#e07b00"/>
-<text x="864.3" y="734" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">61</text>
+<text x="234" y="264" font-size="13" fill="#222" text-anchor="start">Numbers without a country code are from</text>
+<rect x="494.9000000000001" y="246" width="210" height="26" rx="6" fill="#dedede"/>
+<text x="593.9000000000001" y="263.5" font-size="13" fill="#222" text-anchor="middle">Costa Rica (+506)</text>
+<text x="691.9000000000001" y="263.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
+<circle cx="718.9000000000001" cy="259" r="9" fill="#e07b00"/>
+<text x="718.9000000000001" y="263" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">38</text>
+<line x1="234" y1="282" x2="1176" y2="282" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="258" cy="310" r="20" fill="#dedede" stroke="#c8c8c8"/>
+<text x="258" y="317.0" font-size="18" fill="#7a7a7a" text-anchor="middle">ML</text>
+<text x="292" y="308" font-size="18" fill="#222" text-anchor="start">Mario Lizano</text>
+<text x="292" y="326" font-size="12" fill="#7a7a7a" text-anchor="start">Ventas, Ferretería Ejemplo</text>
+<text x="1176" y="310" font-size="12" fill="#7a7a7a" text-anchor="end">5 numbers: WhatsApp 3, Telegram 2</text>
+<circle cx="424" cy="302" r="9" fill="#e07b00"/>
+<text x="424" y="306" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">53</text>
+<clipPath id="rows"><rect x="210" y="328" width="990" height="352"/></clipPath><g clip-path="url(#rows)">
+<text x="282" y="357" font-size="13" fill="#7a7a7a" text-anchor="end">mobile</text>
+<text x="292" y="357" font-size="13" fill="#222" text-anchor="start">+506 8300 0130</text>
+<text x="424" y="357" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="1150" y="340" width="26" height="25" rx="6" fill="#dedede"/>
+<line x1="1158" y1="352.5" x2="1168" y2="352.5" stroke="#c0392b" stroke-width="2"/>
+<rect x="524" y="340" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="357.0" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
+<rect x="690" y="340" width="50" height="25" rx="6" fill="#4a6fa5"/>
+<text x="715.0" y="357.0" font-size="13" fill="#fff" text-anchor="middle">Yes</text>
+<rect x="742" y="340" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="357.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="357" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
+<rect x="524" y="367" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="384.0" font-size="13" fill="#222" text-anchor="middle">Open in Telegram</text>
+<rect x="690" y="367" width="50" height="25" rx="6" fill="#4a6fa5"/>
+<text x="715.0" y="384.0" font-size="13" fill="#fff" text-anchor="middle">Yes</text>
+<rect x="742" y="367" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="384.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="384" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
+<rect x="228" y="397" width="954" height="60" rx="5" fill="#f6f6f6"/>
+<text x="282" y="418" font-size="13" fill="#7a7a7a" text-anchor="end">home</text>
+<text x="292" y="418" font-size="13" fill="#222" text-anchor="start">+506 2200 0131</text>
+<text x="424" y="418" font-size="12" fill="#7a7a7a" text-anchor="start">fixed line</text>
+<rect x="1150" y="401" width="26" height="25" rx="6" fill="#dedede"/>
+<line x1="1158" y1="413.5" x2="1168" y2="413.5" stroke="#c0392b" stroke-width="2"/>
+<rect x="524" y="401" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="418.0" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
+<rect x="690" y="401" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="418.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="401" width="50" height="25" rx="6" fill="#4a6fa5"/>
+<text x="767.0" y="418.0" font-size="13" fill="#fff" text-anchor="middle">No</text>
+<text x="808" y="418" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
+<rect x="524" y="428" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="445.0" font-size="13" fill="#222" text-anchor="middle">Open in Telegram</text>
+<rect x="690" y="428" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="445.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="428" width="50" height="25" rx="6" fill="#4a6fa5"/>
+<text x="767.0" y="445.0" font-size="13" fill="#fff" text-anchor="middle">No</text>
+<text x="808" y="445" font-size="12" fill="#7a7a7a" text-anchor="start">2026-11-30</text>
+<text x="282" y="479" font-size="13" fill="#7a7a7a" text-anchor="end">work</text>
+<text x="292" y="479" font-size="13" fill="#222" text-anchor="start">+506 8300 0132</text>
+<text x="292" y="497" font-size="11" fill="#7a7a7a" text-anchor="start">also in Ana Lizano</text>
+<text x="424" y="479" font-size="12" fill="#7a7a7a" text-anchor="start">mobile</text>
+<rect x="1150" y="462" width="26" height="25" rx="6" fill="#dedede"/>
+<line x1="1158" y1="474.5" x2="1168" y2="474.5" stroke="#c0392b" stroke-width="2"/>
+<rect x="524" y="462" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="479.0" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
+<rect x="690" y="462" width="50" height="25" rx="6" fill="#4a6fa5"/>
+<text x="715.0" y="479.0" font-size="13" fill="#fff" text-anchor="middle">Yes</text>
+<rect x="742" y="462" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="479.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="479" font-size="12" fill="#7a7a7a" text-anchor="start">2026-10-02</text>
+<rect x="524" y="489" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="506.0" font-size="13" fill="#222" text-anchor="middle">Open in Telegram</text>
+<rect x="690" y="489" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="506.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="489" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="506.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="506" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="228" y="519" width="954" height="60" rx="5" fill="#4a6fa5" fill-opacity="0.18"/>
+<rect x="228" y="519" width="3" height="60" rx="0" fill="#4a6fa5"/>
+<text x="282" y="540" font-size="13" fill="#7a7a7a" text-anchor="end">work</text>
+<text x="292" y="540" font-size="13" fill="#222" text-anchor="start">8300 0135</text>
+<text x="292" y="558" font-size="11" fill="#7a7a7a" text-anchor="start">opens +506 8300 0135</text>
+<text x="424" y="540" font-size="12" fill="#7a7a7a" text-anchor="start">mobile</text>
+<rect x="1150" y="523" width="26" height="25" rx="6" fill="#dedede"/>
+<line x1="1158" y1="535.5" x2="1168" y2="535.5" stroke="#c0392b" stroke-width="2"/>
+<rect x="524" y="523" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="540.0" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
+<rect x="690" y="523" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="540.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="523" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="540.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="540" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="524" y="550" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="567.0" font-size="13" fill="#222" text-anchor="middle">Open in Telegram</text>
+<rect x="690" y="550" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="567.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="550" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="567.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="567" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+<text x="282" y="601" font-size="13" fill="#7a7a7a" text-anchor="end">other</text>
+<text x="292" y="601" font-size="13" fill="#222" text-anchor="start">+1 212 555 0134</text>
+<text x="424" y="601" font-size="12" fill="#7a7a7a" text-anchor="start">fixed or mobile</text>
+<rect x="1150" y="584" width="26" height="25" rx="6" fill="#dedede"/>
+<line x1="1158" y1="596.5" x2="1168" y2="596.5" stroke="#c0392b" stroke-width="2"/>
+<rect x="524" y="584" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="601.0" font-size="13" fill="#222" text-anchor="middle">Open in WhatsApp</text>
+<rect x="690" y="584" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="601.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="584" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="601.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="601" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="524" y="611" width="150" height="25" rx="6" fill="#dedede"/>
+<text x="599.0" y="628.0" font-size="13" fill="#222" text-anchor="middle">Open in Telegram</text>
+<rect x="690" y="611" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="715.0" y="628.0" font-size="13" fill="#222" text-anchor="middle">Yes</text>
+<rect x="742" y="611" width="50" height="25" rx="6" fill="#dedede"/>
+<text x="767.0" y="628.0" font-size="13" fill="#222" text-anchor="middle">No</text>
+<text x="808" y="628" font-size="12" fill="#7a7a7a" text-anchor="start"></text>
+</g>
+<circle cx="522" cy="340" r="9" fill="#e07b00"/>
+<text x="522" y="344" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">54</text>
+<circle cx="522" cy="377" r="9" fill="#e07b00"/>
+<text x="522" y="381" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">59</text>
+<circle cx="688" cy="340" r="9" fill="#e07b00"/>
+<text x="688" y="344" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">55</text>
+<circle cx="1148" cy="340" r="9" fill="#e07b00"/>
+<text x="1148" y="344" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">56</text>
+<text x="234" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">↑ ↓</text>
+<text x="258.5230769230769" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">number</text>
+<text x="313.75384615384615" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">O</text>
+<text x="329.6923076923077" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">open</text>
+<text x="371.53846153846155" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">Y</text>
+<text x="387.4769230769231" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">yes</text>
+<text x="422.86153846153843" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">N</text>
+<text x="438.79999999999995" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">no</text>
+<text x="467.72307692307686" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">C</text>
+<text x="483.6615384615384" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">take back</text>
+<text x="552.0923076923076" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">⇧ with O Y N C</text>
+<text x="647.7538461538461" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">Telegram</text>
+<text x="714.5230769230768" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">←</text>
+<text x="736.9846153846153" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">previous</text>
+<text x="798.953846153846" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">→</text>
+<text x="821.4153846153845" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">next unchecked</text>
+<text x="922.153846153846" y="698" font-size="12" fill="#222" text-anchor="start" font-weight="600">⌘Z</text>
+<text x="952.5538461538459" y="698" font-size="12" fill="#7a7a7a" text-anchor="start">undo</text>
+<circle cx="1004.3999999999997" cy="694" r="9" fill="#e07b00"/>
+<text x="1004.3999999999997" y="698" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">58</text>
+<line x1="210" y1="708" x2="1200" y2="708" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="234" y="718" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="262.8" y="735.5" font-size="13" fill="#222" text-anchor="middle">Undo</text>
+<circle cx="305.6" cy="731" r="9" fill="#e07b00"/>
+<text x="305.6" y="735" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">60</text>
+<text x="321.6" y="735" font-size="13" fill="#7a7a7a" text-anchor="start">Next:</text>
+<rect x="357.6" y="718" width="108" height="26" rx="6" fill="#dedede"/>
+<text x="405.6" y="735.5" font-size="13" fill="#222" text-anchor="middle">WhatsApp</text>
+<text x="452.6" y="735.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
+<circle cx="479.6" cy="731" r="9" fill="#e07b00"/>
+<text x="479.6" y="735" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">64</text>
+<rect x="878.3" y="718" width="61.5" height="26" rx="6" fill="#dedede"/>
+<text x="909.05" y="735.5" font-size="13" fill="#222" text-anchor="middle">Close</text>
+<rect x="945.8" y="718" width="90.3" height="26" rx="6" fill="#dedede"/>
+<text x="990.9499999999999" y="735.5" font-size="13" fill="#222" text-anchor="middle">‹ Previous</text>
+<rect x="1042.1" y="718" width="133.9" height="26" rx="6" fill="#dedede"/>
+<text x="1109.05" y="735.5" font-size="13" fill="#222" text-anchor="middle">Next Unchecked ›</text>
+<circle cx="864.3" cy="731" r="9" fill="#e07b00"/>
+<text x="864.3" y="735" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">61</text>
 <rect x="0" y="754" width="1200" height="26" rx="0" fill="#f3f3f3"/>
 <line x1="0" y1="754" x2="1200" y2="754" stroke="#c8c8c8" stroke-width="1"/>
 <text x="14" y="772" font-size="12" fill="#7a7a7a" text-anchor="start">612 contacts</text>
 <circle cx="106.80000000000001" cy="767" r="9" fill="#e07b00"/>
 <text x="106.80000000000001" y="771" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">13</text>
-<text x="1186" y="772" font-size="12" fill="#7a7a7a" text-anchor="end">Recorded: +506 8300 0132 is on WhatsApp.</text>
+<text x="1186" y="772" font-size="12" fill="#7a7a7a" text-anchor="end">Recorded: +506 2200 0131 was not found on Telegram.</text>
 </svg>
