@@ -391,11 +391,39 @@ fn type_into(harness: &mut Harness<'_, Option<AppState>>, label: &str, text: &st
 }
 
 /// An empty folder under `target/` for one test's files.
-fn scratch(name: &str) -> std::path::PathBuf {
+fn scratch(name: &str) -> Scratch {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/test-data").join(name);
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dir
+    Scratch(dir)
+}
+
+/// A folder of one test, removed when the test ends, passed or failed.
+struct Scratch(std::path::PathBuf);
+
+impl std::ops::Deref for Scratch {
+    type Target = std::path::Path;
+    fn deref(&self) -> &std::path::Path {
+        &self.0
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn a_tests_folder_goes_when_the_test_ends_even_if_it_fails() {
+    let place = scratch("gone").to_path_buf();
+    assert!(!place.exists());
+    let failed = std::panic::catch_unwind(|| {
+        let dir = scratch("gone");
+        std::fs::write(dir.join("a"), "a").unwrap();
+        std::panic::resume_unwind(Box::new(()));
+    });
+    assert!(failed.is_err() && !place.exists());
 }
 
 #[test]
@@ -439,7 +467,7 @@ fn saving_writes_an_optimized_copy_and_restore_brings_it_back() {
     assert_eq!(backups.len(), 1);
     assert_eq!(std::fs::read_to_string(backups[0].path()).unwrap(), saved);
     assert!(!dir.join("People - optimized.saving").exists());
-    assert_eq!(std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.path().is_file()).count(), 2, "the file and its copy");
+    assert_eq!(std::fs::read_dir(&*dir).unwrap().flatten().filter(|e| e.path().is_file()).count(), 2, "the file and its copy");
 
     harness.state_mut().as_mut().unwrap().restore_backup();
     harness.run();
@@ -1051,7 +1079,7 @@ fn a_picture_is_shown_added_and_removed() {
 fn the_appearance_is_chosen_and_remembered() {
     use herbs_contacts_optimizer::ui::Appearance;
     let dir = scratch("appearance");
-    let data = dir.clone();
+    let data = dir.to_path_buf();
     let mut harness = window(egui::Theme::Light, move |state| {
         state.data_dir = data.clone();
         state.add_book(sample());
@@ -1065,7 +1093,7 @@ fn the_appearance_is_chosen_and_remembered() {
     picture(&mut harness, "appearance-dark.png");
 
     // The next start reads the choice back.
-    let data = dir.clone();
+    let data = dir.to_path_buf();
     let mut harness = window(egui::Theme::Light, move |state| {
         state.data_dir = data.clone();
         state.load_settings();
@@ -1731,7 +1759,7 @@ fn quitting_asks_before_losing_what_was_typed_and_cancel_goes_back_to_it() {
 fn the_menu_is_at_the_right_end_with_keep_on_top_beside_it() {
     let dir = scratch("keep-on-top");
     for (width, name) in [(1000.0, "toolbar-pin.png"), (860.0, "toolbar-narrow.png")] {
-        let data = dir.clone();
+        let data = dir.to_path_buf();
         let mut harness = window(egui::Theme::Light, move |state| {
             state.data_dir = data.clone();
             state.keep_on_top = false;
@@ -1750,7 +1778,7 @@ fn the_menu_is_at_the_right_end_with_keep_on_top_beside_it() {
         // It is remembered, beside the appearance; the shortcut turns it off, also in a work view.
         assert!(std::fs::read_to_string(dir.join("settings.txt")).unwrap().contains("keep_on_top=1"));
         let mut next = AppState::new(&harness.ctx);
-        next.data_dir = dir.clone();
+        next.data_dir = dir.to_path_buf();
         next.load_settings();
         assert!(next.keep_on_top);
         press(&mut harness, "Toolbox");
@@ -1974,7 +2002,7 @@ fn tico() -> Book {
 fn tico_window(theme: egui::Theme, dir: &std::path::Path) -> Harness<'static, Option<AppState>> {
     let dir = dir.to_path_buf();
     let mut harness = window(theme, move |state| {
-        state.data_dir = dir.clone();
+        state.data_dir = dir.to_path_buf();
         state.load_settings();
         state.add_book(tico());
     });
@@ -2169,7 +2197,7 @@ fn a_damaged_file_of_answers_is_set_aside_and_backups_bring_it_back() {
     let mut harness = tico_window(egui::Theme::Light, &dir);
     harness.get_by_label("The recorded answers could not be read");
     press(&mut harness, "OK");
-    let aside: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().contains("unreadable")).collect();
+    let aside: Vec<_> = std::fs::read_dir(&*dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().contains("unreadable")).collect();
     assert_eq!(std::fs::read_to_string(aside[0].path()).unwrap(), "{ not json");
     // The copy is whole: it reads as the answers that were there.
     let copy = std::fs::read_dir(dir.join("backups")).unwrap().flatten().find(|e| e.file_name().to_string_lossy().starts_with("number-answers-")).unwrap();
@@ -2374,7 +2402,7 @@ fn the_new_dialogs_and_views_are_drawn_in_both_appearances() {
         picture(&mut harness, &format!("crash-report{end}.png"));
         let file = dir.join("Family.vcf");
         std::fs::write(&file, "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ana\r\nEND:VCARD\r\n").unwrap();
-        let data = dir.clone();
+        let data = dir.to_path_buf();
         let mut harness = window(theme, move |state| {
             state.data_dir = data.clone();
             state.open_path(file.clone());
@@ -2494,7 +2522,7 @@ fn a_wizard_run_is_one_thing_to_undo_and_saving_moves_the_clean_point() {
     let dir = scratch("undo-save");
     let file = dir.join("Messy.vcf");
     std::fs::write(&file, hco_core::Format::VCard3.write(&messy().contacts).unwrap()).unwrap();
-    let data = dir.clone();
+    let data = dir.to_path_buf();
     let mut harness = window(egui::Theme::Light, move |state| {
         state.data_dir = data.clone();
         state.open_path(file.clone());
