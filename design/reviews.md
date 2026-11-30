@@ -39,3 +39,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · same, after round 2 · Designer PASS, 0 high · round 3 · @ 07e984a · lows in bugs.md; title bar, Dock and taskbar icons, the Mac's own keys and hover texts not pictured
 - 2026-11-30 · the open look faults (.build/pics-*; three systems off screen) · Designer FAIL, 5 medium · round 1 · @ 6008ad4 · all fixed in 5bdb451
 - 2026-11-30 · same, with Edit, Delete Contact, the label menu and the notes · Designer FAIL, 1 medium · round 2 · @ 0ac0f2b · label menu looked disabled; fixed, with its lows
+- 2026-11-30 · same, last round · Designer PASS, 0 high, 0 medium · round 3 · @ 4bb97d9 · 55 of 483 pictures opened; only Esc's handling changed after
