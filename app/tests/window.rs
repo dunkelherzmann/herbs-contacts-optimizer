@@ -1907,3 +1907,79 @@ fn quit_without_saving_closes_and_edit_ticked_contacts_counts_as_typed() {
     assert!(!state(&harness).unsaved());
     assert!(!close_window(&mut harness));
 }
+
+/// Types and presses Return where the keys would land, without clicking anything first.
+fn stray_keys(harness: &mut Harness<'_, Option<AppState>>) {
+    harness.event(egui::Event::Text("stray".into()));
+    harness.key_press(egui::Key::Tab);
+    harness.event(egui::Event::Text("stray".into()));
+    harness.run();
+}
+
+#[test]
+fn nothing_under_a_question_can_be_typed_into_or_pressed() {
+    // The field has the keyboard when the question comes.
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    press(&mut harness, "New Contact");
+    type_into(&mut harness, "First name", "Typed");
+    assert!(close_window(&mut harness));
+    stray_keys(&mut harness);
+    press(&mut harness, "Cancel");
+    press(&mut harness, "Save Contact");
+    let added = contacts(&harness).iter().find(|c| c.first.contains("Typed")).unwrap();
+    assert_eq!((added.first.as_str(), added.middle.as_str(), added.last.as_str()), ("Typed", "", ""));
+
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    press(&mut harness, "Tick Ana García");
+    harness.state_mut().as_mut().unwrap().edit_ticked();
+    harness.run();
+    type_into(&mut harness, "Company", "Apex");
+    assert!(close_window(&mut harness));
+    stray_keys(&mut harness);
+    harness.key_press(egui::Key::Escape);
+    harness.run();
+    harness.get_by_label("Edit 1 Contact");
+    press(&mut harness, "Change 1 Contact");
+    assert_eq!(contacts(&harness)[0].company, "Apex");
+}
+
+#[test]
+fn the_delete_question_keeps_the_step_and_the_wizard_whatever_is_pressed() {
+    for wizard in [false, true] {
+        for key in [egui::Key::Escape, egui::Key::Enter] {
+            let mut harness = if wizard {
+                let mut harness = window(egui::Theme::Dark, |state| state.add_book(cafes()));
+                harness.run();
+                for label in ["Wizard", "Deselect All", "Merge Contacts", "Start", "One at a Time", "Next Found"] {
+                    press(&mut harness, label);
+                }
+                harness
+            } else {
+                merging_cafes(egui::Theme::Dark)
+            };
+            press(&mut harness, "Select");
+            press(&mut harness, "Previous");
+            press(&mut harness, "Delete A y A, 2663 6768");
+            // A click on what is behind the question does nothing.
+            let behind = harness.get_by_label(if wizard { "Cancel Wizard" } else { "Close" }).rect().center();
+            harness.hover_at(behind);
+            for pressed in [true, false] {
+                harness.event(egui::Event::PointerButton { pos: behind, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() });
+            }
+            harness.run();
+            if harness.query_by_label("Delete this contact?").is_some() {
+                harness.key_press(key);
+                harness.run();
+            }
+            assert!(harness.query_by_label("Delete this contact?").is_none());
+            assert_eq!(contacts(&harness).len(), 6, "nothing was deleted");
+            harness.get_by_label("4 of 4 ticked");
+            assert_eq!(harness.query_by_label("STEP 1 OF 1").is_some(), wizard);
+            press(&mut harness, "Delete A y A, 2663 6768");
+            press(&mut harness, "Delete Contact");
+            assert!(phones_of(&harness).iter().all(|phones| phones != &["2663 6768"]));
+        }
+    }
+}

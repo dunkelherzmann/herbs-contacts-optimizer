@@ -701,6 +701,7 @@ impl AppState {
         if ui.input(|input| input.viewport().close_requested()) && self.unsaved() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::CancelClose);
             if !matches!(self.dialog, Dialog::ConfirmQuit(_)) {
+                ui.memory_mut(|memory| memory.stop_text_input());
                 self.dialog = Dialog::ConfirmQuit(Box::new(std::mem::replace(&mut self.dialog, Dialog::None)));
             }
         }
@@ -774,7 +775,7 @@ impl AppState {
         let has_book = has_book && !self.working();
         // Search and Filter at the left; the commands, Keep on Top and the Main Menu end at the right edge. Their
         // width is known once they are drawn, so it is kept for the next frame.
-        let id = egui::Id::new("toolbar commands");
+        let id = egui::Id::unique("toolbar commands");
         let commands: f32 = ui.data(|data| data.get_temp(id)).unwrap_or(0.0);
         ui.horizontal(|ui| {
             let room = ui.available_width() - commands;
@@ -818,7 +819,6 @@ impl AppState {
                 if ui.add_enabled(has_book, Button::new("New Contact")).on_hover_text(format!("Add a contact to this address book ({})", key(ui, &NEW))).clicked() {
                     *command = Some(Command::NewContact);
                 }
-                ui.add_space(6.0);
                 if pin_button(ui, self.keep_on_top, &key(ui, &KEEP_ON_TOP)).clicked() {
                     *command = Some(Command::KeepOnTop);
                 }
@@ -1328,6 +1328,16 @@ impl AppState {
     }
 
     fn dialogs(&mut self, ui: &mut egui::Ui) {
+        // The form under the quit question, which is drawn over it and takes every click and key.
+        if let Dialog::ConfirmQuit(back) = &mut self.dialog {
+            match std::mem::replace(&mut **back, Dialog::None) {
+                Dialog::BulkEdit(form) => {
+                    let form = self.bulk_form(ui, form);
+                    self.dialog = Dialog::ConfirmQuit(Box::new(form));
+                }
+                other => **back = other,
+            }
+        }
         let dialog = std::mem::replace(&mut self.dialog, Dialog::None);
         self.dialog = match dialog {
             Dialog::None => Dialog::None,
