@@ -4,9 +4,19 @@ use herbs_contacts_optimizer::{ui::AppState, APP_NAME, ICON_PNG};
 
 struct Window(AppState);
 
+#[cfg(target_os = "macos")]
+unsafe extern "C" {
+    /// `macos/quit.m`: while something is unsaved, ⌘Q and the Dock's Quit ask as the window's button does.
+    fn hco_set_unsaved(unsaved: bool);
+}
+
 impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.0.draw(ui);
+        #[cfg(target_os = "macos")]
+        unsafe {
+            hco_set_unsaved(self.0.unsaved());
+        }
     }
 }
 

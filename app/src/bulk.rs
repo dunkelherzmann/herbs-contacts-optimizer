@@ -20,7 +20,7 @@ pub struct BulkForm {
 }
 
 impl BulkForm {
-    fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         [&self.company, &self.department, &self.title, &self.city, &self.state, &self.country, &self.add_group, &self.remove_group, &self.note].iter().all(|f| f.trim().is_empty())
     }
 

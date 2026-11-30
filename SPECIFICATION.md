@@ -381,7 +381,8 @@ overwritten: the app says so and points to Export. An address book without a fil
 File → Restore Backup puts the newest backup back over the copy, after asking with Cancel as the default, and
 shows its contacts again. Restoring again reaches the backup before that.
 
-Closing the window with unsaved changes asks first: Cancel, the default, or Quit Without Saving.
+Closing the window or quitting (⌘Q, Ctrl+Q, the menus, the Dock) with unsaved changes, or with something typed in
+an open form, asks first: Cancel, the default, goes back to what was open; Quit Without Saving loses it.
 
 ## 7. Data and safety
 

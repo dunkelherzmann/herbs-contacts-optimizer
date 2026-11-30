@@ -1808,3 +1808,45 @@ fn a_message_dialog_is_drawn_in_both_appearances() {
         assert!(harness.query_by_label("OK").is_none());
     }
 }
+
+/// Asks the window to close, as the window's own button does; returns whether the app refused.
+fn close_window(harness: &mut Harness<'_, Option<AppState>>) -> bool {
+    harness.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
+    harness.step();
+    let refused = harness.output().viewport_output[&egui::ViewportId::ROOT].commands.contains(&egui::ViewportCommand::CancelClose);
+    harness.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().events.clear();
+    harness.run();
+    refused
+}
+
+#[test]
+fn quitting_asks_before_losing_what_was_typed_and_cancel_goes_back_to_it() {
+    for esc in [false, true] {
+        let mut harness = window(egui::Theme::Dark, |state| state.add_book(sample()));
+        harness.run();
+        assert!(!close_window(&mut harness), "nothing to lose");
+        press(&mut harness, "New Contact");
+        assert!(!close_window(&mut harness), "an untouched form has nothing to lose");
+        type_into(&mut harness, "First name", "Typed");
+        assert!(close_window(&mut harness));
+        harness.get_by_label("Quit without saving?");
+        picture(&mut harness, "quit-typed.png");
+        assert!(close_window(&mut harness), "asked again while asking");
+        if esc {
+            harness.key_press(egui::Key::Escape);
+            harness.run();
+        } else {
+            press(&mut harness, "Cancel");
+        }
+        assert!(harness.query_by_label("Quit without saving?").is_none());
+        press(&mut harness, "Save Contact");
+        assert!(contacts(&harness).iter().any(|c| c.first == "Typed"));
+    }
+    // A step with ticks is there again after Cancel.
+    let mut harness = merging_cafes(egui::Theme::Dark);
+    harness.state_mut().as_mut().unwrap().books[0].changed = true;
+    press(&mut harness, "Select");
+    assert!(close_window(&mut harness));
+    press(&mut harness, "Cancel");
+    harness.get_by_label("1 of 1 selected");
+}

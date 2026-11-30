@@ -35,3 +35,5 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
 - [ ] 2026-11-30 (all platforms, found in testing): Edit Ticked Contacts is taller (about 540 points) than the smallest window (440), so its buttons fall outside it (Designer; bulk-edit.png).
 - [ ] 2026-11-30 (all platforms, found in testing): A row's Delete has no red outline as in `design/toolbox-step.png`, only its word in red (Designer; merge-set.png).
 - [ ] 2026-11-30 (all platforms, found in testing): Dialog titles look no heavier than their text, a text field in a dark dialog barely shows, and a file that can't be opened shows the system's raw message ("os error 2") (Designer; message.png, unlock-dark.png).
+- [x] 2026-11-30 (Mac, found in testing): ⌘Q and the Dock's Quit ended the app without asking, even with unsaved changes: only the window's close button asked. Fixed in #PR: tried on a test copy of the app.
+- [x] 2026-11-30 (all platforms, found in testing): Closing or quitting with the editor open lost what was typed in it without asking, and Cancel at the question dropped the open step or editor. Fixed in #PR.

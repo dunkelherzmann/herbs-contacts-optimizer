@@ -142,7 +142,8 @@ pub enum Dialog {
     Summary(Wizard),
     /// Asks before putting this backup back over the current book's file.
     ConfirmRestore(PathBuf),
-    ConfirmQuit,
+    /// With what was open when it was asked: Cancel goes back to it.
+    ConfirmQuit(Box<Dialog>),
     AddAccount(AccountForm),
     Unlock(UnlockForm),
     /// A helper thread is talking to a server; the text says what it does.
@@ -157,6 +158,17 @@ pub enum Dialog {
     /// Groups of identical contacts in the current book, waiting for a yes or no.
     Duplicates(Vec<Vec<usize>>),
     Message { title: String, text: String },
+}
+
+impl Dialog {
+    /// True for a form with something typed into it that isn't kept yet.
+    fn typed(&self) -> bool {
+        match self {
+            Dialog::Editor(editor) => editor.changed(),
+            Dialog::BulkEdit(form) => !form.is_empty(),
+            _ => false,
+        }
+    }
 }
 
 pub struct AppState {
@@ -433,6 +445,11 @@ impl AppState {
         };
     }
 
+    /// True while quitting would lose something, unless Quit Without Saving was pressed.
+    pub fn unsaved(&self) -> bool {
+        !self.quitting && (self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
+    }
+
     /// Whether a work view is open: the Toolbox, a step, the wizard or the editor. These open in the
     /// window itself, and the toolbar, the address books and the list rest meanwhile.
     pub fn working(&self) -> bool {
@@ -618,19 +635,24 @@ impl AppState {
         // ⇧⌘F comes before ⌘F: a shortcut without Shift also takes the key with Shift.
         let working = self.working();
         ui.input_mut(|input| {
+            if input.consume_shortcut(&QUIT) {
+                command = Some(Command::Quit);
+            }
             if working {
                 return;
             }
-            for (shortcut, c) in [(EXPORT, Command::Export(Format::VCard3)), (OPEN, Command::Open), (SAVE, Command::Save), (FILTER, Command::ToggleFilters), (FIND, Command::Find), (DUPLICATES, Command::FindDuplicates), (NEW, Command::NewContact), (QUIT, Command::Quit)] {
+            for (shortcut, c) in [(EXPORT, Command::Export(Format::VCard3)), (OPEN, Command::Open), (SAVE, Command::Save), (FILTER, Command::ToggleFilters), (FIND, Command::Find), (DUPLICATES, Command::FindDuplicates), (NEW, Command::NewContact)] {
                 if input.consume_shortcut(&shortcut) {
                     command = Some(c);
                 }
             }
         });
         // Closing the window with unsaved changes asks first.
-        if ui.input(|input| input.viewport().close_requested()) && !self.quitting && self.books.iter().any(|book| book.changed) {
+        if ui.input(|input| input.viewport().close_requested()) && self.unsaved() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.dialog = Dialog::ConfirmQuit;
+            if !matches!(self.dialog, Dialog::ConfirmQuit(_)) {
+                self.dialog = Dialog::ConfirmQuit(Box::new(std::mem::replace(&mut self.dialog, Dialog::None)));
+            }
         }
         if let Some(key) = self.list_keys(ui) {
             command = Some(key);
@@ -1234,7 +1256,7 @@ impl AppState {
             // The work views are drawn in the window, by `work_view` and `editor_view`.
             view @ (Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_) | Dialog::Editor(_)) => view,
             Dialog::ConfirmRestore(backup) => self.confirm_restore(ui, backup),
-            Dialog::ConfirmQuit => self.confirm_quit(ui),
+            Dialog::ConfirmQuit(back) => self.confirm_quit(ui, back),
             Dialog::ConfirmDeleteTicked => self.confirm_delete_ticked(ui),
             Dialog::BulkEdit(form) => self.bulk_form(ui, form),
             Dialog::AddAccount(form) => self.account_form(ui, form),
@@ -1330,13 +1352,19 @@ impl AppState {
         }
     }
 
-    fn confirm_quit(&mut self, ui: &mut egui::Ui) -> Dialog {
+    fn confirm_quit(&mut self, ui: &mut egui::Ui, back: Box<Dialog>) -> Dialog {
         let unsaved = self.books.iter().filter(|book| book.changed).count();
+        let typed = back.typed();
         let (mut quit, mut close) = (false, false);
         close |= modal(ui, "quit", 400.0, |ui| {
             ui.label(RichText::new("Quit without saving?").size(17.0).strong());
             ui.add_space(4.0);
-            ui.label(format!("{} changes that are not saved. They are lost if you quit now.", if unsaved == 1 { "1 address book has".to_string() } else { format!("{unsaved} address books have") }));
+            if unsaved > 0 {
+                ui.label(format!("{} changes that are not saved. They are lost if you quit now.", if unsaved == 1 { "1 address book has".to_string() } else { format!("{unsaved} address books have") }));
+            }
+            if typed {
+                ui.label("What you typed in the open form is not kept yet. It is lost if you quit now.");
+            }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let danger = Button::new(RichText::new("Quit Without Saving").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(80.0, 26.0));
@@ -1350,9 +1378,9 @@ impl AppState {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
             Dialog::None
         } else if close {
-            Dialog::None
+            *back
         } else {
-            Dialog::ConfirmQuit
+            Dialog::ConfirmQuit(back)
         }
     }
 
