@@ -80,15 +80,18 @@ pub enum Rule {
     Type(NumberType),
     /// One of the contact's numbers is on WhatsApp, is not, or was not checked.
     WhatsApp(Option<bool>),
+    /// The same for Telegram.
+    Telegram(Option<bool>),
 }
 
 /// What the app knows about a number beyond the contact: the country it is read by and the answers.
 pub struct Known<'a> {
     pub number_type: &'a dyn Fn(&str) -> NumberType,
     pub on_whatsapp: &'a dyn Fn(&str) -> Option<bool>,
+    pub on_telegram: &'a dyn Fn(&str) -> Option<bool>,
 }
 
-const NOTHING_KNOWN: Known = Known { number_type: &|number| crate::numbers::number_type(number, None), on_whatsapp: &|_| None };
+const NOTHING_KNOWN: Known = Known { number_type: &|number| crate::numbers::number_type(number, None), on_whatsapp: &|_| None, on_telegram: &|_| None };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Filter {
@@ -102,7 +105,7 @@ impl Filter {
     pub fn is_active(&self) -> bool {
         match &self.rule {
             Rule::Text(text) => !plain(text).is_empty(),
-            Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) => true,
+            Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) | Rule::Telegram(_) => true,
             Rule::Group(group) => !group.trim().is_empty(),
         }
     }
@@ -125,6 +128,7 @@ impl Filter {
             }
             Rule::Has(field) => field.present(c),
             Rule::Type(kind) => numbers().any(|n| (known.number_type)(n) == *kind),
+            Rule::Telegram(answer) => numbers().any(|n| (known.on_telegram)(n) == *answer),
             Rule::WhatsApp(answer) => numbers().any(|n| (known.on_whatsapp)(n) == *answer),
             Rule::Group(group) => {
                 let group = group.trim();
@@ -248,10 +252,11 @@ mod tests {
     fn numbers_are_filtered_by_type_and_answer() {
         let (c, m) = (ana(), only_mail());
         let by = |rule: Rule, negate| Filter { rule, negate };
-        let known = Known { number_type: &|n| crate::numbers::number_type(n, Some("ES")), on_whatsapp: &|n| n.contains("600").then_some(true) };
+        let known = Known { number_type: &|n| crate::numbers::number_type(n, Some("ES")), on_whatsapp: &|n| n.contains("600").then_some(true), on_telegram: &|n| n.contains("600").then_some(false) };
         let hit = |rule: Rule, negate, c: &Contact| matches_all_knowing(&[by(rule, negate)], c, &known);
         assert!(hit(Rule::Type(NumberType::Mobile), false, &c) && !hit(Rule::Type(NumberType::FixedLine), false, &c));
         assert!(hit(Rule::WhatsApp(Some(true)), false, &c) && !hit(Rule::WhatsApp(Some(false)), false, &c) && !hit(Rule::WhatsApp(None), false, &c));
+        assert!(hit(Rule::Telegram(Some(false)), false, &c) && !hit(Rule::Telegram(Some(true)), false, &c));
         // A contact without numbers has none of them, and so lacks them all.
         for rule in [Rule::Type(NumberType::Mobile), Rule::WhatsApp(None), Rule::WhatsApp(Some(true))] {
             assert!(!hit(rule.clone(), false, &m) && hit(rule, true, &m));

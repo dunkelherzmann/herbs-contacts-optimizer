@@ -9,6 +9,7 @@ use crate::toolbox::{self, Step, Wizard};
 use crate::{APP_NAME, AUTHOR, ICON_PNG, PROJECT_URL, TAGLINE, VERSION};
 use egui::{Align, Button, Color32, Key, KeyboardShortcut, Label, Layout, Modifiers, RichText, Sense};
 use egui_extras::{Column, TableBuilder};
+use hco_core::answers::Service;
 use hco_core::filter::{Field, Filter, Rule};
 use hco_core::{optimize, text::plain, Contact, Format, Typed};
 use std::collections::{BTreeSet, HashSet};
@@ -1098,7 +1099,7 @@ impl AppState {
             .contacts
             .iter()
             .enumerate()
-            .filter(|(_, c)| hco_core::filter::matches_all_knowing(&self.filters, c, &hco_core::filter::Known { number_type: &|n| self.numbers.number_type(n), on_whatsapp: &|n| self.numbers.on_whatsapp(n) }))
+            .filter(|(_, c)| hco_core::filter::matches_all_knowing(&self.filters, c, &hco_core::filter::Known { number_type: &|n| self.numbers.number_type(n), on_whatsapp: &|n| self.numbers.on(Service::WhatsApp, n), on_telegram: &|n| self.numbers.on(Service::Telegram, n) }))
             .filter(|(_, c)| {
                 needle.is_empty()
                     || plain(&c.name()).contains(&needle)
@@ -1343,8 +1344,9 @@ impl AppState {
                         // The type and the answer, as far as there is room beside the number.
                         let needed = ui.fonts_mut(|fonts| fonts.layout_no_wrap(phone.value.clone(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) + 8.0;
                         let type_word = self.numbers.word_beside(&phone.value, &phone.kind);
-                        let answer = self.numbers.answer_word(&phone.value);
-                        for words in [vec![type_word, answer], vec![answer]] {
+                        let answer = self.numbers.answer_words(&phone.value);
+                        let told = type_word.map(str::to_string);
+                        for words in [vec![told, answer.clone()], vec![answer]] {
                             let text = words.into_iter().flatten().collect::<Vec<_>>().join(" · ");
                             let width = ui.fonts_mut(|fonts| fonts.layout_no_wrap(text.clone(), egui::TextStyle::Small.resolve(ui.style()), Color32::WHITE).size().x);
                             if !text.is_empty() && needed + width + 8.0 <= ui.available_width() {
@@ -1537,7 +1539,7 @@ impl AppState {
             ui.label(RichText::new("Bring back the backup?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label(format!("{name} goes back to how it was before the last save. Changes made since then are lost."));
-            ui.checkbox(&mut answers, "Also the WhatsApp answers").on_hover_text("Bring the newest earlier copy of your recorded answers back too");
+            ui.checkbox(&mut answers, "Also the recorded answers").on_hover_text("Bring the newest earlier copy of your recorded answers back too");
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let danger = Button::new(RichText::new("Restore").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(80.0, 26.0));
@@ -1556,7 +1558,7 @@ impl AppState {
                     (book.format, book.contacts, book.changed) = (format, contacts, false);
                     self.selected = None;
                     self.checked.clear();
-                    let with = if !answers { "" } else if self.restore_answers() { ", and the earlier WhatsApp answers" } else { "; there were no earlier WhatsApp answers to bring back" };
+                    let with = if !answers { "" } else if self.restore_answers() { ", and the earlier answers" } else { "; there were no earlier answers to bring back" };
                     self.status = format!("Restored {name} from its backup{with}.");
                     Dialog::None
                 }
@@ -1806,7 +1808,7 @@ fn typed_section(ui: &mut egui::Ui, title: &str, values: &[Typed]) {
 const VALUE_WIDTH: f32 = 220.0;
 
 /// The three kinds of filter, as the first box of a filter row offers them.
-const KINDS: [&str; 5] = ["Text", "Data", "Group", "Number type", "WhatsApp"];
+const KINDS: [&str; 6] = ["Text", "Data", "Group", "Number type", "WhatsApp", "Telegram"];
 
 fn kind_of(rule: &Rule) -> usize {
     match rule {
@@ -1815,6 +1817,7 @@ fn kind_of(rule: &Rule) -> usize {
         Rule::Group(_) => 2,
         Rule::Type(_) => 3,
         Rule::WhatsApp(_) => 4,
+        Rule::Telegram(_) => 5,
     }
 }
 
@@ -1827,20 +1830,21 @@ fn filter_row(ui: &mut egui::Ui, filter: &mut Filter, groups: &[String]) {
         }
     });
     combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Filter by: {}", KINDS[kind])));
-    combo.response.on_hover_text("Filter by a text, a kind of data, a group, the type of a number, or your WhatsApp answers");
+    combo.response.on_hover_text("Filter by a text, a kind of data, a group, the type of a number, or your WhatsApp and Telegram answers");
     if kind != kind_of(&filter.rule) {
         filter.rule = match kind {
             0 => Rule::Text(String::new()),
             1 => Rule::Has(Field::Phone),
             3 => Rule::Type(hco_core::numbers::NumberType::Mobile),
             4 => Rule::WhatsApp(Some(true)),
+            5 => Rule::Telegram(Some(true)),
             _ => Rule::Group(groups.first().cloned().unwrap_or_default()),
         };
     }
 
     let (yes, no) = match filter.rule {
         Rule::Text(_) => ("Contains", "Does not contain"),
-        Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) => ("Has", "Lacks"),
+        Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) | Rule::Telegram(_) => ("Has", "Lacks"),
         Rule::Group(_) => ("In group", "Not in group"),
     };
     let way = |negate: bool| if negate { no } else { yes };
@@ -1878,21 +1882,8 @@ fn filter_row(ui: &mut egui::Ui, filter: &mut Filter, groups: &[String]) {
             combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Number type: {now}")));
             combo.response.on_hover_text("The kind of number, told from the number alone");
         }
-        Rule::WhatsApp(answer) => {
-            let label = |answer: Option<bool>| match answer {
-                Some(true) => "a number on WhatsApp",
-                Some(false) => "a number not on WhatsApp",
-                None => "a number not checked",
-            };
-            let combo = egui::ComboBox::from_id_salt("whatsapp").selected_text(label(*answer)).width(VALUE_WIDTH).show_ui(ui, |ui| {
-                for each in [Some(true), Some(false), None] {
-                    ui.selectable_value(answer, each, label(each));
-                }
-            });
-            let now = label(*answer);
-            combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("WhatsApp: {now}")));
-            combo.response.on_hover_text("The answer you recorded in Check on WhatsApp. Not on WhatsApp is no proof that a number is dead");
-        }
+        Rule::WhatsApp(answer) => answer_filter(ui, Service::WhatsApp, answer),
+        Rule::Telegram(answer) => answer_filter(ui, Service::Telegram, answer),
         Rule::Group(group) => {
             if groups.is_empty() {
                 ui.add_sized([VALUE_WIDTH, 20.0], Label::new(RichText::new("No contact here is in a group").weak()));
@@ -1908,4 +1899,23 @@ fn filter_row(ui: &mut egui::Ui, filter: &mut Filter, groups: &[String]) {
             }
         }
     }
+}
+
+/// The value of a filter by recorded answer.
+fn answer_filter(ui: &mut egui::Ui, service: Service, answer: &mut Option<bool>) {
+    let label = |answer: Option<bool>| match answer {
+        Some(yes) => format!("a number {}", service.words(yes)),
+        None => format!("a number not checked{}", if service == Service::Telegram { " on Telegram" } else { "" }),
+    };
+    let now = label(*answer);
+    let combo = egui::ComboBox::from_id_salt(("answer filter", service.name())).selected_text(now.as_str()).width(VALUE_WIDTH).show_ui(ui, |ui| {
+        for each in [Some(true), Some(false), None] {
+            ui.selectable_value(answer, each, label(each));
+        }
+    });
+    combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("{}: {now}", service.name())));
+    combo.response.on_hover_text(match service {
+        Service::WhatsApp => "The answer you recorded in Check Numbers. Not on WhatsApp is no proof that a number is dead",
+        Service::Telegram => "The answer you recorded in Check Numbers. Not found on Telegram may only mean that the person hides from being found by number",
+    });
 }

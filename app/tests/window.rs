@@ -1985,7 +1985,7 @@ fn tico_window(theme: egui::Theme, dir: &std::path::Path) -> Harness<'static, Op
 fn check_view(theme: egui::Theme, dir: &std::path::Path) -> Harness<'static, Option<AppState>> {
     let mut harness = tico_window(theme, dir);
     press(&mut harness, "Toolbox");
-    press(&mut harness, "Check on WhatsApp");
+    press(&mut harness, "Check Numbers");
     harness
 }
 
@@ -2059,7 +2059,7 @@ fn the_country_is_chosen_and_remembered_and_numbers_stay_as_written() {
 fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     let dir = scratch("check-keys");
     let mut harness = check_view(egui::Theme::Light, &dir);
-    harness.get_by_label("0 of 6 numbers checked");
+    harness.get_by_label("WhatsApp 0 of 6");
     // The list is in file order, so Mario is first; every number of the contact is there.
     for number in ["+506 8300 0130", "+506 2200 0131", "8300 0132", "800 000 0133", "8300"] {
         harness.get_by_label(number);
@@ -2074,7 +2074,7 @@ fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     assert!(answers_in(&dir).is_empty());
     // Y and N record and go on; Return opens the number it went on to.
     key(&mut harness, egui::Key::Y);
-    harness.get_by_label("1 of 6 numbers checked");
+    harness.get_by_label("WhatsApp 1 of 6");
     key_down(&mut harness, egui::Key::Enter);
     assert_eq!(opened(&harness), vec!["https://wa.me/50622000131"]);
     harness.run();
@@ -2089,7 +2089,8 @@ fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     harness.get_by_label("+1 212 555 0134");
     key(&mut harness, egui::Key::Y);
     harness.get_by_label("Nothing left to check");
-    harness.get_by_label("3 on WhatsApp, 2 not, 1 can't be opened.");
+    harness.get_by_label("3 on WhatsApp, 2 not");
+    assert_eq!(harness.get_all_by_label("1 can't be opened").count(), 2, "in the finished text and at the top");
     picture(&mut harness, "check-done.png");
     key(&mut harness, egui::Key::ArrowLeft);
     harness.get_by_label("Zoe Smith");
@@ -2097,7 +2098,7 @@ fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     harness.get_by_label("Ana Lizano");
     // The answers are there at the next start, and by number: Ana has Mario's.
     let harness = check_view(egui::Theme::Dark, &dir);
-    harness.get_by_label("5 of 6 numbers checked");
+    harness.get_by_label("WhatsApp 5 of 6");
     harness.get_by_label("Nothing left to check");
 }
 
@@ -2159,12 +2160,12 @@ fn a_damaged_file_of_answers_is_set_aside_and_backups_bring_it_back() {
     press(&mut harness, "Close");
     // Opening the view again keeps a copy of what changed.
     press(&mut harness, "Toolbox");
-    press(&mut harness, "Check on WhatsApp");
+    press(&mut harness, "Check Numbers");
     let copies = |dir: &std::path::Path| std::fs::read_dir(dir.join("backups")).map_or(0, |d| d.flatten().filter(|e| e.file_name().to_string_lossy().starts_with("number-answers-")).count());
     assert_eq!(copies(&dir), 1);
     std::fs::write(dir.join("number-answers.json"), "{ not json").unwrap();
     let mut harness = tico_window(egui::Theme::Light, &dir);
-    harness.get_by_label("The WhatsApp answers could not be read");
+    harness.get_by_label("The recorded answers could not be read");
     press(&mut harness, "OK");
     let aside: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().contains("unreadable")).collect();
     assert_eq!(std::fs::read_to_string(aside[0].path()).unwrap(), "{ not json");
@@ -2180,7 +2181,7 @@ fn an_answer_that_cannot_be_kept_is_not_shown_as_kept() {
     // A folder where the file should be: writing fails on every system.
     std::fs::create_dir_all(dir.join("number-answers.json/x")).unwrap();
     press(&mut harness, "Yes, +506 8300 0130");
-    harness.get_by_label("0 of 6 numbers checked");
+    harness.get_by_label("WhatsApp 0 of 6");
     harness.get_by_label_contains("The answer was not kept");
 }
 
@@ -2224,7 +2225,7 @@ fn both_views_fit_the_smallest_window() {
         assert!(rect.left() > 0.0 && rect.right() < 860.0 && rect.bottom() <= close.bottom() + 1.0, "{label}: {rect:?}");
     }
     assert!(close.bottom() < 440.0);
-    press(&mut harness, "Delete 800 000 0133");
+    press(&mut harness, "Delete +506 2200 0131");
     picture(&mut harness, "check-small-deleted-dark.png");
     assert!(harness.get_by_label("Put Back").rect().bottom() < close.top());
     harness.set_size(egui::vec2(1000.0, 780.0));
@@ -2382,7 +2383,7 @@ fn the_new_dialogs_and_views_are_drawn_in_both_appearances() {
         }
         harness.state_mut().as_mut().unwrap().restore_backup();
         harness.run();
-        harness.get_by_label("Also the WhatsApp answers");
+        harness.get_by_label("Also the recorded answers");
         picture(&mut harness, &format!("restore{end}.png"));
         let mut harness = window(theme, |state| state.add_book(sample()));
         harness.set_size(egui::vec2(1100.0, 780.0));
@@ -2518,4 +2519,69 @@ fn deleting_the_last_unchecked_number_says_nothing_is_left() {
     harness.get_by_label("Mario Lizano");
     press(&mut harness, "No, 800 000 0133");
     harness.get_by_label("Mario Lizano");
+}
+
+#[test]
+fn telegram_is_checked_beside_whatsapp_with_its_own_keys_answers_and_filter() {
+    for (theme, end) in [(egui::Theme::Light, ""), (egui::Theme::Dark, "-dark")] {
+        let dir = scratch(&format!("telegram{end}"));
+        let mut harness = check_view(theme, &dir);
+        let of = |harness: &Harness<'_, Option<AppState>>, service, n: &str| state(harness).numbers.on(service, n);
+        use hco_core::answers::Service::{Telegram, WhatsApp};
+        harness.get_by_label("A Telegram No may only mean that the person hides from being found by number.");
+        // Shift is Telegram's, and only Telegram's.
+        let shift = |harness: &mut Harness<'_, Option<AppState>>, key| {
+            // The pressed modifiers and the key in one frame, so what it opened can be read.
+            let input = harness.input_mut();
+            input.events.push(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+            input.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::SHIFT });
+            harness.step();
+            let urls = opened(harness);
+            harness.input_mut().events.clear();
+            harness.input_mut().events.push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+            harness.step();
+            harness.input_mut().events.clear();
+            harness.run();
+            urls
+        };
+        assert_eq!(shift(&mut harness, egui::Key::O), vec!["https://t.me/+50683000130"]);
+        shift(&mut harness, egui::Key::N);
+        assert_eq!((of(&harness, Telegram, "+506 8300 0130"), of(&harness, WhatsApp, "+506 8300 0130")), (Some(false), None));
+        // WhatsApp is what Next looks for and this number has no answer in it: it stays.
+        key(&mut harness, egui::Key::Y);
+        assert_eq!(of(&harness, WhatsApp, "+506 8300 0130"), Some(true));
+        picture(&mut harness, &format!("check-telegram{end}.png"));
+        // Taking one back leaves the other, and Undo brings it back.
+        press(&mut harness, "No, +506 8300 0130 on Telegram");
+        assert_eq!((of(&harness, Telegram, "+506 8300 0130"), of(&harness, WhatsApp, "+506 8300 0130")), (None, Some(true)));
+        press(&mut harness, "Undo");
+        assert_eq!(of(&harness, Telegram, "+506 8300 0130"), Some(false));
+        let kept = answers_in(&dir);
+        assert!(kept.contains("telegram") && kept.contains("whatsapp"));
+        assert!(contacts(&harness) == tico().contacts.as_slice() && !state(&harness).books[0].changed);
+        // Looking for both, a number is done when both have an answer.
+        press(&mut harness, "Next: WhatsApp");
+        press(&mut harness, "Both");
+        press(&mut harness, "Yes, +506 2200 0131");
+        shift(&mut harness, egui::Key::Y);
+        assert_eq!(of(&harness, Telegram, "+506 2200 0131"), Some(true));
+        // The views and the filter say what a No means.
+        press(&mut harness, "‹ Toolbox");
+        press(&mut harness, "Number Types");
+        press(&mut harness, "Answers of: WhatsApp");
+        press(&mut harness, "Telegram");
+        harness.get_by_label("Mobile: 2, 0 on Telegram, 1 not, 1 not checked");
+        harness.get_by_label("A Telegram No may only mean that the person hides from being found by number.");
+        harness.get_by_label("not found on Telegram");
+        picture(&mut harness, &format!("number-types-telegram{end}.png"));
+        press(&mut harness, "Close");
+        let s = harness.state_mut().as_mut().unwrap();
+        s.filters = vec![hco_core::filter::Filter { rule: hco_core::filter::Rule::Telegram(Some(false)), negate: false }];
+        s.show_filters = true;
+        harness.run();
+        harness.get_by_label("Telegram: a number not found on Telegram");
+        assert!(harness.query_by_label("Tick Mario Lizano").is_some() && harness.query_by_label("Tick Zoe Smith").is_none());
+        press(&mut harness, "Mario Lizano");
+        picture(&mut harness, &format!("panel-telegram{end}.png"));
+    }
 }

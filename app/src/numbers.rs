@@ -1,12 +1,12 @@
 //! Phone numbers' types and the answers recorded about them: the Number Types view, which only
-//! looks, and Check on WhatsApp, where the user opens each number and records what WhatsApp shows.
+//! looks, and Check Numbers, where the user opens each number and records what WhatsApp shows.
 //! The app itself asks WhatsApp nothing.
 
 use crate::history::BookId;
 use crate::toolbox::{button, footer, group_header, shown_name, FOOTER};
 use crate::ui::{count, list, pane, AppState, Dialog};
 use egui::{Align, Button, Key, Label, Layout, Modifiers, RichText, Sense};
-use hco_core::answers::{day, Answer, Answers, WHATSAPP};
+use hco_core::answers::{day, Answer, Answers, Service};
 use hco_core::countries::COUNTRIES;
 use hco_core::numbers::{read, NumberType, Read, Reason};
 use hco_core::Contact;
@@ -29,8 +29,10 @@ pub struct Numbers {
     blocked: bool,
     backed_up: Option<String>,
     /// Where the two views were, for this address book.
-    types_at: Option<(BookId, NumberType, AnswerFilter)>,
+    types_at: Option<(BookId, NumberType, AnswerFilter, Service)>,
     check_at: Option<(BookId, usize)>,
+    /// What Next Unchecked looks for in Check Numbers.
+    pub seek: Seek,
 }
 
 fn country_name(iso: &str) -> &str {
@@ -89,12 +91,16 @@ impl Numbers {
         self.read(number).map_or(NumberType::Unknown, |r| r.detail.number_type())
     }
 
-    pub fn answer(&self, number: &str) -> Option<&Answer> {
-        self.answers.get(&self.read(number).ok()?.full, WHATSAPP)
+    pub fn answer(&self, service: Service, number: &str) -> Option<&Answer> {
+        self.answers.get(&self.read(number).ok()?.full, service.key())
+    }
+
+    pub fn on(&self, service: Service, number: &str) -> Option<bool> {
+        self.answer(service, number).map(|a| a.yes)
     }
 
     pub fn on_whatsapp(&self, number: &str) -> Option<bool> {
-        self.answer(number).map(|a| a.yes)
+        self.on(Service::WhatsApp, number)
     }
 
     /// The type to show beside a number; none where the saved label says it already.
@@ -103,8 +109,9 @@ impl Numbers {
         (word != label && !(word == "mobile" && label == "cell")).then_some(word)
     }
 
-    pub fn answer_word(&self, number: &str) -> Option<&'static str> {
-        self.on_whatsapp(number).map(|yes| if yes { "on WhatsApp" } else { "not on WhatsApp" })
+    pub fn answer_words(&self, number: &str) -> Option<String> {
+        let words: Vec<&str> = Service::ALL.into_iter().filter_map(|service| self.on(service, number).map(|yes| service.words(yes))).collect();
+        (!words.is_empty()).then(|| words.join(" · "))
     }
 
     /// A number's exact kind, country and answer, for its hover text.
@@ -124,13 +131,15 @@ impl Numbers {
             }
             Err(reason) => vec![reason_words(reason)],
         };
-        if let Some(answer) = self.answer(number) {
-            if answer.yes {
-                lines.push(format!("On WhatsApp, recorded {}", answer.date));
-                lines.push("This shows it is in use, not whose it is".into());
-            } else {
-                lines.push(format!("Not on WhatsApp, recorded {}", answer.date));
-                lines.push("That is no proof that the number is dead".into());
+        for service in Service::ALL {
+            if let Some(answer) = self.answer(service, number) {
+                let words = service.words(answer.yes);
+                lines.push(format!("{}{}, recorded {}", words[..1].to_uppercase(), &words[1..], answer.date));
+                lines.push(match (service, answer.yes) {
+                    (_, true) => "This shows it is in use, not whose it is".into(),
+                    (Service::WhatsApp, false) => "That is no proof that the number is dead".into(),
+                    (Service::Telegram, false) => "The person may only be hiding from being found by number".into(),
+                });
             }
         }
         lines.join("\n")
@@ -156,7 +165,7 @@ impl AppState {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
             Err(error) => {
                 self.numbers.blocked = true;
-                self.say("The WhatsApp answers could not be read".into(), format!("{error}. The file stays as it is, and no answer can be recorded until it can be read."));
+                self.say("The recorded answers could not be read".into(), format!("{error}. The file stays as it is, and no answer can be recorded until it can be read."));
                 return;
             }
         };
@@ -173,7 +182,7 @@ impl AppState {
                 } else {
                     format!("The file is damaged. It was set aside as {}, and recording starts anew. Restore Backup can bring earlier answers back.", aside.display())
                 };
-                self.say("The WhatsApp answers could not be read".into(), text);
+                self.say("The recorded answers could not be read".into(), text);
             }
         }
     }
@@ -259,12 +268,14 @@ pub enum AnswerFilter {
 impl AnswerFilter {
     const ALL: [AnswerFilter; 4] = [AnswerFilter::Any, AnswerFilter::Yes, AnswerFilter::No, AnswerFilter::Unchecked];
 
-    fn label(self) -> &'static str {
-        match self {
-            AnswerFilter::Any => "Any answer",
-            AnswerFilter::Yes => "On WhatsApp",
-            AnswerFilter::No => "Not on WhatsApp",
-            AnswerFilter::Unchecked => "Not checked",
+    fn label(self, service: Service) -> &'static str {
+        match (self, service) {
+            (AnswerFilter::Any, _) => "Any answer",
+            (AnswerFilter::Yes, Service::WhatsApp) => "On WhatsApp",
+            (AnswerFilter::Yes, Service::Telegram) => "On Telegram",
+            (AnswerFilter::No, Service::WhatsApp) => "Not on WhatsApp",
+            (AnswerFilter::No, Service::Telegram) => "Not found on Telegram",
+            (AnswerFilter::Unchecked, _) => "Not checked",
         }
     }
 
@@ -289,7 +300,7 @@ struct Entry {
 }
 
 /// Every distinct number, in the contacts' order.
-fn entries(state: &AppState) -> Vec<Entry> {
+fn entries(state: &AppState, service: Service) -> Vec<Entry> {
     let Some(book) = state.books.get(state.current) else { return Vec::new() };
     let mut at: HashMap<String, usize> = HashMap::new();
     let mut found: Vec<Entry> = Vec::new();
@@ -302,7 +313,7 @@ fn entries(state: &AppState) -> Vec<Entry> {
                 if digits.is_empty() { phone.value.trim().to_string() } else { digits }
             }, |r| r.full.clone());
             let place = *at.entry(key).or_insert_with(|| {
-                found.push(Entry { shown: phone.value.clone(), kind: state.numbers.number_type(&phone.value), answer: state.numbers.on_whatsapp(&phone.value), openable: read.is_ok(), holders: Vec::new() });
+                found.push(Entry { shown: phone.value.clone(), kind: state.numbers.number_type(&phone.value), answer: state.numbers.on(service, &phone.value), openable: read.is_ok(), holders: Vec::new() });
                 found.len() - 1
             });
             if !found[place].holders.iter().any(|(holder, _)| *holder == index) {
@@ -315,6 +326,7 @@ fn entries(state: &AppState) -> Vec<Entry> {
 
 /// Number Types: every number by its type, with the answers. It changes nothing.
 pub struct TypesView {
+    service: Service,
     kind: Option<NumberType>,
     answer: AnswerFilter,
 }
@@ -322,14 +334,14 @@ pub struct TypesView {
 impl TypesView {
     pub fn open(state: &mut AppState) -> Dialog {
         let book = state.books.get(state.current).map(|b| b.id);
-        let at = state.numbers.types_at.filter(|(id, _, _)| Some(*id) == book);
-        Dialog::NumberTypes(TypesView { kind: at.as_ref().map(|a| a.1), answer: at.map_or(AnswerFilter::Any, |a| a.2) })
+        let at = state.numbers.types_at.filter(|(id, ..)| Some(*id) == book);
+        Dialog::NumberTypes(TypesView { service: at.map_or(Service::WhatsApp, |a| a.3), kind: at.as_ref().map(|a| a.1), answer: at.map_or(AnswerFilter::Any, |a| a.2) })
     }
 
     pub fn show(mut self, ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
         let (mut back, mut close, mut check, mut go) = (false, false, false, None);
         let closed = pane(ui, "number types", |ui| {
-            let all = entries(state);
+            let all = entries(state, self.service);
             let low = ui.available_height() < 460.0;
             let title = RichText::new("Number Types").size(17.0).variation("wght", 600.0).strong();
             ui.horizontal(|ui| {
@@ -348,8 +360,12 @@ impl TypesView {
                 footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
                 return;
             }
+            if self.service == Service::Telegram && !low {
+                ui.label(RichText::new(TELEGRAM_NO).weak());
+            }
             if low {
-                ui.add(Label::new(RichText::new("Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is.").small().weak()).truncate());
+                let line = if self.service == Service::Telegram { "Told from the number alone. Not found on Telegram may only mean hidden; a Yes doesn't show whose it is." } else { "Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is." };
+                ui.add(Label::new(RichText::new(line).small().weak()).truncate());
             }
             for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."].into_iter().filter(|_| !low) {
                 ui.label(RichText::new(line).weak());
@@ -358,7 +374,14 @@ impl TypesView {
             ui.horizontal(|ui| {
                 country_row(ui, state, "Numbers without a country code are from");
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    check = button(ui, "Check on WhatsApp").on_hover_text("Open each number in WhatsApp yourself and record the answer").clicked();
+                    check = button(ui, "Check Numbers").on_hover_text("Open each number in WhatsApp or Telegram yourself and record the answer").clicked();
+                    let combo = egui::ComboBox::from_id_salt("service shown").selected_text(self.service.name()).width(90.0).show_ui(ui, |ui| {
+                        for each in Service::ALL {
+                            ui.selectable_value(&mut self.service, each, each.name());
+                        }
+                    });
+                    combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Answers of: {}", self.service.name())));
+                    combo.response.on_hover_text("Whose answers the figures and the list show");
                 });
             });
             ui.separator();
@@ -382,7 +405,7 @@ impl TypesView {
                             for (back, heading) in [(0.0, "Not Checked"), (82.0, "No"), (126.0, "Yes"), (174.0, "All")] {
                                 ui.painter().text(egui::pos2(end - back, y + 14.0), egui::Align2::RIGHT_CENTER, heading, font.clone(), weak);
                             }
-                            ui.painter().text(egui::pos2(end - 70.0, y), egui::Align2::CENTER_CENTER, "ON WHATSAPP", font, weak);
+                            ui.painter().text(egui::pos2(end - 70.0, y), egui::Align2::CENTER_CENTER, format!("ON {}", self.service.name().to_uppercase()), font, weak);
                         }
                     });
                     if !narrow {
@@ -396,7 +419,7 @@ impl TypesView {
                             let (yes, no) = (of(each).filter(|e| e.answer == Some(true)).count(), of(each).filter(|e| e.answer == Some(false)).count());
                             let (rect, row) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 28.0), if n > 0 { Sense::click() } else { Sense::hover() });
                             let on = each == kind;
-                            row.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, n > 0, on, format!("{}: {n}, {yes} on WhatsApp, {no} not, {} not checked", each.title(), n - yes - no)));
+                            row.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, n > 0, on, format!("{}: {n}, {yes} on {}, {no} not, {} not checked", each.title(), self.service.name(), n - yes - no)));
                             let visuals = ui.visuals();
                             if on {
                                 ui.painter().rect_filled(rect, 6.0, visuals.selection.bg_fill);
@@ -434,12 +457,12 @@ impl TypesView {
                     ui.horizontal(|ui| {
                         group_header(ui, &kind.title().to_uppercase());
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            let combo = egui::ComboBox::from_id_salt("answer shown").selected_text(self.answer.label()).width(130.0).show_ui(ui, |ui| {
+                            let combo = egui::ComboBox::from_id_salt("answer shown").selected_text(self.answer.label(self.service)).width(if ui.available_width() < 260.0 { 110.0 } else { 160.0 }).show_ui(ui, |ui| {
                                 for each in AnswerFilter::ALL {
-                                    ui.selectable_value(&mut self.answer, each, each.label());
+                                    ui.selectable_value(&mut self.answer, each, each.label(self.service));
                                 }
                             });
-                            combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Answer: {}", self.answer.label())));
+                            combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Answer: {}", self.answer.label(self.service))));
                             combo.response.on_hover_text("Show only the numbers with this answer");
                         });
                     });
@@ -472,7 +495,7 @@ impl TypesView {
                                 ui.add(Label::new(RichText::new("›").weak()).selectable(false));
                                 // In a narrow list the number itself comes before the answer, which its hover text has.
                                 if let Some(yes) = e.answer.filter(|_| self.answer == AnswerFilter::Any && inner.width() > 300.0) {
-                                    ui.add(Label::new(RichText::new(if yes { "on WhatsApp" } else { "not on WhatsApp" }).small().weak()).selectable(false));
+                                    ui.add(Label::new(RichText::new(self.service.words(yes)).small().weak()).selectable(false));
                                 }
                                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                                     // The number is what the list is for: the name ends in "…" before it does.
@@ -507,7 +530,7 @@ impl TypesView {
             footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
         });
         if let (Some(book), Some(kind)) = (state.books.get(state.current), self.kind) {
-            state.numbers.types_at = Some((book.id, kind, self.answer));
+            state.numbers.types_at = Some((book.id, kind, self.answer, self.service));
         }
         if let Some(index) = go {
             state.selected = Some(index);
@@ -524,19 +547,51 @@ impl TypesView {
     }
 }
 
+/// What a Telegram No is worth, always in sight where it stands.
+const TELEGRAM_NO: &str = "A Telegram No may only mean that the person hides from being found by number.";
+
+/// What Next Unchecked looks for.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum Seek {
+    #[default]
+    WhatsApp,
+    Telegram,
+    Both,
+}
+
+impl Seek {
+    const ALL: [Seek; 3] = [Seek::WhatsApp, Seek::Telegram, Seek::Both];
+
+    fn label(self) -> &'static str {
+        match self {
+            Seek::WhatsApp => "WhatsApp",
+            Seek::Telegram => "Telegram",
+            Seek::Both => "Both",
+        }
+    }
+
+    fn services(self) -> &'static [Service] {
+        match self {
+            Seek::WhatsApp => &[Service::WhatsApp],
+            Seek::Telegram => &[Service::Telegram],
+            Seek::Both => &Service::ALL,
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum From {
     Toolbox,
     Types,
 }
 
-/// Something done in Check on WhatsApp, for Undo.
+/// Something done in Check Numbers, for Undo.
 enum Done {
-    Answer { full: String, before: Option<Answer>, index: usize, row: usize, what: String },
+    Answer { service: Service, full: String, before: Option<Answer>, index: usize, row: usize, what: String },
     Deleted { index: usize, row: usize, what: String },
 }
 
-/// Check on WhatsApp: contact by contact, every number, opened by the user's press and recorded by it.
+/// Check Numbers: contact by contact, every number, opened by the user's press and recorded by it.
 pub struct CheckView {
     from: From,
     at: usize,
@@ -575,10 +630,15 @@ impl CheckView {
         state.in_order((0..book.contacts.len()).filter(|&i| book.contacts[i].phones.iter().any(|p| !p.value.trim().is_empty())).collect())
     }
 
+    /// True for a number that can be opened and has no answer yet in what Next Unchecked looks for.
+    fn is_open(state: &AppState, number: &str) -> bool {
+        state.numbers.read(number).is_ok() && state.numbers.seek.services().iter().any(|&service| state.numbers.answer(service, number).is_none())
+    }
+
     /// The contact's first number that can be opened and has no answer, after `after`.
     fn next_row(state: &AppState, at: usize, after: Option<usize>) -> Option<usize> {
         let c = state.books.get(state.current)?.contacts.get(at)?;
-        let open = |row: &usize| state.numbers.read(&c.phones[*row].value).is_ok() && state.numbers.answer(&c.phones[*row].value).is_none();
+        let open = |row: &usize| Self::is_open(state, &c.phones[*row].value);
         match after {
             Some(after) => (after + 1..c.phones.len()).find(open).or_else(|| (0..after.min(c.phones.len())).find(open)),
             None => (0..c.phones.len()).find(open),
@@ -591,13 +651,13 @@ impl CheckView {
     }
 
     /// Records an answer, or takes it back; true when it was kept.
-    fn record(&mut self, state: &mut AppState, row: usize, answer: Option<bool>) -> bool {
+    fn record(&mut self, state: &mut AppState, service: Service, row: usize, answer: Option<bool>) -> bool {
         let Some(number) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).and_then(|c| c.phones.get(row)).map(|p| p.value.clone()) else { return false };
         let Ok(read) = state.numbers.read(&number) else { return false };
         let now = answer.map(|yes| Answer { yes, date: day((millis() / 1000) as u64) });
-        let before = state.numbers.answers.set(&read.full, WHATSAPP, now.clone());
+        let before = state.numbers.answers.set(&read.full, service.key(), now.clone());
         if !state.save_answers() {
-            state.numbers.answers.set(&read.full, WHATSAPP, before);
+            state.numbers.answers.set(&read.full, service.key(), before);
             return false;
         }
         let word = match answer {
@@ -606,24 +666,24 @@ impl CheckView {
             None => "not checked",
         };
         state.status = match answer {
-            Some(yes) => format!("Recorded: {number} is {}on WhatsApp.", if yes { "" } else { "not " }),
-            None => format!("Taken back: {number} is not checked."),
+            Some(yes) => format!("Recorded: {number} {} {}.", if service == Service::Telegram && !yes { "was" } else { "is" }, service.words(yes)),
+            None => format!("Taken back: {number} is not checked in {}.", service.name()),
         };
-        self.done.push(Done::Answer { full: read.full, before, index: self.at, row, what: format!("{number}, {word}") });
+        self.done.push(Done::Answer { service, full: read.full, before, index: self.at, row, what: format!("{number}, {}: {word}", service.name()) });
         true
     }
 
     fn undo(&mut self, state: &mut AppState) {
         match self.done.pop() {
-            Some(Done::Answer { full, before, index, row, what }) => {
-                let now = state.numbers.answers.get(&full, WHATSAPP).cloned();
-                state.numbers.answers.set(&full, WHATSAPP, before.clone());
+            Some(Done::Answer { service, full, before, index, row, what }) => {
+                let now = state.numbers.answers.get(&full, service.key()).cloned();
+                state.numbers.answers.set(&full, service.key(), before.clone());
                 if state.save_answers() {
                     state.status = format!("Undone: {what}.");
                     (self.at, self.row) = (index, row);
                 } else {
-                    state.numbers.answers.set(&full, WHATSAPP, now);
-                    self.done.push(Done::Answer { full, before, index, row, what });
+                    state.numbers.answers.set(&full, service.key(), now);
+                    self.done.push(Done::Answer { service, full, before, index, row, what });
                 }
             }
             Some(Done::Deleted { index, row, what }) => {
@@ -639,9 +699,10 @@ impl CheckView {
 
     pub fn show(mut self: Box<Self>, ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
         let order = Self::order(state);
-        let all = entries(state);
+        let all = entries(state, Service::WhatsApp);
         let total = all.len();
-        let checked = all.iter().filter(|e| e.answer.is_some()).count();
+        let tally = |service: Service, yes: Option<bool>| all.iter().filter(|e| state.numbers.on(service, &e.shown).is_some_and(|a| yes.is_none_or(|yes| a == yes))).count();
+        let figures: Vec<(Service, usize, usize, usize)> = Service::ALL.into_iter().map(|each| (each, tally(each, None), tally(each, Some(true)), tally(each, Some(false)))).collect();
         let closed_off = all.iter().filter(|e| !e.openable).count();
         let holders: HashMap<String, Vec<usize>> = all.iter().filter_map(|e| state.numbers.read(&e.shown).ok().map(|r| (r.full, e.holders.iter().map(|h| h.0).collect()))).collect();
         let (mut back, mut close, mut leave_finished) = (false, false, false);
@@ -651,7 +712,6 @@ impl CheckView {
         let closed = pane(ui, "check", |ui| {
             // Low: beside WhatsApp, every line that isn't needed gives way. Narrow: the type, then the date.
             let (low, narrow) = (ui.available_height() < 460.0, ui.available_width() < 700.0);
-            let progress = format!("{checked} of {total} numbers checked");
             let unopened = format!("{closed_off} can't be opened");
             ui.horizontal(|ui| {
                 let (label, hover) = match self.from {
@@ -660,35 +720,46 @@ impl CheckView {
                 };
                 back = ui.add(Button::new(label)).on_hover_text(hover).clicked();
                 if low {
-                    ui.label(RichText::new("Check on WhatsApp").size(15.0).variation("wght", 600.0).strong());
+                    ui.label(RichText::new("Check Numbers").size(15.0).variation("wght", 600.0).strong());
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if !low && closed_off > 0 {
                         ui.label(RichText::new(&unopened).small().weak()).on_hover_text("Not valid, or without a country code");
                     }
-                    if !low && total > 0 {
-                        let (track, _) = ui.allocate_exact_size(egui::vec2(120.0, 6.0), Sense::hover());
-                        let done = egui::Rect::from_min_size(track.min, egui::vec2(track.width() * checked as f32 / total as f32, track.height()));
-                        ui.painter().rect_filled(track, 3.0, ui.visuals().widgets.inactive.weak_bg_fill);
-                        ui.painter().rect_filled(done, 3.0, ui.visuals().selection.bg_fill);
+                    if low {
+                        let words = figures.iter().map(|(each, done, ..)| format!("{} {done}", each.name())).collect::<Vec<_>>().join(", ");
+                        ui.label(RichText::new(format!("{words} of {total}")).small().weak()).on_hover_text(&unopened);
+                    } else if total > 0 {
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            for (each, done, ..) in &figures {
+                                ui.horizontal(|ui| {
+                                    ui.label(RichText::new(format!("{} {done} of {total}", each.name())).small());
+                                    let (track, _) = ui.allocate_exact_size(egui::vec2(110.0, 5.0), Sense::hover());
+                                    let part = egui::Rect::from_min_size(track.min, egui::vec2(track.width() * *done as f32 / total as f32, track.height()));
+                                    ui.painter().rect_filled(track, 2.5, ui.visuals().widgets.inactive.weak_bg_fill);
+                                    ui.painter().rect_filled(part, 2.5, ui.visuals().selection.bg_fill);
+                                });
+                            }
+                        });
                     }
-                    ui.label(RichText::new(&progress).small().weak()).on_hover_text(&unopened);
                 });
             });
             if !low {
                 ui.add_space(4.0);
-                ui.label(RichText::new("Check on WhatsApp").size(17.0).variation("wght", 600.0).strong());
+                ui.label(RichText::new("Check Numbers").size(17.0).variation("wght", 600.0).strong());
             }
             if total == 0 && state.number_to_put_back(self.at).is_none() {
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| ui.label(RichText::new("No phone numbers in this address book").weak()));
-                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked());
+                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked());
                 return;
             }
             if low {
-                ui.add(Label::new(RichText::new("No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.").small().weak()).wrap());
+                ui.add(Label::new(RichText::new("No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.").small().weak()).truncate());
+                ui.add(Label::new(RichText::new(TELEGRAM_NO).small().weak()).truncate());
             } else {
-                for line in ["You open a number in WhatsApp and record what it shows. The app itself asks WhatsApp nothing.", "No is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp.", "Yes shows that the number is in use, not whose it is."] {
+                for line in ["You open a number in WhatsApp or Telegram and record what it shows. The app itself asks neither of them anything.", "No is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp.", "Yes shows that the number is in use, not whose it is.", TELEGRAM_NO] {
                     ui.label(RichText::new(line).weak());
                 }
                 ui.add_space(4.0);
@@ -698,19 +769,26 @@ impl CheckView {
             let left = order.iter().any(|&i| Self::next_row(state, i, None).is_some());
             // Finished: the figures alone. Previous, or Undo, goes back to a contact.
             if !left && self.finished && total > 0 {
-                let (yes, no) = (all.iter().filter(|e| e.answer == Some(true)).count(), all.iter().filter(|e| e.answer == Some(false)).count());
                 ui.add_space((ui.available_height() - FOOTER) * 0.3);
                 ui.vertical_centered(|ui| {
                     ui.label(RichText::new("Nothing left to check").size(17.0).variation("wght", 600.0).strong());
                     ui.add_space(4.0);
-                    ui.label(RichText::new(format!("{yes} on WhatsApp, {no} not, {closed_off} can't be opened.")).weak());
+                    for &service in state.numbers.seek.services() {
+                        if let Some((_, _, yes, no)) = figures.iter().find(|f| f.0 == service) {
+                            ui.label(RichText::new(format!("{yes} on {}, {no} not{}", service.name(), if service == Service::Telegram { " found" } else { "" })).weak());
+                        }
+                    }
+                    ui.label(RichText::new(format!("{closed_off} can't be opened")).weak());
                 });
                 footer(ui, |ui| {
                     ui.add_enabled(false, Button::new("Next Unchecked ›").min_size(crate::toolbox::BUTTON));
                     leave_finished = button(ui, "‹ Previous").on_hover_text("Back to the last contact (←)").clicked();
-                    close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked();
+                    close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked();
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         undo = ui.add_enabled(!self.done.is_empty(), Button::new("Undo").min_size(crate::toolbox::BUTTON)).on_hover_text("Take back the last thing done here").clicked();
+                        let before = state.numbers.seek;
+                        seek_list(ui, &mut state.numbers.seek);
+                        leave_finished |= state.numbers.seek != before;
                     });
                 });
                 if was_unfocused {
@@ -722,12 +800,12 @@ impl CheckView {
                 return;
             }
             let Some(c) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() else {
-                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked());
+                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked());
                 return;
             };
             self.row = self.row.min(c.phones.len().saturating_sub(1));
-            let here = c.phones.iter().filter(|p| state.numbers.answer(&p.value).is_some()).count();
-            let mine = format!("{}, {here} checked", count(c.phones.len(), "number"));
+            let here = |service: Service| c.phones.iter().filter(|p| state.numbers.answer(service, &p.value).is_some()).count();
+            let mine = format!("{}: WhatsApp {}, Telegram {}", count(c.phones.len(), "number"), here(Service::WhatsApp), here(Service::Telegram));
             ui.horizontal(|ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if low {
@@ -761,7 +839,6 @@ impl CheckView {
                 for (row, phone) in c.phones.iter().enumerate() {
                     let number = phone.value.as_str();
                     let read = state.numbers.read(number);
-                    let recorded = state.numbers.answer(number).cloned();
                     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), CHECK_ROW), Sense::click());
                     if response.clicked() {
                         self.row = row;
@@ -783,32 +860,56 @@ impl CheckView {
                         }
                         match &read {
                             Ok(_) => {
-                                if !narrow {
-                                    ui.add_sized([72.0, 20.0], Label::new(RichText::new(recorded.as_ref().map_or("", |a| a.date.as_str())).small().weak())).on_hover_text(recorded.as_ref().map_or("Not checked".to_string(), |a| format!("Recorded {}", a.date)));
-                                }
-                                for (yes, label, hover) in [(false, "No", "WhatsApp doesn't have this number (N): no proof that it is dead"), (true, "Yes", "WhatsApp has this number (Y): in use, not whose")] {
-                                    let on = recorded.as_ref().is_some_and(|a| a.yes == yes);
-                                    let mut press = Button::new(if on { RichText::new(label).color(egui::Color32::WHITE) } else { RichText::new(label) }).min_size(egui::vec2(44.0, 24.0));
-                                    if on {
-                                        press = press.fill(ui.visuals().selection.bg_fill);
+                                // One line for each service: open it, Yes, No, and the day.
+                                let width = if narrow { 236.0 } else { 320.0 };
+                                ui.allocate_ui_with_layout(egui::vec2(width, CHECK_ROW), Layout::top_down(Align::Min), |ui| {
+                                    ui.set_width(width);
+                                    ui.spacing_mut().item_spacing.y = 2.0;
+                                    ui.add_space(4.0);
+                                    for service in Service::ALL {
+                                        let recorded = state.numbers.answer(service, number).cloned();
+                                        let shift = if service == Service::Telegram { "⇧" } else { "" };
+                                        let (called, whose) = if service == Service::Telegram { (format!("{number} on Telegram"), "Telegram") } else { (number.to_string(), "WhatsApp") };
+                                        ui.horizontal(|ui| {
+                                            ui.spacing_mut().item_spacing.x = 4.0;
+                                            ui.spacing_mut().interact_size.y = 22.0;
+                                            ui.spacing_mut().button_padding.y = 1.0;
+                                            let press = ui.add(Button::new(format!("Open in {whose}")).min_size(egui::vec2(130.0, 22.0)));
+                                            press.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Open {number} in {whose}")));
+                                            if press.on_hover_text(format!("Open {number} in {whose} ({shift}O)")).clicked() {
+                                                self.row = row;
+                                                open = Some((service, row));
+                                            }
+                                            for (yes, label) in [(true, "Yes"), (false, "No")] {
+                                                let on = recorded.as_ref().is_some_and(|a| a.yes == yes);
+                                                let mut press = Button::new(if on { RichText::new(label).color(egui::Color32::WHITE) } else { RichText::new(label) }).min_size(egui::vec2(42.0, 22.0));
+                                                if on {
+                                                    press = press.fill(ui.visuals().selection.bg_fill);
+                                                }
+                                                let hover = match (service, yes) {
+                                                    (_, true) => format!("{whose} has this number ({shift}Y): in use, not whose"),
+                                                    (Service::WhatsApp, false) => format!("WhatsApp doesn't have this number ({shift}N): no proof that it is dead"),
+                                                    (Service::Telegram, false) => format!("Telegram doesn't find this number ({shift}N): the person may only be hiding from being found by number"),
+                                                };
+                                                let press = ui.add(press);
+                                                press.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("{label}, {called}")));
+                                                if press.on_hover_text(if on { format!("Press again to take it back ({shift}C)") } else { hover }).clicked() {
+                                                    self.row = row;
+                                                    if on {
+                                                        take_back = Some((service, row));
+                                                    } else {
+                                                        answer = Some((service, row, yes, false));
+                                                    }
+                                                }
+                                            }
+                                            if !narrow {
+                                                if let Some(a) = &recorded {
+                                                    ui.label(RichText::new(&a.date).small().weak()).on_hover_text(format!("Recorded {}", a.date));
+                                                }
+                                            }
+                                        });
                                     }
-                                    let press = ui.add(press);
-                                    press.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("{label}, {number}")));
-                                    if press.on_hover_text(if on { "Press again to take it back (C)" } else { hover }).clicked() {
-                                        self.row = row;
-                                        if on {
-                                            take_back = Some(row);
-                                        } else {
-                                            answer = Some((row, yes, false));
-                                        }
-                                    }
-                                }
-                                let press = ui.add(Button::new("Open in WhatsApp").min_size(egui::vec2(60.0, 24.0)));
-                                press.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Open {number} in WhatsApp")));
-                                if press.on_hover_text(format!("Open {number} in WhatsApp (O)")).clicked() {
-                                    self.row = row;
-                                    open = Some(row);
-                                }
+                                });
                             }
                             Err(reason) => {
                                 let words = match reason {
@@ -817,7 +918,7 @@ impl CheckView {
                                 };
                                 // Where the buttons would stand.
                                 let place = ui.available_rect_before_wrap();
-                                let width = (if narrow { 246.0_f32 } else { 326.0 }).min(place.width());
+                                let width = (if narrow { 236.0_f32 } else { 320.0 }).min(place.width());
                                 ui.allocate_ui_with_layout(egui::vec2(width, 24.0), Layout::left_to_right(Align::Center), |ui| {
                                     ui.set_width(width);
                                     ui.add(Label::new(RichText::new(words).small().weak()).truncate());
@@ -849,9 +950,8 @@ impl CheckView {
                                     }
                                 }
                                 ui.spacing_mut().item_spacing.y = 0.0;
-                                ui.add_space(if notes.is_empty() { (CHECK_ROW - 18.0) / 2.0 } else { 5.0 });
-                                let date = recorded.as_ref().map(|a| format!("\nRecorded {}", a.date)).filter(|_| narrow).unwrap_or_default();
-                                ui.add(Label::new(number).truncate()).on_hover_text(format!("{}{date}", state.numbers.hover(number)));
+                                ui.add_space(if notes.is_empty() { (CHECK_ROW - 18.0) / 2.0 } else { (CHECK_ROW - 32.0) / 2.0 });
+                                ui.add(Label::new(number).truncate()).on_hover_text(state.numbers.hover(number));
                                 if !notes.is_empty() {
                                     ui.add(Label::new(RichText::new(notes.join(", ")).small().weak()).truncate());
                                 }
@@ -877,7 +977,7 @@ impl CheckView {
                 let undo_key = ui.ctx().format_shortcut(&undo_key);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 5.0;
-                    for (key, word) in [("↑ ↓", "number"), ("O", "opens"), ("Y", "yes"), ("N", "no"), ("C", "takes back"), ("←", "previous"), ("→", "next unchecked"), (undo_key.as_str(), "undo")] {
+                    for (key, word) in [("↑ ↓", "number"), ("O", "open"), ("Y", "yes"), ("N", "no"), ("C", "take back"), ("⇧ with O Y N C", "Telegram"), ("←", "previous"), ("→", "next unchecked"), (undo_key.as_str(), "undo")] {
                         ui.label(RichText::new(key).small().variation("wght", 600.0));
                         ui.label(RichText::new(word).small().weak());
                         ui.add_space(7.0);
@@ -890,13 +990,14 @@ impl CheckView {
             footer(ui, |ui| {
                 next = ui.add_enabled(can_next, Button::new("Next Unchecked ›").min_size(crate::toolbox::BUTTON)).on_hover_text("The next contact with a number not checked (→)").clicked();
                 previous = ui.add_enabled(can_previous, Button::new("‹ Previous").min_size(crate::toolbox::BUTTON)).on_hover_text("The contact before (←)").clicked();
-                close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked();
+                close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked();
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     let last = self.done.last().map(|d| match d {
                         Done::Answer { what, .. } | Done::Deleted { what, .. } => what.clone(),
                     });
                     let hover = last.map_or("Nothing to take back".to_string(), |what| format!("Take back the last thing done here ({}): {what}", ui.ctx().format_shortcut(&undo_key)));
                     undo = ui.add_enabled(!self.done.is_empty(), Button::new("Undo").min_size(crate::toolbox::BUTTON)).on_hover_text(&hover).on_disabled_hover_text(hover).clicked();
+                    seek_list(ui, &mut state.numbers.seek);
                 });
             });
             // A press with the mouse leaves no keyboard focus behind: Return is for opening, and on a focused Yes
@@ -911,48 +1012,59 @@ impl CheckView {
                 let rows = c.phones.len();
                 ui.input_mut(|input| {
                     undo |= input.consume_shortcut(&undo_key) && !self.done.is_empty();
-                    let mut key = |k: Key| input.consume_key(Modifiers::NONE, k);
+                    let modifiers = input.modifiers;
+                    let mut key_with = |with: Modifiers, k: Key| input.consume_key(with, k);
                     if rows > 0 {
-                        if key(Key::ArrowDown) {
+                        if key_with(Modifiers::NONE, Key::ArrowDown) {
                             self.row = (self.row + 1).min(rows - 1);
                         }
-                        if key(Key::ArrowUp) {
+                        if key_with(Modifiers::NONE, Key::ArrowUp) {
                             self.row = self.row.saturating_sub(1);
                         }
-                        if key(Key::O) {
-                            open = Some(self.row);
-                        }
-                        if key(Key::Y) {
-                            answer = Some((self.row, true, true));
-                        }
-                        if key(Key::N) {
-                            answer = Some((self.row, false, true));
-                        }
-                        if key(Key::C) {
-                            take_back = Some(self.row);
+                        for (service, with) in [(Service::Telegram, Modifiers::SHIFT), (Service::WhatsApp, Modifiers::NONE)] {
+                            // Exactly: with Shift it is Telegram, without it WhatsApp, and never both.
+                            let shift = with == Modifiers::SHIFT;
+                            if modifiers.shift != shift || modifiers.command || modifiers.alt || modifiers.ctrl {
+                                continue;
+                            }
+                            if key_with(with, Key::O) {
+                                open = Some((service, self.row));
+                            }
+                            if key_with(with, Key::Y) {
+                                answer = Some((service, self.row, true, true));
+                            }
+                            if key_with(with, Key::N) {
+                                answer = Some((service, self.row, false, true));
+                            }
+                            if key_with(with, Key::C) {
+                                take_back = Some((service, self.row));
+                            }
                         }
                     }
-                    next |= key(Key::ArrowRight) && can_next;
-                    previous |= key(Key::ArrowLeft) && can_previous;
+                    next |= key_with(Modifiers::NONE, Key::ArrowRight) && can_next;
+                    previous |= key_with(Modifiers::NONE, Key::ArrowLeft) && can_previous;
                 });
                 // Return opens, unless a button has the keyboard and takes it as its own press.
                 if rows > 0 && ui.ctx().memory(|m| m.focused().is_none()) && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter)) {
-                    open = Some(self.row);
+                    open = Some((Service::WhatsApp, self.row));
                 }
             }
         });
         let number_at = |state: &AppState, at: usize, row: usize| state.books.get(state.current).and_then(|b| b.contacts.get(at)).and_then(|c| c.phones.get(row)).map(|p| p.value.clone());
-        if let Some(row) = open {
+        if let Some((service, row)) = open {
             if let Some(read) = number_at(state, self.at, row).and_then(|n| state.numbers.read(&n).ok()) {
-                // Digits only and no text: the browser hands it to WhatsApp. The app reads nothing back.
-                ui.ctx().open_url(egui::OpenUrl::new_tab(format!("https://wa.me/{}", read.full.trim_start_matches('+'))));
+                // The number and no text: the browser hands it on. The app reads nothing back.
+                ui.ctx().open_url(egui::OpenUrl::new_tab(service.link(&read.full)));
             }
         }
-        if let Some((row, yes, by_key)) = answer {
-            let now = number_at(state, self.at, row).and_then(|n| state.numbers.on_whatsapp(&n));
+        if let Some((service, row, yes, by_key)) = answer {
+            let now = number_at(state, self.at, row).and_then(|n| state.numbers.on(service, &n));
             // A chosen answer's own key just leaves it, and goes on.
-            if now == Some(yes) || self.record(state, row, Some(yes)) {
+            if now == Some(yes) || self.record(state, service, row, Some(yes)) {
+                // Still something to check about this very number: it stays.
+                let more = number_at(state, self.at, row).is_some_and(|n| Self::is_open(state, &n));
                 match Self::next_row(state, self.at, Some(row)) {
+                    _ if more => {}
                     Some(next_row) if by_key || now.is_none() => self.row = next_row,
                     // Changing an old answer, with all checked before, stays where it is.
                     None if self.next_contact(state, &order).is_none() => self.finished = now.is_none(),
@@ -961,9 +1073,9 @@ impl CheckView {
                 }
             }
         }
-        if let Some(row) = take_back {
-            if number_at(state, self.at, row).is_some_and(|n| state.numbers.answer(&n).is_some()) {
-                self.record(state, row, None);
+        if let Some((service, row)) = take_back {
+            if number_at(state, self.at, row).is_some_and(|n| state.numbers.answer(service, &n).is_some()) {
+                self.record(state, service, row, None);
             }
         }
         if let Some(row) = delete {
@@ -1039,5 +1151,18 @@ fn country_row_low(ui: &mut egui::Ui, state: &mut AppState) {
     });
 }
 
-/// The height of a number's row in Check on WhatsApp.
-const CHECK_ROW: f32 = 40.0;
+/// The height of a number's row in Check Numbers.
+const CHECK_ROW: f32 = 54.0;
+
+/// What Next Unchecked looks for.
+fn seek_list(ui: &mut egui::Ui, seek: &mut Seek) {
+    ui.add_space(8.0);
+    ui.label(RichText::new("Next:").small().weak());
+    let combo = egui::ComboBox::from_id_salt("seek").selected_text(seek.label()).width(84.0).show_ui(ui, |ui| {
+        for each in Seek::ALL {
+            ui.selectable_value(seek, each, each.label());
+        }
+    });
+    combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Next: {}", seek.label())));
+    combo.response.on_hover_text("What Next Unchecked looks for: numbers not checked in WhatsApp, in Telegram, or in either");
+}
