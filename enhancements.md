@@ -197,3 +197,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Follow the revised GUI design pattern.** Make sure the app follows the revised GUI design pattern (the look rules shared by all his apps).
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows

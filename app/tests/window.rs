@@ -1717,7 +1717,54 @@ fn a_set_fits_the_smallest_window() {
     let footer = harness.get_by_label("Merge").rect().top();
     assert!(harness.get_by_label("Next Found").rect().bottom() < footer);
     picture(&mut harness, "merge-set-small.png");
+    let place = |harness: &Harness<'_, Option<AppState>>| (harness.get_by_label("Merge").rect(), harness.get_by_label("Close").rect());
+    let before = place(&harness);
+    press(&mut harness, "Select");
+    press(&mut harness, "Previous");
     press(&mut harness, "Preview");
     picture(&mut harness, "merge-set-small-preview.png");
-    assert!(harness.get_by_label("Next Found").rect().bottom() < footer);
+    assert_eq!(place(&harness), before);
+    assert!(before.0.bottom() < 440.0);
+}
+
+#[test]
+fn the_wizard_merges_only_a_sets_ticked_entries() {
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(cafes()));
+    harness.run();
+    press(&mut harness, "Wizard");
+    press(&mut harness, "Deselect All");
+    press(&mut harness, "Merge Contacts");
+    press(&mut harness, "Start");
+    harness.get_by_label("STEP 1 OF 1");
+    press(&mut harness, "One at a Time");
+    press(&mut harness, "Next Found");
+    press(&mut harness, "Merge A y A, 555 0111");
+    press(&mut harness, "Merge A y A, 555 0333");
+    press(&mut harness, "Delete A y A, 2663 6768");
+    press(&mut harness, "Delete Contact");
+    harness.get_by_label("2 of 3 ticked");
+    press(&mut harness, "Merge");
+    harness.get_by_label("Summary");
+    assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0111", "555 0333"], vec!["555 0102"], vec!["555 0444"]]);
+    // Undo All brings back the deleted entry too.
+    press(&mut harness, "Undo All");
+    assert_eq!(contacts(&harness).len(), 6);
+}
+
+#[test]
+fn a_preview_stays_with_its_set_when_the_set_before_it_goes() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        let mut book = cafes();
+        book.contacts.splice(0..0, [person("Abel", "555 0901", ""), person("Abel", "555 0902", "")]);
+        state.add_book(book);
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::Merging);
+    });
+    harness.run();
+    harness.get_all_by_label("Preview").last().unwrap().click();
+    harness.run();
+    harness.get_by_label("MERGED CONTACT, FROM 4");
+    harness.get_all_by_label("Delete").next().unwrap().click();
+    harness.run();
+    press(&mut harness, "Delete Contact");
+    harness.get_by_label("MERGED CONTACT, FROM 4");
 }
