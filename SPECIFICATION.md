@@ -236,7 +236,9 @@ Not built yet:
 
 The format is recognised from the content, not the extension. Text encodings are detected (UTF-8, UTF-16,
 Latin-1).
-Unknown vCard properties are kept and written back unchanged.
+Unknown vCard properties are kept and written back unchanged. A label of your own on a number, address, e-mail or website keeps its
+capitals and signs in vCard (a grouped X-ABLabel line, as the Mac's Contacts writes it), jCard, xCard, Google CSV and Excel; Outlook CSV
+and LDIF have fixed kinds and no place for it.
 
 ## 5. No accounts
 
@@ -361,7 +363,7 @@ Yes shows the number is in use, not whose it is; No is no proof that it is dead,
 from being found by number. A number without a country, or not valid, says why it
 can't be opened. "−" deletes one number, with Put Back; Delete Contact, on the contact's line, deletes the whole contact after asking
 (Cancel is the default) and goes on to the next; Edit beside it opens the editor and comes back, and a number's label (mobile, work,
-home…) is a small menu in its row. Delete Contact has no key, so it can't be hit by mistake. Undo takes back answers and deletions done
+home…) is a small menu in its row, with the labels of your own this address book already has and a field for a new one. Delete Contact has no key, so it can't be hit by mistake. Undo takes back answers and deletions done
 in the view, the last first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
 folder, by full number. Each contact's note also has them, two empty lines after what the note had: "Checked on 30/11/2026"
 (the newest answer's day), then "WhatsApp: +506 8300 0130 yes, +506 2200 0131 no" and "Telegram: …", changed and taken out with the

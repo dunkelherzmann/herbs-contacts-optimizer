@@ -3432,3 +3432,89 @@ fn esc_in_an_open_menu_closes_only_the_menu() {
     key(&mut harness, egui::Key::Escape);
     assert!(state(&harness).no_dialog());
 }
+
+#[test]
+fn a_number_gets_a_label_of_its_own_in_the_check() {
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+        let dir = scratch(&format!("check-own-{end}"));
+        let mut harness = check_view(theme, &dir);
+        let start = contacts(&harness).to_vec();
+        let field = |harness: &mut Harness<'_, Option<AppState>>, text: &str| {
+            harness.get_by_label("Label of your own").focus();
+            harness.run();
+            harness.event(egui::Event::Text(text.into()));
+            harness.run();
+        };
+        // Typed, with letters that are the check's own keys; Return keeps it.
+        press(&mut harness, "Label of +506 2200 0131: home");
+        assert!(harness.get_by_label("Use Label").accesskit_node().is_disabled());
+        field(&mut harness, "  Beach house, yes & no ");
+        picture(&mut harness, &format!("check-own-label-{end}.png"));
+        key(&mut harness, egui::Key::Enter);
+        assert!(!egui::Popup::is_any_open(&harness.ctx));
+        assert_eq!(contacts(&harness)[0].phones[1].kind, "Beach house, yes & no");
+        assert!(state(&harness).books[0].changed && state(&harness).numbers.on_whatsapp("+506 2200 0131").is_none() && opened(&harness).is_empty());
+        press(&mut harness, "Label of +506 2200 0131: Beach house, yes & no");
+        picture(&mut harness, &format!("check-own-label-kept-{end}.png"));
+        harness.get_by_label("Use Label").hover();
+        harness.run_steps(60);
+        picture(&mut harness, &format!("hover-own-label-use-{end}.png"));
+        harness.get_by_label("Label of your own").hover();
+        harness.run_steps(60);
+        picture(&mut harness, &format!("hover-own-label-field-{end}.png"));
+        key(&mut harness, egui::Key::Escape);
+        harness.get_by_label("Check Numbers");
+        // Offered again for the next number; the button keeps a new one too.
+        press(&mut harness, "Label of +506 8300 0130: mobile");
+        harness.query_all_by_label("Beach house, yes & no").rfind(|node| node.accesskit_node().role() == egui::Role::Button).unwrap().click();
+        harness.run();
+        assert_eq!(contacts(&harness)[0].phones[0].kind, "Beach house, yes & no");
+        press(&mut harness, "Label of 8300 0132: work");
+        field(&mut harness, "Boat");
+        press(&mut harness, "Use Label");
+        assert_eq!(contacts(&harness)[0].phones[2].kind, "Boat");
+        // Esc drops what is typed; spaces alone are no label.
+        press(&mut harness, "Label of 8300 0132: Boat");
+        field(&mut harness, "Never");
+        key(&mut harness, egui::Key::Escape);
+        harness.get_by_label("Check Numbers");
+        key(&mut harness, egui::Key::Escape);
+        if state(&harness).no_dialog() {
+            press(&mut harness, "Toolbox");
+            press(&mut harness, "Check Numbers");
+        }
+        press(&mut harness, "Label of 800 000 0133: work");
+        field(&mut harness, "   ");
+        key(&mut harness, egui::Key::Enter);
+        assert!(contacts(&harness)[0].phones[2].kind == "Boat" && contacts(&harness)[0].phones[3].kind == "work");
+        key(&mut harness, egui::Key::Escape);
+        // It stays through a file of each vCard kind.
+        for format in [Format::VCard3, Format::VCard4, Format::JCard, Format::XCard, Format::CsvGoogle, Format::Xlsx] {
+            let (_, back) = hco_core::read(&format.write(contacts(&harness)).unwrap()).unwrap();
+            assert!(back.iter().any(|c| c.phones.iter().any(|p| p.kind == "Beach house, yes & no")), "{}: {:?}", format.label(), back[0].phones);
+        }
+        press(&mut harness, "Close");
+        for _ in 0..4 {
+            chord(&mut harness, false, egui::Key::Z);
+        }
+        assert_eq!(contacts(&harness), start.as_slice());
+    }
+}
+
+#[test]
+fn the_label_menu_fits_the_smallest_window_however_many_labels_there_are() {
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+    let dir = scratch(&format!("check-own-small-{end}"));
+    let mut harness = check_view(theme, &dir);
+    for n in 0..30 {
+        harness.state_mut().as_mut().unwrap().books[0].contacts[3].phones.push(Typed::new(&format!("Own label {n}"), &format!("+1 212 555 {n:04}")));
+    }
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    press(&mut harness, "Label of +506 8300 0130: mobile");
+    harness.run();
+    picture(&mut harness, &format!("check-own-label-small-{end}.png"));
+    let (field, button) = (harness.get_by_label("Label of your own").rect(), harness.get_by_label("Use Label").rect());
+    assert!(field.top() > 8.0 && field.bottom() < 448.0 && button.bottom() < 448.0, "{field:?} {button:?}");
+    }
+}

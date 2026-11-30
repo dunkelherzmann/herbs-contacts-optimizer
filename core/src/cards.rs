@@ -21,13 +21,15 @@ struct Prop {
     /// Lower case, as both formats write it.
     name: String,
     types: Vec<String>,
+    /// What joins a value with the label of the user's own it has.
+    group: Option<String>,
     /// "text", "uri", "date-and-or-time"…
     kind: &'static str,
     value: Value,
 }
 
 fn prop(name: &str, kind: &'static str, value: Value) -> Prop {
-    Prop { name: name.to_string(), types: Vec::new(), kind, value }
+    Prop { name: name.to_string(), types: Vec::new(), group: None, kind, value }
 }
 
 fn typed(name: &str, kind: &'static str, type_: &str, value: Value) -> Prop {
@@ -77,7 +79,26 @@ fn props(c: &Contact) -> Vec<Prop> {
             }
         }
     }
-    all
+    with_labels(all)
+}
+
+/// A type that is the user's own label becomes a property of its own, joined by a group.
+fn with_labels(props: Vec<Prop>) -> Vec<Prop> {
+    let mut out = Vec::new();
+    let mut number = 0;
+    for mut p in props {
+        let own = p.types.first().filter(|label| vcard::own_label(label)).cloned();
+        let Some(label) = own else {
+            out.push(p);
+            continue;
+        };
+        number += 1;
+        p.types.clear();
+        p.group = Some(format!("item{number}"));
+        let label = Prop { group: p.group.clone(), ..prop("x-ablabel", "text", Value::Text(label)) };
+        out.extend([p, label]);
+    }
+    out
 }
 
 /// Properties as the text of one vCard, for the vCard reader.
@@ -92,10 +113,16 @@ fn to_vcard(props: &[Prop]) -> String {
             Value::List(items) => items.iter().map(|item| escape(item)).collect::<Vec<_>>().join(","),
         };
         let types = if p.types.is_empty() { String::new() } else { format!(";TYPE={}", p.types.join(",")) };
-        out.push_str(&format!("{}{types}:{value}\r\n", p.name.to_uppercase()));
+        let group = p.group.as_ref().map_or(String::new(), |group| format!("{group}."));
+        out.push_str(&format!("{group}{}{types}:{value}\r\n", p.name.to_uppercase()));
     }
     out.push_str("END:VCARD\r\n");
     out
+}
+
+/// A group's name, when it can stand before a vCard line.
+fn group_name(name: &str) -> Option<String> {
+    (!name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).then(|| name.to_string())
 }
 
 fn kind_for(name: &str) -> &'static str {
@@ -132,13 +159,14 @@ pub fn parse_jcard(text: &str) -> Result<Vec<Contact>, String> {
                 Some(Json::Array(many)) => many.iter().map(as_text).collect(),
                 _ => Vec::new(),
             };
+            let group = parts[1].get("group").and_then(Json::as_str).and_then(group_name);
             let value = match (&parts[3], parts.len()) {
                 // A place of a name or address may itself hold several values.
                 (Json::Array(places), 4) => Value::Parts(places.iter().map(|place| place.as_array().map_or_else(|| as_text(place), |many| many.iter().map(as_text).collect::<Vec<_>>().join(","))).collect()),
                 (_, 4) => Value::Text(as_text(&parts[3])),
                 _ => Value::List(parts[3..].iter().map(as_text).collect()),
             };
-            props.push(Prop { kind: kind_for(&name), name, types, value });
+            props.push(Prop { kind: kind_for(&name), name, types, group, value });
         }
         contacts.extend(vcard::parse(&to_vcard(&props)));
     }
@@ -152,7 +180,10 @@ pub fn write_jcard(contacts: &[Contact]) -> String {
             let entries: Vec<Json> = props(c)
                 .into_iter()
                 .map(|p| {
-                    let params = if p.types.is_empty() { json!({}) } else { json!({ "type": p.types }) };
+                    let mut params = if p.types.is_empty() { json!({}) } else { json!({ "type": p.types }) };
+                    if let Some(group) = &p.group {
+                        params["group"] = json!(group);
+                    }
                     let mut entry = vec![json!(p.name), params, json!(p.kind)];
                     match p.value {
                         Value::Text(text) => entry.push(json!(text)),
@@ -185,7 +216,9 @@ pub fn parse_xcard(text: &str) -> Result<Vec<Contact>, String> {
     let mut contacts = Vec::new();
     for card in document.descendants().filter(|n| n.is_element() && local(n) == "vcard") {
         let mut props = Vec::new();
-        for element in card.children().filter(|n| n.is_element()) {
+        // A group is an element around the ones it joins.
+        let elements = card.children().filter(|n| n.is_element()).flat_map(|n| if local(&n) == "group" { n.children().filter(|n| n.is_element()).map(|each| (each, n.attribute("name").and_then(group_name))).collect::<Vec<_>>() } else { vec![(n, None)] });
+        for (element, group) in elements {
             let name = local(&element);
             let types: Vec<String> = element
                 .children()
@@ -209,7 +242,7 @@ pub fn parse_xcard(text: &str) -> Result<Vec<Contact>, String> {
                 "categories" | "nickname" => Value::List(all()),
                 _ => Value::Text(values.first().map(|(_, v)| v.clone()).unwrap_or_default()),
             };
-            props.push(Prop { kind: kind_for(&name), name, types, value });
+            props.push(Prop { kind: kind_for(&name), name, types, group, value });
         }
         contacts.extend(vcard::parse(&to_vcard(&props)));
     }
@@ -225,6 +258,9 @@ pub fn write_xcard(contacts: &[Contact]) -> String {
             // An unknown line's name may not be a fit name for an element.
             if !p.name.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '-') || p.name.starts_with(|ch: char| ch.is_ascii_digit()) {
                 continue;
+            }
+            if let Some(group) = &p.group {
+                out.push_str(&format!("    <group name=\"{group}\">\n"));
             }
             out.push_str(&format!("    <{}>", p.name));
             if !p.types.is_empty() {
@@ -244,6 +280,9 @@ pub fn write_xcard(contacts: &[Contact]) -> String {
                 (Value::Text(text), _) => out.push_str(&format!("<{tag}>{}</{tag}>", xml(text))),
             }
             out.push_str(&format!("</{}>\n", p.name));
+            if p.group.is_some() {
+                out.push_str("    </group>\n");
+            }
         }
         out.push_str("  </vcard>\n");
     }
@@ -264,7 +303,9 @@ mod tests {
         c.company = "Acme; Sons".into();
         c.department = "Sales".into();
         c.title = "Manager <senior>".into();
-        c.websites = vec![Typed::new("", "https://example.org/a?b=1&c=2")];
+        c.websites = vec![Typed::new("", "https://example.org/a?b=1&c=2"), Typed::new("Shop <\"1\">", "https://example.org/shop")];
+        c.phones.push(Typed::new("Beach house, yes & no", "911 000 000"));
+        c.phones.push(Typed::new("Boat", "912 000 000"));
         c.birthday = "1980-02-03".into();
         c.note = "Line one\nLine two, with a comma; and a semicolon".into();
         c.groups = vec!["Friends".into(), "Work & Play".into()];

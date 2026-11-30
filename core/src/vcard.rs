@@ -15,6 +15,7 @@ pub enum Version {
 pub fn parse(text: &str) -> Vec<Contact> {
     let mut contacts = Vec::new();
     let mut current: Option<Contact> = None;
+    let mut groups = Groups::default();
     for line in logical_lines(text) {
         let Some((head, value)) = split_head(&line) else { continue };
         let mut parts = head.split(';');
@@ -24,14 +25,16 @@ pub fn parse(text: &str) -> Vec<Contact> {
 
         match (name.as_str(), value.trim().to_ascii_uppercase().as_str()) {
             ("BEGIN", "VCARD") => {
-                if let Some(done) = current.take() {
+                if let Some(mut done) = current.take() {
+                    std::mem::take(&mut groups).label(&mut done);
                     contacts.push(done);
                 }
                 current = Some(Contact::default());
                 continue;
             }
             ("END", "VCARD") => {
-                if let Some(done) = current.take() {
+                if let Some(mut done) = current.take() {
+                    std::mem::take(&mut groups).label(&mut done);
                     contacts.push(done);
                 }
                 continue;
@@ -41,6 +44,8 @@ pub fn parse(text: &str) -> Vec<Contact> {
         let Some(contact) = current.as_mut() else { continue };
         let value = decode_value(&params, value);
         let kind = kind_of(&params);
+        let group = full_name.rsplit_once('.').map(|(group, _)| group.to_ascii_uppercase()).unwrap_or_default();
+        let before = [contact.phones.len(), contact.emails.len(), contact.websites.len(), contact.addresses.len()];
         match name.as_str() {
             "VERSION" | "PRODID" | "REV" => {}
             "FN" => contact.display_name = unescape(&value),
@@ -89,13 +94,72 @@ pub fn parse(text: &str) -> Vec<Contact> {
             "CATEGORIES" => contact.groups.extend(
                 split_unescaped(&value, ',').iter().map(|g| unescape(g).trim().to_string()).filter(|g| !g.is_empty()),
             ),
+            // The label of the line in the same group: "item1.X-ABLabel:Boat" belongs to "item1.TEL:…".
+            "X-ABLABEL" if !group.is_empty() => groups.labels.push((group.clone(), unescape(&value), line.clone())),
             _ => contact.extra.push(line.clone()),
         }
+        let after = [contact.phones.len(), contact.emails.len(), contact.websites.len(), contact.addresses.len()];
+        if let Some(list) = (0..4).find(|&at| after[at] > before[at]).filter(|_| !group.is_empty()) {
+            groups.lines.push((group, list, before[list]));
+        }
     }
-    if let Some(done) = current.take() {
+    if let Some(mut done) = current.take() {
+        groups.label(&mut done);
         contacts.push(done);
     }
     contacts
+}
+
+/// The grouped lines of one card, and the labels that name them.
+#[derive(Default)]
+struct Groups {
+    /// Group, which list of the contact, and the place in it.
+    lines: Vec<(String, usize, usize)>,
+    /// Group, label, and the line itself.
+    labels: Vec<(String, String, String)>,
+}
+
+impl Groups {
+    /// Gives every labelled line its label. A label of anything else stays among the other lines.
+    fn label(self, contact: &mut Contact) {
+        let mut named = std::collections::HashSet::new();
+        for (group, label, line) in self.labels {
+            let plain = label.trim();
+            let label = usual_label(plain.strip_prefix("_$!<").and_then(|l| l.strip_suffix(">!$_")).unwrap_or(plain));
+            // A second label of the same group names nothing more: it stays among the other lines.
+            let second = !named.insert(group.clone());
+            let mut found = false;
+            for (_, list, at) in self.lines.iter().filter(|(each, _, _)| *each == group && !label.is_empty() && !second) {
+                let kind = match list {
+                    0 => contact.phones.get_mut(*at).map(|each| &mut each.kind),
+                    1 => contact.emails.get_mut(*at).map(|each| &mut each.kind),
+                    2 => contact.websites.get_mut(*at).map(|each| &mut each.kind),
+                    _ => contact.addresses.get_mut(*at).map(|each| &mut each.kind),
+                };
+                if let Some(kind) = kind {
+                    *kind = label.clone();
+                    found = true;
+                }
+            }
+            if !found {
+                contact.extra.push(line);
+            }
+        }
+    }
+}
+
+/// The labels every program knows, which a TYPE can say. Any other is the user's own.
+const USUAL: [&str; 18] = ["mobile", "home", "work", "main", "home fax", "work fax", "fax", "pager", "other", "homepage", "blog", "cell", "text", "textphone", "video", "car", "iphone", "isdn"];
+
+/// A label as the app writes it: a usual one in small letters, one of the user's own as it is.
+pub(crate) fn usual_label(label: &str) -> String {
+    let small = label.trim().to_lowercase();
+    if USUAL.contains(&small.as_str()) { small } else { label.trim().to_string() }
+}
+
+/// Whether a label needs a line of its own to come back as it is.
+pub(crate) fn own_label(kind: &str) -> bool {
+    !kind.is_empty() && !USUAL.contains(&kind) && !kind.starts_with("x-")
 }
 
 /// Writes the contacts as one vCard file.
@@ -104,6 +168,19 @@ pub fn write(contacts: &[Contact], version: Version) -> String {
     for contact in contacts {
         let mut line = |text: String| {
             fold_into(&mut out, &text);
+        };
+        // A label of the user's own goes on a line of its own, in a group no other line of the card has.
+        let mut number = 0;
+        let mut labelled = |name: &str, kind: &str| -> (String, Option<String>) {
+            if !own_label(kind) {
+                return (format!("{name}{}", type_param(kind)), None);
+            }
+            let free = |group: &str| !contact.extra.iter().any(|line| line.to_ascii_lowercase().starts_with(&format!("{group}.")));
+            number += 1;
+            while !free(&format!("item{number}")) {
+                number += 1;
+            }
+            (format!("item{number}.{name}"), Some(format!("item{number}.X-ABLabel:{}", escape(kind))))
         };
         line("BEGIN:VCARD".into());
         line(match version {
@@ -123,15 +200,19 @@ pub fn write(contacts: &[Contact], version: Version) -> String {
             line(format!("NICKNAME:{}", escape(&contact.nickname)));
         }
         for phone in &contact.phones {
-            line(format!("TEL{}:{}", type_param(&phone.kind), escape(&phone.value)));
+            let (head, label) = labelled("TEL", &phone.kind);
+            line(format!("{head}:{}", escape(&phone.value)));
+            label.into_iter().for_each(&mut line);
         }
         for email in &contact.emails {
-            line(format!("EMAIL{}:{}", type_param(&email.kind), escape(&email.value)));
+            let (head, label) = labelled("EMAIL", &email.kind);
+            line(format!("{head}:{}", escape(&email.value)));
+            label.into_iter().for_each(&mut line);
         }
         for a in &contact.addresses {
+            let (head, label) = labelled("ADR", &a.kind);
             line(format!(
-                "ADR{}:{};{};{};{};{};{};{}",
-                type_param(&a.kind),
+                "{head}:{};{};{};{};{};{};{}",
                 escape(&a.po_box),
                 escape(&a.extended),
                 escape(&a.street),
@@ -140,6 +221,7 @@ pub fn write(contacts: &[Contact], version: Version) -> String {
                 escape(&a.zip),
                 escape(&a.country)
             ));
+            label.into_iter().for_each(&mut line);
         }
         if !contact.company.is_empty() || !contact.department.is_empty() {
             let mut org = escape(&contact.company);
@@ -153,7 +235,9 @@ pub fn write(contacts: &[Contact], version: Version) -> String {
             line(format!("TITLE:{}", escape(&contact.title)));
         }
         for site in &contact.websites {
-            line(format!("URL{}:{}", type_param(&site.kind), escape(&site.value)));
+            let (head, label) = labelled("URL", &site.kind);
+            line(format!("{head}:{}", escape(&site.value)));
+            label.into_iter().for_each(&mut line);
         }
         if !contact.birthday.is_empty() {
             line(format!("BDAY:{}", contact.birthday));
@@ -451,5 +535,40 @@ TEL;CELL;VOICE:0170 1234567\nNOTE;ENCODING=QUOTED-PRINTABLE;CHARSET=ISO-8859-1:C
         let text = "BEGIN:VCARD\nFN:One\nEND:VCARD\nBEGIN:VCARD\nFN:Two\n";
         let names: Vec<String> = parse(text).iter().map(Contact::name).collect();
         assert_eq!(names, vec!["One", "Two"]);
+    }
+
+    #[test]
+    fn a_label_of_ones_own_comes_back_as_it_was_in_every_version() {
+        let mut c = Contact { display_name: "Ana".into(), ..Contact::default() };
+        for label in ["Beach house, yes & no", "Boat", "boat", "A: b; \"c\" \\ d", "Ñandú ✓", "type=home", "  x  ", "mobile", "home fax", ""] {
+            c.phones.push(Typed::new(label.trim(), &format!("555 {:04}", c.phones.len())));
+        }
+        assert!(c.phones[0].kind == "Beach house, yes & no" && c.phones[1].kind == "Boat" && Typed::new("Mobile", "1").kind == "mobile");
+        c.emails.push(Typed::new("Club", "a@example.org"));
+        c.websites.push(Typed::new("Shop", "https://example.org"));
+        c.addresses.push(Address { kind: "Summer".into(), street: "Calle 1".into(), ..Address::default() });
+        // Lines the app doesn't know keep their groups, and the new ones stay out of them.
+        c.extra = vec!["item1.X-ABRELATEDNAMES:Bob".into(), "item1.X-ABLabel:_$!<Brother>!$_".into(), "ITEM3.X-ABDATE:2020-01-01".into()];
+        for version in [Version::V3, Version::V4] {
+            let text = write(std::slice::from_ref(&c), version);
+            let back = parse(&text).remove(0);
+            assert_eq!((&back.phones, &back.emails, &back.websites, &back.addresses), (&c.phones, &c.emails, &c.websites, &c.addresses), "{text}");
+            let mut extra = back.extra.clone();
+            extra.sort();
+            let mut before = c.extra.clone();
+            before.sort();
+            assert_eq!(extra, before);
+            assert_eq!(write(&[back], version).lines().count(), text.lines().count());
+        }
+        // As the Mac's Contacts writes them: its own words for the usual ones, the label before or after its line.
+        let mac = parse("BEGIN:VCARD\nVERSION:3.0\nFN:Ana\nitem1.TEL;type=pref:555 0100\nitem1.X-ABLabel:Boat\nitem2.X-ABLabel:_$!<Home>!$_\nitem2.TEL:555 0101\nitem3.TEL;TYPE=WORK:555 0102\nTEL;TYPE=CELL:555 0103\nEND:VCARD\nBEGIN:VCARD\nFN:Bob\nitem1.TEL:555 0104\nEND:VCARD\n");
+        assert_eq!(mac[0].phones.iter().map(|p| p.kind.as_str()).collect::<Vec<_>>(), ["Boat", "home", "work", "mobile"]);
+        assert_eq!(mac[1].phones[0].kind, "");
+        assert!(mac[0].extra.is_empty());
+        // A usual word without the Mac's signs is the usual one; a second label of a group isn't lost.
+        let odd = parse("BEGIN:VCARD\nFN:Ana\nitem1.TEL:555\nitem1.X-ABLabel:Work\nitem1.X-ABLabel:Boat\nitem2.TEL:\nitem2.X-ABLabel:Empty\nEND:VCARD\n");
+        assert_eq!(odd[0].phones, [Typed::new("work", "555")]);
+        assert_eq!(odd[0].extra, ["item1.X-ABLabel:Boat", "item2.X-ABLabel:Empty"]);
+        assert_eq!(parse(&write(&odd, Version::V3)), odd);
     }
 }

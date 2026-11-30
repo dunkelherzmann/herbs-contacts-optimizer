@@ -54,7 +54,7 @@ pub fn from_rows(rows: Vec<Vec<String>>) -> Result<Vec<Contact>, String> {
                         Part::Value => entry.value = cell.to_string(),
                         // Outlook's e-mail "type" is the transport (SMTP), which says nothing here.
                         Part::Kind if *category == Category::Email && matches!(cell, "SMTP" | "EX") => {}
-                        Part::Kind => entry.kind = cell.trim_start_matches("* ").to_lowercase(),
+                        Part::Kind => entry.kind = crate::vcard::usual_label(cell.trim_start_matches("* ")),
                         Part::Address(part) => part.set(&mut entry.address, cell),
                         Part::Company => contact.company = cell.to_string(),
                         Part::Title => contact.title = cell.to_string(),
