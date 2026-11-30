@@ -1,6 +1,5 @@
 //! The contact editor: a form over a copy of the contact, written back only on Save.
 
-use crate::toolbox::Step;
 use crate::ui::{list, pane, section, AppState, Dialog};
 use egui::{Align, Button, Label, Layout, RichText, TextEdit};
 use hco_core::{Address, Contact, Typed};
@@ -10,8 +9,8 @@ pub struct Editor {
     index: Option<usize>,
     draft: Contact,
     groups: String,
-    /// The Toolbox or wizard step the editor was opened from; it comes back when the editor closes.
-    return_to: Option<Box<Step>>,
+    /// The step or check the editor was opened from; it comes back when the editor closes.
+    return_to: Option<Box<Dialog>>,
     picture_error: String,
     /// The contact and its groups as the form opened.
     original: (Contact, String),
@@ -44,8 +43,8 @@ impl Editor {
         }
     }
 
-    pub fn returning_to(mut self, step: Step) -> Self {
-        self.return_to = Some(Box::new(step));
+    pub fn returning_to(mut self, view: Dialog) -> Self {
+        self.return_to = Some(Box::new(view));
         self
     }
 
@@ -172,13 +171,21 @@ impl Editor {
             return Dialog::Editor(self);
         }
         let back = self.return_to.take();
+        let before = (self.index, self.original.0.clone());
         if save {
             self.save(state);
         }
-        match (back, state.books.get(state.current)) {
-            (Some(mut step), Some(book)) => {
+        match back.map(|back| *back) {
+            Some(Dialog::Step(mut step)) => {
+                let Some(book) = state.books.get(state.current) else { return Dialog::None };
                 step.refresh_keeping(&book.contacts, None);
-                Dialog::Step(*step)
+                Dialog::Step(step)
+            }
+            Some(Dialog::Check(mut view)) => {
+                if let (true, Some(index)) = (save, before.0) {
+                    view.contact_edited(state, index, before.1);
+                }
+                Dialog::Check(view)
             }
             _ => Dialog::None,
         }
@@ -275,7 +282,7 @@ fn remove_button(ui: &mut egui::Ui, noun: &str, n: usize) -> bool {
 }
 
 /// The usual types for each kind of row, offered in its dropdown.
-fn kinds(noun: &str) -> &'static [&'static str] {
+pub(crate) fn kinds(noun: &str) -> &'static [&'static str] {
     match noun {
         "Phone" => &["mobile", "home", "work", "main", "home fax", "work fax", "pager", "other"],
         "Website" => &["homepage", "home", "work", "blog", "other"],

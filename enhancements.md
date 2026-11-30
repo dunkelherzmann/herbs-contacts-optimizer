@@ -223,3 +223,15 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (drawn in every size)
   - [x] Linux (drawn in every size)
   - [x] Windows (drawn in every size)
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Delete the whole contact in Check Numbers.** "This stage should allow me to delete the contact outright if I want to."
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Edit the contact in Check Numbers.** "It should also allow me to edit that particular contact further, such as changing a number type from mobile to work, home, etc."
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; his choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows

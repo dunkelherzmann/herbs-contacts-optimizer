@@ -880,11 +880,11 @@ impl Step {
         });
 
         if let Some(index) = delete {
-            return Dialog::ConfirmDelete(index, Some(Box::new(self)));
+            return Dialog::ConfirmDelete(index, Some(Box::new(Dialog::Step(self))));
         }
         if let Some(index) = edit {
             let contact = book.contacts[index].clone();
-            return Dialog::Editor(Editor::new(Some(index), contact).returning_to(self));
+            return Dialog::Editor(Editor::new(Some(index), contact).returning_to(Dialog::Step(self)));
         }
         if apply || skip {
             let message = if apply {

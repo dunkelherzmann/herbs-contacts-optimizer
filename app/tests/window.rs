@@ -2083,7 +2083,9 @@ fn every_number_is_opened_by_a_press_and_recorded_by_one() {
     let kept = answers_in(&dir);
     assert!(kept.contains("+50683000130") && kept.contains("+50622000131") && kept.contains("+50683000132"), "{kept}");
     // The contact is as it was, and nothing became unsaved.
-    assert!(contacts(&harness) == tico().contacts.as_slice() && !state(&harness).books[0].changed);
+    // Only the notes have changed, by the answers' own lines.
+    assert_eq!(without_answers(&harness), tico().contacts);
+    assert!(state(&harness).books[0].changed);
     key(&mut harness, egui::Key::N);
     // That was Mario's last number that can be opened: on to the next contact with one. Ana's is answered already.
     harness.get_by_label("+1 212 555 0134");
@@ -2573,7 +2575,9 @@ fn telegram_is_checked_beside_whatsapp_with_its_own_keys_answers_and_filter() {
         assert_eq!(of(&harness, Telegram, "+506 8300 0130"), Some(false));
         let kept = answers_in(&dir);
         assert!(kept.contains("telegram") && kept.contains("whatsapp"));
-        assert!(contacts(&harness) == tico().contacts.as_slice() && !state(&harness).books[0].changed);
+        // Only the notes have changed, by the answers' own lines.
+    assert_eq!(without_answers(&harness), tico().contacts);
+    assert!(state(&harness).books[0].changed);
         // Looking for both, a number is done when both have an answer.
         press(&mut harness, "Next: WhatsApp");
         press(&mut harness, "Both");
@@ -3088,4 +3092,267 @@ fn hover_texts_and_the_small_form_are_drawn() {
     press(&mut harness, "Edit Ticked…");
     harness.run();
     picture(&mut harness, "bulk-edit-small-light.png");
+}
+
+#[test]
+fn a_contact_is_deleted_from_the_check_after_asking_and_undo_brings_it_back() {
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+        let dir = scratch(&format!("check-delete-{end}"));
+        let mut harness = check_view(theme, &dir);
+        let start = contacts(&harness).to_vec();
+        let people = |harness: &Harness<'_, Option<AppState>>| contacts(harness).iter().map(Contact::name).collect::<Vec<_>>();
+        // Cancel, and Return, keep it, with everything as it was.
+        press(&mut harness, "Yes, +506 8300 0130");
+        press(&mut harness, "Delete +506 2200 0131");
+        let with_number_gone = contacts(&harness).to_vec();
+        press(&mut harness, "Delete Contact");
+        harness.get_by_label("Delete this contact?");
+        picture(&mut harness, &format!("check-delete-contact-{end}.png"));
+        press(&mut harness, "Cancel");
+        press(&mut harness, "Delete Contact");
+        key(&mut harness, egui::Key::Enter);
+        assert_eq!(contacts(&harness), with_number_gone.as_slice());
+        harness.get_by_label("Mario Lizano");
+        // Deleted: only that one, and the check goes on to the next with something to check.
+        press(&mut harness, "Delete Contact");
+        harness.query_all_by_label("Delete Contact").last().unwrap().click();
+        harness.run();
+        assert!(!people(&harness).contains(&"Mario Lizano".to_string()) && contacts(&harness).len() == start.len() - 1);
+        harness.get_by_label("Ana Lizano");
+        assert!(state(&harness).books[0].changed);
+        // Something done after it, then all of it taken back, the last first.
+        press(&mut harness, "Delete +506 8300 0132");
+        for _ in 0..2 {
+            press(&mut harness, "Undo");
+        }
+        assert_eq!(contacts(&harness), with_number_gone.as_slice());
+        harness.get_by_label("Mario Lizano");
+        for _ in 0..2 {
+            press(&mut harness, "Undo");
+        }
+        assert_eq!(contacts(&harness), start.as_slice());
+        assert!(state(&harness).numbers.on_whatsapp("+506 8300 0130").is_none());
+        // Closed with nothing changed, nothing is unsaved; deleted and closed, the main Undo has it as one step.
+        press(&mut harness, "Close");
+        assert!(!state(&harness).books[0].changed);
+        press(&mut harness, "Toolbox");
+        press(&mut harness, "Check Numbers");
+        press(&mut harness, "Delete Contact");
+        harness.query_all_by_label("Delete Contact").last().unwrap().click();
+        harness.run();
+        press(&mut harness, "Close");
+        assert_eq!(contacts(&harness).len(), start.len() - 1);
+        chord(&mut harness, false, egui::Key::Z);
+        assert_eq!(contacts(&harness), start.as_slice());
+    }
+}
+
+#[test]
+fn every_contact_deleted_from_the_check_can_still_be_undone_there_and_ticks_stay() {
+    let dir = scratch("check-delete-all");
+    let mut harness = tico_window(egui::Theme::Light, &dir);
+    let start = contacts(&harness).to_vec();
+    let all: std::collections::HashSet<usize> = (0..start.len()).collect();
+    harness.state_mut().as_mut().unwrap().checked = all.clone();
+    harness.run();
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    let mut deleted = 0;
+    while let Some(button) = harness.query_by_label("Delete Contact") {
+        button.click();
+        harness.run();
+        harness.query_all_by_label("Delete Contact").last().unwrap().click();
+        harness.run();
+        deleted += 1;
+        if harness.query_by_label("‹ Previous").is_some_and(|b| !b.accesskit_node().is_disabled()) && harness.query_by_label("Nothing left to check").is_some() {
+            press(&mut harness, "‹ Previous");
+        }
+        assert!(deleted <= start.len());
+    }
+    assert!(deleted > 1 && contacts(&harness).len() == start.len() - deleted);
+    for _ in 0..deleted {
+        press(&mut harness, "Undo");
+    }
+    assert_eq!(contacts(&harness), start.as_slice());
+    assert_eq!(state(&harness).checked, all);
+}
+
+#[test]
+fn delete_contact_fits_the_checks_smallest_window() {
+    let dir = scratch("check-delete-small");
+    let mut harness = check_view(egui::Theme::Dark, &dir);
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    let (delete, country) = (harness.get_by_label("Delete Contact").rect(), harness.get_by_label_contains("Country: ").rect());
+    assert!(delete.right() < 868.0 && (delete.right() < country.left() || country.right() < delete.left()), "{delete:?} {country:?}");
+    picture(&mut harness, "check-smallest-dark.png");
+}
+
+#[test]
+fn a_contact_is_edited_from_the_check_and_comes_back_to_it() {
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+        let dir = scratch(&format!("check-edit-{end}"));
+        let mut harness = check_view(theme, &dir);
+        let start = contacts(&harness).to_vec();
+        // A number's label changes right in its row.
+        press(&mut harness, "Label of +506 2200 0131: home");
+        picture(&mut harness, &format!("check-label-{end}.png"));
+        press(&mut harness, "work");
+        assert_eq!(contacts(&harness)[0].phones[1].kind, "work");
+        assert!(contacts(&harness)[0].phones[0] == start[0].phones[0] && state(&harness).books[0].changed);
+        harness.get_by_label("Label of +506 2200 0131: work");
+        // The keys stay the check's own afterwards, on the number whose label it was.
+        key(&mut harness, egui::Key::Y);
+        assert_eq!(state(&harness).numbers.on_whatsapp("+506 2200 0131"), Some(true));
+        // The editor, left without saving: nothing changed.
+        press(&mut harness, "Edit Contact");
+        type_into(&mut harness, "First name", "Nobody");
+        press(&mut harness, "Cancel");
+        harness.get_by_label("Check Numbers");
+        assert_eq!(contacts(&harness)[0].first, start[0].first);
+        // Saved: the check shows the contact as it is now.
+        press(&mut harness, "Edit Contact");
+        type_into(&mut harness, "Display name", "Marito");
+        picture(&mut harness, &format!("check-editor-{end}.png"));
+        press(&mut harness, "Save Contact");
+        harness.get_by_label("Check Numbers");
+        assert_eq!(contacts(&harness)[0].display_name, "Mario LizanoMarito");
+        // Taken back one at a time: the edit, the answer, the label.
+        press(&mut harness, "Undo");
+        assert_eq!(contacts(&harness)[0].phones[1].kind, "work");
+        assert_eq!(contacts(&harness)[0].display_name, start[0].display_name);
+        press(&mut harness, "Undo");
+        press(&mut harness, "Undo");
+        assert_eq!(contacts(&harness), start.as_slice());
+        press(&mut harness, "Close");
+        assert!(!state(&harness).books[0].changed);
+    }
+}
+
+#[test]
+fn edits_deletions_and_put_back_in_the_check_never_lose_a_number() {
+    let dir = scratch("check-mixed");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    let start = contacts(&harness).to_vec();
+    press(&mut harness, "Delete +506 2200 0131");
+    press(&mut harness, "Label of +506 8300 0130: mobile");
+    press(&mut harness, "work");
+    press(&mut harness, "Label of +506 8300 0130: work");
+    harness.query_all_by_label("mobile").rfind(|node| node.accesskit_node().role() == egui::Role::Button).unwrap().click();
+    harness.run();
+    assert_eq!(contacts(&harness)[0].phones[0], start[0].phones[0]);
+    press(&mut harness, "Put Back");
+    assert_eq!(contacts(&harness), start.as_slice());
+    press(&mut harness, "Edit Contact");
+    type_into(&mut harness, "Display name", "Marito");
+    press(&mut harness, "Save Contact");
+    press(&mut harness, "Delete Contact");
+    harness.query_all_by_label("Delete Contact").last().unwrap().click();
+    harness.run();
+    while !harness.get_by_label("Undo").accesskit_node().is_disabled() {
+        press(&mut harness, "Undo");
+    }
+    assert_eq!(contacts(&harness), start.as_slice());
+}
+
+#[test]
+fn the_smallest_check_still_shows_whole_numbers_beside_their_labels() {
+    let dir = scratch("check-label-small");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    let (edit, delete) = (harness.get_by_label("Edit Contact").rect(), harness.get_by_label("Delete Contact").rect());
+    assert!(edit.right() < delete.left() && delete.right() < 868.0);
+    let third = harness.get_by_label("Yes, 8300 0132 on Telegram").rect();
+    assert!(third.bottom() < harness.get_by_label("Close").rect().top() - 8.0);
+    picture(&mut harness, "check-smallest-light.png");
+}
+
+fn note(harness: &Harness<'_, Option<AppState>>, index: usize) -> String {
+    contacts(harness)[index].note.clone()
+}
+
+#[test]
+fn answers_go_into_the_notes_and_follow_every_change() {
+    let dir = scratch("notes");
+    let mut harness = tico_window(egui::Theme::Light, &dir);
+    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Mine\n+506 8300 0130: call after six".into();
+    harness.run();
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    let start = contacts(&harness).to_vec();
+    let mine = note(&harness, 0);
+    press(&mut harness, "Yes, +506 8300 0130");
+    let added = note(&harness, 0).strip_prefix(&format!("{mine}\n")).unwrap().to_string();
+    assert!(added.starts_with("+506 8300 0130: on WhatsApp (20"), "{added}");
+    press(&mut harness, "No, +506 8300 0130 on Telegram");
+    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found on Telegram (20"));
+    assert!(state(&harness).books[0].changed);
+    // A number in two contacts: both notes have it.
+    press(&mut harness, "Yes, 8300 0132");
+    assert!(note(&harness, 0).contains("+506 8300 0132: on WhatsApp") && note(&harness, 1).contains("+506 8300 0132: on WhatsApp"));
+    // Changed, then taken back; the user's own text and the look-alike line stay.
+    press(&mut harness, "No, 8300 0132");
+    assert!(note(&harness, 1).contains("+506 8300 0132: not on WhatsApp") && !note(&harness, 1).contains(": on WhatsApp"));
+    press(&mut harness, "No, 8300 0132");
+    assert!(!note(&harness, 1).contains("8300 0132") && note(&harness, 0).starts_with(&mine));
+    // A number deleted takes its line with it; put back, it comes back where it was.
+    let before = note(&harness, 0);
+    press(&mut harness, "Delete +506 8300 0130");
+    assert_eq!(note(&harness, 0), mine);
+    press(&mut harness, "Yes, +506 2200 0131");
+    press(&mut harness, "Put Back");
+    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found") && note(&harness, 0).contains("+506 2200 0131: on WhatsApp"));
+    press(&mut harness, "Yes, +506 2200 0131");
+    press(&mut harness, "Undo");
+    press(&mut harness, "Undo");
+    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found") && note(&harness, 0).starts_with(&mine) && !note(&harness, 0).contains("2200 0131"));
+    assert_eq!(note(&harness, 0).len(), before.len());
+    while !harness.get_by_label("Undo").accesskit_node().is_disabled() {
+        press(&mut harness, "Undo");
+    }
+    assert_eq!(contacts(&harness), start.as_slice());
+}
+
+#[test]
+fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
+    let dir = scratch("notes-before");
+    let mut harness = check_view(egui::Theme::Dark, &dir);
+    press(&mut harness, "Yes, +506 8300 0130");
+    press(&mut harness, "Yes, 8300 0132");
+    // Another start, with the same contacts as their file has them: no lines yet.
+    let mut harness = tico_window(egui::Theme::Dark, &dir);
+    let start = contacts(&harness).to_vec();
+    assert!(start.iter().all(|c| !c.note.contains("WhatsApp")));
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    harness.get_by_label("The recorded answers are now in the notes of 2 contacts.");
+    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp") && note(&harness, 1).contains("+506 8300 0132: on WhatsApp"));
+    // Opening again adds nothing twice; one step of the main Undo takes it all out.
+    let with = contacts(&harness).to_vec();
+    press(&mut harness, "Close");
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    assert!(contacts(&harness) == with.as_slice() && harness.get_by_label("Undo").accesskit_node().is_disabled());
+    press(&mut harness, "Close");
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!(contacts(&harness), start.as_slice());
+    // In the check itself, Undo does too.
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    press(&mut harness, "Undo");
+    assert_eq!(contacts(&harness), start.as_slice());
+    // A line another computer wrote, about a number with no answer here, stays.
+    press(&mut harness, "Close");
+    let theirs = "+506 2200 0131: not on WhatsApp (2026-01-02)";
+    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = theirs.into();
+    harness.run();
+    press(&mut harness, "Toolbox");
+    press(&mut harness, "Check Numbers");
+    assert!(note(&harness, 0).starts_with(theirs));
+}
+
+/// The contacts as they are but for the answers' lines in their notes.
+fn without_answers(harness: &Harness<'_, Option<AppState>>) -> Vec<Contact> {
+    contacts(harness).iter().cloned().map(|mut c| { c.note = hco_core::answers::without_lines(&c.note); c }).collect()
 }

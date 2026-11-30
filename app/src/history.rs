@@ -94,6 +94,10 @@ impl History {
         } else if changed {
             self.step(book, what, None);
         }
+        // Changed and taken back while a view was open: nothing is unsaved.
+        if !changed && book.changed && self.is_clean() {
+            book.changed = false;
+        }
         if !book.changed {
             self.clean = Some(self.now.clone());
         }

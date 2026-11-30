@@ -359,9 +359,13 @@ O or Return opens, Y and N record, C takes back, with ⇧ for Telegram; the arro
 or Both) says what counts as unchecked; an answer goes on once nothing it looks for is missing.
 Yes shows the number is in use, not whose it is; No is no proof that it is dead, and in Telegram the person may only hide
 from being found by number. A number without a country, or not valid, says why it
-can't be opened. "−" deletes one number, with Put Back; Undo takes back answers and deletions done in the view, the last
-first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
-folder, by full number, never in the contacts file; a file that can't be read is set aside, copies go to the backups folder (ten), and
+can't be opened. "−" deletes one number, with Put Back; Delete Contact, on the contact's line, deletes the whole contact after asking
+(Cancel is the default) and goes on to the next; Edit beside it opens the editor and comes back, and a number's label (mobile, work,
+home…) is a small menu in its row. Delete Contact has no key, so it can't be hit by mistake. Undo takes back answers and deletions done
+in the view, the last first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
+folder, by full number. Each contact's note also has a line per checked number ("+506 8300 0130: on WhatsApp, not found on Telegram
+(2026-11-30)"), changed and taken out with the answer or the number, and nothing else in the note is touched; answers recorded before are
+added when Check Numbers opens, as one change Undo takes back. The file of answers: a file that can't be read is set aside, copies go to the backups folder (ten), and
 Restore Backup's "Also the recorded answers", off at first, brings the newest earlier copy back, keeping
 the present answers as a copy (so doing it again swaps the two). In a low window the
 explanations shorten so the buttons stay.

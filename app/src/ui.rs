@@ -179,7 +179,8 @@ pub enum Dialog {
     ConfirmQuit(Box<Dialog>),
     Editor(Editor),
     /// Asks before deleting the contact at this place in the current book.
-    ConfirmDelete(usize, Option<Box<Step>>),
+    /// With the view it was asked in, to go back to.
+    ConfirmDelete(usize, Option<Box<Dialog>>),
     ConfirmDeleteTicked,
     /// Asks where the ticked contacts of this address book go: to one that is open, or to a new one.
     Transfer { from: BookId, to: Option<BookId>, moving: bool },
@@ -199,6 +200,8 @@ pub(crate) struct DeletedNumber {
     after: Contact,
     at: usize,
     pub(crate) number: Typed,
+    /// The note as it was: the line about the number left with it.
+    note: String,
 }
 
 impl Dialog {
@@ -1587,15 +1590,18 @@ impl AppState {
 
     pub(crate) fn delete_number(&mut self, index: usize, at: usize) -> bool {
         let Some(book) = self.books.get_mut(self.current) else { return false };
-        let of = book.contacts.len();
+        let (id, of) = (book.id, book.contacts.len());
         let Some(c) = book.contacts.get_mut(index) else { return false };
         if at >= c.phones.len() {
             return false;
         }
+        let note = c.note.clone();
         let number = c.phones.remove(at);
-        self.status = format!("Deleted the number {}.", number.value);
-        self.deleted_numbers.push(DeletedNumber { book: book.id, index, of, after: c.clone(), at, number });
         book.changed = true;
+        self.status = format!("Deleted the number {}.", number.value);
+        numbers::number_left(self, index, &number.value);
+        let after = self.books[self.current].contacts[index].clone();
+        self.deleted_numbers.push(DeletedNumber { book: id, index, of, after, at, number, note });
         true
     }
 
@@ -1603,7 +1609,7 @@ impl AppState {
     fn last_deleted(&self, index: usize) -> Option<usize> {
         let book = self.books.get(self.current)?;
         let c = book.contacts.get(index)?;
-        self.deleted_numbers.iter().rposition(|d| d.book == book.id && d.index == index && d.of == book.contacts.len() && d.after == *c)
+        self.deleted_numbers.iter().rposition(|d| d.book == book.id && d.index == index && d.of == book.contacts.len() && same_but_answers(&d.after, c))
     }
 
     pub(crate) fn number_to_put_back(&self, index: usize) -> Option<&Typed> {
@@ -1619,9 +1625,14 @@ impl AppState {
         let c = book.contacts.get_mut(index)?;
         self.status = format!("Put the number {} back.", deleted.number.value);
         let at = deleted.at.min(c.phones.len());
+        let value = deleted.number.value.clone();
         c.phones.insert(at, deleted.number);
+        if c.note == deleted.after.note {
+            c.note = deleted.note;
+        }
         book.changed = true;
         self.put_back = true;
+        numbers::number_back(self, &value);
         Some(at)
     }
 
@@ -1669,12 +1680,9 @@ impl AppState {
                 ui.disable();
                 Dialog::ConfirmQuit(Box::new(self.draw_view(ui, *back)))
             }
-            Dialog::ConfirmDelete(index, Some(step)) => {
+            Dialog::ConfirmDelete(index, Some(back)) => {
                 ui.disable();
-                match step.show(ui, self) {
-                    Dialog::Step(step) => Dialog::ConfirmDelete(index, Some(Box::new(step))),
-                    other => other,
-                }
+                Dialog::ConfirmDelete(index, Some(Box::new(self.draw_view(ui, *back))))
             }
             other => other,
         }
@@ -1827,8 +1835,9 @@ impl AppState {
         }
     }
 
-    fn confirm_delete(&mut self, ui: &mut egui::Ui, index: usize, back: Option<Box<Step>>) -> Dialog {
+    fn confirm_delete(&mut self, ui: &mut egui::Ui, index: usize, back: Option<Box<Dialog>>) -> Dialog {
         let Some(name) = self.books.get(self.current).and_then(|book| book.contacts.get(index)).map(Contact::name) else { return Dialog::None };
+        let mut gone = None;
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "delete", 380.0, |ui| {
             ui.label(RichText::new("Delete this contact?").size(17.0).variation("wght", 600.0).strong());
@@ -1844,8 +1853,10 @@ impl AppState {
         });
         if delete {
             let book = &mut self.books[self.current];
-            book.contacts.remove(index);
+            let contact = book.contacts.remove(index);
             book.changed = true;
+            let ticked = self.checked.contains(&index);
+            gone = Some((contact, ticked));
             self.selected = None;
             // The ticks stay on their contacts: those below the deleted one move up a place.
             self.checked = self.checked.iter().filter(|&&i| i != index).map(|&i| if i > index { i - 1 } else { i }).collect();
@@ -1855,10 +1866,17 @@ impl AppState {
         }
         // Opened from a Toolbox or wizard step: back to it, with its lines worked out anew and
         // the ticks kept.
-        match (back, self.books.get(self.current)) {
-            (Some(mut step), Some(book)) => {
+        match back.map(|back| *back) {
+            Some(Dialog::Step(mut step)) => {
+                let Some(book) = self.books.get(self.current) else { return Dialog::None };
                 step.refresh_keeping(&book.contacts, delete.then_some(index));
-                Dialog::Step(*step)
+                Dialog::Step(step)
+            }
+            Some(Dialog::Check(mut view)) => {
+                if let Some((contact, ticked)) = gone {
+                    view.contact_deleted(self, index, contact, ticked);
+                }
+                Dialog::Check(view)
             }
             _ => Dialog::None,
         }
@@ -1947,6 +1965,14 @@ impl AppState {
             Dialog::Duplicates(groups)
         }
     }
+}
+
+/// The same contact, whatever its note says about recorded answers: recording one changes nothing else in it.
+fn same_but_answers(a: &Contact, b: &Contact) -> bool {
+    use hco_core::answers::without_lines;
+    let (a_note, b_note) = (without_lines(&a.note), without_lines(&b.note));
+    // Compared only when the notes agree: the rest is then the same or not, whatever their lines.
+    a_note == b_note && *a == Contact { note: a.note.clone(), ..b.clone() }
 }
 
 /// Why a file could not be opened, and what to do, in words.
