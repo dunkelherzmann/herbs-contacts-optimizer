@@ -13,7 +13,7 @@ Each system keeps its own separate title bar: the toolbar never runs into it (pr
 3. Sidebar: ADDRESS BOOKS with count, "(read-only)", unsaved dot; Open a file…; Merge Address Books at the foot (6).
 4. Contact list: header (tick-all, Name, Phone, E-mail, sortable), rows with tick box, picture, name, phone,
    e-mail (7, 8); the ticked-contacts bar at its foot while any are ticked (9).
-5. Details pane: Edit and Delete at the top right, picture with name and title, then Phones, E-mails,
+5. Details pane: Edit and Delete at the top right, picture with name and title, then Phones (each ends with "−", with Put Back under them), E-mails,
    Addresses, Other, Note (10).
 6. Status line: shown, ticked, unsaved at the left; last message at the right (13).
 

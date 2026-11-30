@@ -167,7 +167,7 @@ fn the_toolbox_lists_every_tool_and_opens_one() {
         state.open_toolbox();
     });
     harness.run();
-    for kind in [Kind::Duplicates, Kind::InnerDuplicates, Kind::Similar, Kind::Merging, Kind::ManualMerging, Kind::Invalid, Kind::Missing, Kind::FillNames, Kind::TidyNames, Kind::Capitalization, Kind::CountryCodes, Kind::SimplifyNumbers, Kind::SearchReplace, Kind::MassDelete, Kind::MassDeleteData] {
+    for kind in [Kind::Duplicates, Kind::InnerDuplicates, Kind::Similar, Kind::Merging, Kind::ManualMerging, Kind::Invalid, Kind::Missing, Kind::FillNames, Kind::TidyNames, Kind::TidyBusiness, Kind::Capitalization, Kind::CountryCodes, Kind::SimplifyNumbers, Kind::SearchReplace, Kind::MassDelete, Kind::MassDeleteData] {
         harness.get_by_label(kind.title());
     }
     picture(&mut harness, "toolbox.png");
@@ -1982,4 +1982,103 @@ fn the_delete_question_keeps_the_step_and_the_wizard_whatever_is_pressed() {
             assert!(phones_of(&harness).iter().all(|phones| phones != &["2663 6768"]));
         }
     }
+}
+
+#[test]
+fn one_number_is_deleted_from_the_panel_and_put_back() {
+    for theme in [egui::Theme::Light, egui::Theme::Dark] {
+        let mut harness = window(theme, |state| state.add_book(sample()));
+        harness.run();
+        press(&mut harness, "Ana García");
+        press(&mut harness, "Delete +34 600 111 222");
+        assert_eq!(phones_of(&harness)[0], vec!["+34 910 000 000"]);
+        assert!(contacts(&harness)[0].emails.len() == 1 && contacts(&harness).len() == 6 && state(&harness).books[0].changed);
+        harness.get_by_label("Deleted +34 600 111 222");
+        harness.hover_at(egui::pos2(600.0, 500.0));
+        harness.run();
+        picture(&mut harness, if theme == egui::Theme::Light { "number-deleted.png" } else { "number-deleted-dark.png" });
+        // Two in a row come back one after another, the last first, each where it was.
+        press(&mut harness, "Delete +34 910 000 000");
+        assert!(contacts(&harness)[0].phones.is_empty());
+        // Another contact has nothing to put back; coming back, the way back is still there.
+        press(&mut harness, "Chen Wei");
+        assert!(harness.query_by_label("Put Back").is_none());
+        press(&mut harness, "Ana García");
+        press(&mut harness, "Put Back");
+        press(&mut harness, "Put Back");
+        assert_eq!(phones_of(&harness)[0], vec!["+34 600 111 222", "+34 910 000 000"]);
+        assert!(harness.query_by_label("Put Back").is_none());
+        // While a step is open the numbers rest; once the contact changed otherwise there is no way back.
+        press(&mut harness, "Delete +34 600 111 222");
+        harness.state_mut().as_mut().unwrap().open_toolbox();
+        harness.run();
+        assert!(harness.get_by_label("Put Back").accesskit_node().is_disabled());
+        press(&mut harness, "Close");
+        press(&mut harness, "Edit");
+        type_into(&mut harness, "First name", "Anna");
+        press(&mut harness, "Save Contact");
+        assert!(harness.query_by_label("Put Back").is_none());
+    }
+}
+
+#[test]
+fn business_and_job_names_get_their_spaces() {
+    use herbs_contacts_optimizer::toolbox::Kind;
+    let start = || {
+        let mut harness = window(egui::Theme::Dark, |state| {
+            let mut book = cafes();
+            book.contacts.truncate(2);
+            book.contacts[0].company = "FerreteríaElÁngel".into();
+            book.contacts[0].title = "JefeVentas".into();
+            book.contacts[1].display_name = "SodaLaPista".into();
+            book.contacts[1].company = "TALLER MECANICO".into();
+            state.add_book(book);
+            state.open_step(Kind::TidyBusiness);
+        });
+        harness.run();
+        harness
+    };
+    let mut harness = start();
+    harness.get_by_label("0 of 3 selected");
+    harness.get_by_label("→ Ferretería El Ángel (business)");
+    harness.get_by_label("→ Jefe Ventas (job title)");
+    harness.get_by_label("→ Soda La Pista (name)");
+    // Each text on its own: one contact's business without its job title.
+    harness.get_by_role_and_label(egui::Role::CheckBox, "FerreteríaElÁngel").click();
+    harness.run();
+    picture(&mut harness, "step-tidy-business.png");
+    press(&mut harness, "Fix 1 Text");
+    let c = &contacts(&harness)[0];
+    assert_eq!((c.company.as_str(), c.title.as_str()), ("Ferretería El Ángel", "JefeVentas"));
+    // With capitals.
+    let mut harness = start();
+    press(&mut harness, "Fix: Spaces between words");
+    press(&mut harness, "Spaces and capitals");
+    harness.get_by_label("→ Taller Mecanico (business)");
+    press(&mut harness, "Select All");
+    press(&mut harness, "Fix 4 Texts");
+    let (a, b) = (&contacts(&harness)[0], &contacts(&harness)[1]);
+    assert_eq!((a.company.as_str(), a.title.as_str(), b.display_name.as_str(), b.company.as_str()), ("Ferretería El Ángel", "Jefe Ventas", "Soda La Pista", "Taller Mecanico"));
+}
+
+#[test]
+fn a_tidied_text_changed_in_the_editor_loses_its_tick() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        let mut book = cafes();
+        book.contacts.truncate(2);
+        book.contacts[0].title = "JefeVentas".into();
+        book.contacts[1].title = "JefeCompras".into();
+        state.add_book(book);
+        state.open_step(herbs_contacts_optimizer::toolbox::Kind::TidyBusiness);
+    });
+    harness.run();
+    press(&mut harness, "Select All");
+    picture(&mut harness, "step-tidy-business-light.png");
+    harness.get_all_by_label("Edit").next().unwrap().click();
+    harness.run();
+    let editor = harness.state_mut().as_mut().unwrap().editor_mut().unwrap();
+    editor.draft_mut().title = "JefaVentas".into();
+    press(&mut harness, "Save Contact");
+    harness.get_by_label("→ Jefa Ventas (job title)");
+    harness.get_by_label("1 of 2 selected");
 }

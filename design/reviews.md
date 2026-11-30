@@ -24,3 +24,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · toolbar with Keep on Top and ☰ at the right end; quit and delete questions (target/pictures; Mac off screen) · Designer PASS, 0 high · round 2 · @ 692cd5b · 12 low, the new ones in bugs.md
 - 2026-11-30 · mockups of Check on WhatsApp (design/number-types-check*.png) · Designer FAIL, 3 high · round 1 · @ 7bff6b1+changes · smallest window, word twice in a row, two ways back; fixed by the Drafter
 - 2026-11-30 · mockups of Check on WhatsApp (design/number-types-check*.png) · Designer PASS, 0 high · round 2 · @ 7bff6b1+changes · 8 low; not yet approved by Herbert
+- 2026-11-30 · delete one number and Put Back; Tidy Business and Job Names (target/pictures; Mac off screen) · Designer PASS, 0 high · round 1 · @ da0b3db+changes · judged at da0b3db; only text rules and tests changed after; lows in bugs.md

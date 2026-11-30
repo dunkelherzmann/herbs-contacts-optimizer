@@ -302,6 +302,18 @@ button that deletes is red (a row's Delete only its word). The button a view is 
 Start, Done, Save Contact, Open…) is in the accent colour. Dialogs open near the top of the window. Nothing changes until the step's button is pressed, and the file changes only on
 Save.
 
+In the contact's panel every phone number ends with "−", which deletes that number alone at once. Under the numbers
+then stands "Deleted …" with Put Back, which brings it back where it was, also after looking at another contact, as long
+as nothing else changed in the contact. While a step is open the numbers rest.
+
+Tidy Business and Job Names (Toolbox, Repairs) lists every business name, department, job title and name with words
+written together ("LikeThis" → "Like This", "BACCredomatic" → "BAC Credomatic", underscores and double spaces too), one
+line per text, each ticked on its own; nothing comes ticked, as where a word begins is a guess from the capitals. Web and
+e-mail addresses, "McDonald", "PhD" and "iPhone" are left alone (a name like "YouTube" is offered, for you to leave
+unticked), a name line fixes every name field of its contact, and words all in small letters or all in capitals have no seam
+to find. "Fix" can also turn business, department and job names in all capitals or all small letters into ordinary ones;
+abbreviations of up to four capitals stay.
+
 The editor (Edit in the contact's panel, Main Menu → Edit → Edit Contact, or New Contact, ⌘N) opens in the
 contact's panel, not as a dialog, and is a form over a copy of the contact: name parts, phones, e-mails, addresses, organization, websites, birthday, anniversary,
 groups and note, and the picture. The round picture (or the contact's initials) stands at the left of the name
