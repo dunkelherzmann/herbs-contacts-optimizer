@@ -4,7 +4,7 @@
 use egui_kittest::{kittest::{NodeT, Queryable}, Harness};
 use hco_core::{Address, Contact, Format, Typed};
 use herbs_contacts_optimizer::ui::{AppState, Book};
-use herbs_contacts_optimizer::{AUTHOR, VERSION};
+use herbs_contacts_optimizer::AUTHOR;
 
 fn person(name: &str, phone: &str, email: &str) -> Contact {
     let mut c = Contact { display_name: name.into(), ..Contact::default() };
@@ -92,6 +92,19 @@ fn contacts_are_listed_searched_and_shown() {
     assert!(harness.query_by_label("Chen Wei").is_none());
 }
 
+/// The version the repository gives, worked out here again (`scripts/version.sh`), so About is compared with that and
+/// not with itself.
+fn repository_version() -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let base = std::fs::read_to_string(root.join("VERSION")).unwrap();
+    let git = |a: &[&str]| {
+        let out = std::process::Command::new("git").args(a).current_dir(&root).output().ok().filter(|o| o.status.success())?;
+        Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|s| !s.is_empty())
+    };
+    let count = git(&["log", "-1", "--format=%H", "--", "VERSION"]).and_then(|since| git(&["rev-list", "--count", &format!("{since}..HEAD")]));
+    format!("{}.{}", base.trim(), count.unwrap_or_else(|| "0".into()))
+}
+
 #[test]
 fn about_shows_name_version_and_author() {
     let mut harness = window(egui::Theme::Light, |state| {
@@ -100,7 +113,8 @@ fn about_shows_name_version_and_author() {
     });
     harness.run();
     harness.get_by_label("Herb's Contacts Optimizer");
-    harness.get_by_label(format!("Version {VERSION}").as_str());
+    let version = repository_version();
+    assert!(harness.query_by_label(&format!("Version {version}")).is_some(), "About doesn't show version {version}");
     harness.get_by_label("Clean up your contacts.");
     harness.get_by_label(format!("By {AUTHOR}").as_str());
     picture(&mut harness, "about.png");
