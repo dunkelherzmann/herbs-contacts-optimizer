@@ -3276,42 +3276,47 @@ fn note(harness: &Harness<'_, Option<AppState>>, index: usize) -> String {
 fn answers_go_into_the_notes_and_follow_every_change() {
     let dir = scratch("notes");
     let mut harness = tico_window(egui::Theme::Light, &dir);
-    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Mine\n+506 8300 0130: call after six".into();
+    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Mine\nWhatsApp: +506 8300 0130: call after six".into();
     harness.run();
     press(&mut harness, "Toolbox");
     press(&mut harness, "Check Numbers");
     let start = contacts(&harness).to_vec();
     let mine = note(&harness, 0);
+    let body = |harness: &Harness<'_, Option<AppState>>, index: usize| note(harness, index).lines().filter(|line| !line.starts_with("Checked on ")).collect::<Vec<_>>().join("\n");
     press(&mut harness, "Yes, +506 8300 0130");
-    let added = note(&harness, 0).strip_prefix(&format!("{mine}\n")).unwrap().to_string();
-    assert!(added.starts_with("+506 8300 0130: on WhatsApp (20"), "{added}");
+    assert!(note(&harness, 0).starts_with(&format!("{mine}\n\n\nChecked on ")));
+    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130: yes"));
     press(&mut harness, "No, +506 8300 0130 on Telegram");
-    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found on Telegram (20"));
+    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130: yes\nTelegram: +506 8300 0130: no"));
     assert!(state(&harness).books[0].changed);
     // A number in two contacts: both notes have it.
     press(&mut harness, "Yes, 8300 0132");
-    assert!(note(&harness, 0).contains("+506 8300 0132: on WhatsApp") && note(&harness, 1).contains("+506 8300 0132: on WhatsApp"));
+    assert!(body(&harness, 0).contains("WhatsApp: +506 8300 0130: yes, +506 8300 0132: yes"));
+    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132: yes");
     // Changed, then taken back; the user's own text and the look-alike line stay.
     press(&mut harness, "No, 8300 0132");
-    assert!(note(&harness, 1).contains("+506 8300 0132: not on WhatsApp") && !note(&harness, 1).contains(": on WhatsApp"));
+    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132: no");
     press(&mut harness, "No, 8300 0132");
-    assert!(!note(&harness, 1).contains("8300 0132") && note(&harness, 0).starts_with(&mine));
-    // A number deleted takes its line with it; put back, it comes back where it was.
+    assert!(note(&harness, 1).is_empty() && note(&harness, 0).starts_with(&mine));
+    // A number deleted takes its answers with it; put back, they come back.
     let before = note(&harness, 0);
     press(&mut harness, "Delete +506 8300 0130");
     assert_eq!(note(&harness, 0), mine);
     press(&mut harness, "Yes, +506 2200 0131");
     press(&mut harness, "Put Back");
-    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found") && note(&harness, 0).contains("+506 2200 0131: on WhatsApp"));
-    press(&mut harness, "Yes, +506 2200 0131");
+    assert!(body(&harness, 0).contains("+506 2200 0131: yes") && body(&harness, 0).contains("+506 8300 0130: yes") && body(&harness, 0).contains("Telegram: +506 8300 0130: no"));
     press(&mut harness, "Undo");
-    press(&mut harness, "Undo");
-    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp, not found") && note(&harness, 0).starts_with(&mine) && !note(&harness, 0).contains("2200 0131"));
-    assert_eq!(note(&harness, 0).len(), before.len());
+    assert_eq!(note(&harness, 0), before);
     while !harness.get_by_label("Undo").accesskit_node().is_disabled() {
         press(&mut harness, "Undo");
     }
     assert_eq!(contacts(&harness), start.as_slice());
+    // The card shows them.
+    press(&mut harness, "Yes, +506 8300 0130");
+    press(&mut harness, "No, +506 8300 0130 on Telegram");
+    press(&mut harness, "Close");
+    press(&mut harness, "Mario Lizano");
+    picture(&mut harness, "card-notes.png");
 }
 
 #[test]
@@ -3320,14 +3325,14 @@ fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
     let mut harness = check_view(egui::Theme::Dark, &dir);
     press(&mut harness, "Yes, +506 8300 0130");
     press(&mut harness, "Yes, 8300 0132");
-    // Another start, with the same contacts as their file has them: no lines yet.
+    // Another start, with the same contacts as their file has them: nothing in the notes yet.
     let mut harness = tico_window(egui::Theme::Dark, &dir);
     let start = contacts(&harness).to_vec();
     assert!(start.iter().all(|c| !c.note.contains("WhatsApp")));
     press(&mut harness, "Toolbox");
     press(&mut harness, "Check Numbers");
     harness.get_by_label("The recorded answers are now in the notes of 2 contacts.");
-    assert!(note(&harness, 0).contains("+506 8300 0130: on WhatsApp") && note(&harness, 1).contains("+506 8300 0132: on WhatsApp"));
+    assert!(note(&harness, 0).contains("+506 8300 0130: yes, +506 8300 0132: yes") && note(&harness, 1).contains("+506 8300 0132: yes"));
     // Opening again adds nothing twice; one step of the main Undo takes it all out.
     let with = contacts(&harness).to_vec();
     press(&mut harness, "Close");
@@ -3342,17 +3347,21 @@ fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
     press(&mut harness, "Check Numbers");
     press(&mut harness, "Undo");
     assert_eq!(contacts(&harness), start.as_slice());
-    // A line another computer wrote, about a number with no answer here, stays.
+    // An answer another computer wrote, about a number with none here, stays.
     press(&mut harness, "Close");
-    let theirs = "+506 2200 0131: not on WhatsApp (2026-01-02)";
-    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = theirs.into();
+    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Checked on 02/01/2026\nWhatsApp: +506 2200 0131: no".into();
     harness.run();
     press(&mut harness, "Toolbox");
     press(&mut harness, "Check Numbers");
-    assert!(note(&harness, 0).starts_with(theirs));
+    assert!(note(&harness, 0).contains("WhatsApp: +506 2200 0131: no, +506 8300 0130: yes"));
+    // They survive a file of each kind that holds notes.
+    for format in Format::WRITABLE {
+        let (_, back) = hco_core::read(&format.write(contacts(&harness)).unwrap()).unwrap();
+        assert!(back.iter().any(|c| c.note == note(&harness, 0)), "{}", format.label());
+    }
 }
 
 /// The contacts as they are but for the answers' lines in their notes.
 fn without_answers(harness: &Harness<'_, Option<AppState>>) -> Vec<Contact> {
-    contacts(harness).iter().cloned().map(|mut c| { c.note = hco_core::answers::without_lines(&c.note); c }).collect()
+    contacts(harness).iter().cloned().map(|mut c| { c.note = hco_core::answers::without_answers(&c.note); c }).collect()
 }

@@ -1289,11 +1289,11 @@ impl CheckView {
 }
 
 /// A full number in groups: "+506 8300 0132".
-/// Puts this line about a number into one contact's note, or takes it out.
-fn set_line(state: &mut AppState, index: usize, full: &str, line: Option<&str>) -> Option<NoteChange> {
+/// Puts a number's answers into one contact's note, or takes them out.
+fn set_marks(state: &mut AppState, index: usize, full: &str, marks: [Option<bool>; 2], date: Option<&str>) -> Option<NoteChange> {
     let book = state.books.get_mut(state.current)?;
     let c = book.contacts.get_mut(index)?;
-    let after = hco_core::answers::with_line(&c.note, full, line);
+    let after = hco_core::answers::with_answers(&c.note, &spaced_number(full), marks, date);
     if after == c.note {
         return None;
     }
@@ -1302,31 +1302,33 @@ fn set_line(state: &mut AppState, index: usize, full: &str, line: Option<&str>) 
     Some(NoteChange { index, full: full.to_string(), before, after })
 }
 
-/// Notes go back to how they were, the last change first; one changed since only loses or regains the line.
+/// Notes go back to how they were, the last change first; in one changed since, only the number's answers do.
 fn undo_notes(state: &mut AppState, notes: Vec<NoteChange>) {
     for change in notes.into_iter().rev() {
         let Some(book) = state.books.get_mut(state.current) else { return };
         let Some(c) = book.contacts.get_mut(change.index) else { continue };
-        c.note = if c.note == change.after { change.before } else { hco_core::answers::with_line(&c.note, &change.full, hco_core::answers::line_in(&change.before, &change.full).as_deref()) };
+        let shown = spaced_number(&change.full);
+        c.note = if c.note == change.after { change.before } else { hco_core::answers::with_answers(&c.note, &shown, hco_core::answers::marks_in(&change.before, &shown), None) };
         book.changed = true;
     }
 }
 
-/// Brings the line about a number up to date in the note of every contact that has the number.
+/// Brings a number's answers up to date in the note of every contact that has the number.
 fn note_answers(state: &mut AppState, full: &str) -> Vec<NoteChange> {
-    let recorded: Vec<(Service, Answer)> = Service::ALL.into_iter().filter_map(|service| Some((service, state.numbers.answers.get(full, service.key())?.clone()))).collect();
-    let line = hco_core::answers::note_line(&spaced_number(full), &recorded);
+    let recorded: Vec<Option<Answer>> = Service::ALL.into_iter().map(|service| state.numbers.answers.get(full, service.key()).cloned()).collect();
+    let marks = [recorded[0].as_ref().map(|a| a.yes), recorded[1].as_ref().map(|a| a.yes)];
+    let date = recorded.iter().flatten().map(|a| a.date.clone()).max().filter(|date| date.len() == 10);
     let Some(book) = state.books.get(state.current) else { return Vec::new() };
     let holders: Vec<usize> = (0..book.contacts.len()).filter(|&at| book.contacts[at].phones.iter().any(|p| state.numbers.read(&p.value).is_ok_and(|r| r.full == full))).collect();
-    holders.into_iter().filter_map(|index| set_line(state, index, full, line.as_deref())).collect()
+    holders.into_iter().filter_map(|index| set_marks(state, index, full, marks, date.as_deref())).collect()
 }
 
-/// A number left this contact: its line goes with it, unless the contact has the number twice.
+/// A number left this contact: its answers leave the note, unless the contact has the number twice.
 pub(crate) fn number_left(state: &mut AppState, index: usize, number: &str) {
     let Ok(read) = state.numbers.read(number) else { return };
     let still = state.books.get(state.current).and_then(|b| b.contacts.get(index)).is_some_and(|c| c.phones.iter().any(|p| state.numbers.read(&p.value).is_ok_and(|r| r.full == read.full)));
     if !still {
-        set_line(state, index, &read.full, None);
+        set_marks(state, index, &read.full, [None; 2], None);
     }
 }
 

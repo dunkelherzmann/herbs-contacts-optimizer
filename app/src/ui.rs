@@ -200,7 +200,7 @@ pub(crate) struct DeletedNumber {
     after: Contact,
     at: usize,
     pub(crate) number: Typed,
-    /// The note as it was: the line about the number left with it.
+    /// The note as it was: the answers about the number left it with the number.
     note: String,
 }
 
@@ -1969,8 +1969,8 @@ impl AppState {
 
 /// The same contact, whatever its note says about recorded answers: recording one changes nothing else in it.
 fn same_but_answers(a: &Contact, b: &Contact) -> bool {
-    use hco_core::answers::without_lines;
-    let (a_note, b_note) = (without_lines(&a.note), without_lines(&b.note));
+    use hco_core::answers::without_answers;
+    let (a_note, b_note) = (without_answers(&a.note), without_answers(&b.note));
     // Compared only when the notes agree: the rest is then the same or not, whatever their lines.
     a_note == b_note && *a == Contact { note: a.note.clone(), ..b.clone() }
 }
