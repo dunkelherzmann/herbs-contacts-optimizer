@@ -2030,13 +2030,15 @@ fn modal_at(ui: &mut egui::Ui, id: &'static str, width: f32, low: bool, add: imp
 /// A work view drawn in the window itself (the main area or the contact's panel). Returns whether
 /// Esc was pressed, which leaves it as Esc left the dialogs.
 pub(crate) fn pane(ui: &mut egui::Ui, id: &'static str, add: impl FnOnce(&mut egui::Ui)) -> bool {
+    // Esc in an open menu is the menu's: it only closes that.
+    let menu = egui::Popup::is_any_open(ui.ctx());
     ui.push_id(id, |ui| {
         outline_fields(ui);
         add(ui);
     });
     // Under a question the view rests: the key is the question's.
     // Taken, so the view it goes back to, drawn in this same frame, doesn't close on it too.
-    ui.is_enabled() && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
+    !menu && ui.is_enabled() && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
 }
 
 /// A scrolling list of exactly this height. Dialogs size themselves to their content, so a list

@@ -3405,3 +3405,30 @@ fn esc_and_quit_over_the_check_keep_it_and_lose_nothing() {
     press(&mut harness, "Undo");
     assert!(contacts(&harness)[0].note.is_empty());
 }
+
+#[test]
+fn esc_in_an_open_menu_closes_only_the_menu() {
+    let dir = scratch("esc-menu");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    press(&mut harness, "Delete 800 000 0133");
+    for menu in ["Label of +506 2200 0131: home", "Next: WhatsApp"] {
+        press(&mut harness, menu);
+        assert!(egui::Popup::is_any_open(&harness.ctx), "{menu}");
+        key(&mut harness, egui::Key::Escape);
+        assert!(!egui::Popup::is_any_open(&harness.ctx), "{menu}");
+        harness.get_by_label("Check Numbers");
+        assert!(!harness.get_by_label("Undo").accesskit_node().is_disabled());
+    }
+    // In the editor too: what is typed stays.
+    press(&mut harness, "Edit Contact");
+    type_into(&mut harness, "First name", "Typed");
+    harness.query_all_by_label_contains("Phone type: ").next().unwrap().click();
+    harness.run();
+    assert!(egui::Popup::is_any_open(&harness.ctx));
+    key(&mut harness, egui::Key::Escape);
+    harness.get_by_label("Save Contact");
+    key(&mut harness, egui::Key::Escape);
+    harness.get_by_label("Check Numbers");
+    key(&mut harness, egui::Key::Escape);
+    assert!(state(&harness).no_dialog());
+}
