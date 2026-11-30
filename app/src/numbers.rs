@@ -355,19 +355,23 @@ impl TypesView {
                 footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
                 return;
             }
-            if self.service == Service::Telegram && !low {
-                ui.label(RichText::new(TELEGRAM_NO).weak());
-            }
             if low {
                 let line = if self.service == Service::Telegram { "Told from the number alone. Not found on Telegram may only mean hidden; a Yes doesn't show whose it is." } else { "Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is." };
                 ui.add(Label::new(RichText::new(line).small().weak()).truncate());
             }
-            for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."].into_iter().filter(|_| !low) {
-                ui.label(RichText::new(line).weak());
+            let lines = ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."];
+            // All of them smaller where one would not fit its line.
+            let too_wide = lines.iter().any(|line| ui.fonts_mut(|fonts| fonts.layout_no_wrap(line.to_string(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE).size().x) > ui.available_width());
+            for line in lines.into_iter().filter(|_| !low) {
+                ui.label(if too_wide { RichText::new(line).small().weak() } else { RichText::new(line).weak() });
+            }
+            if self.service == Service::Telegram && !low {
+                ui.label(if too_wide { RichText::new(TELEGRAM_NO).small().weak() } else { RichText::new(TELEGRAM_NO).weak() });
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                country_row(ui, state, "Numbers without a country code are from");
+                // In the smallest window the long words would push the list under the next one.
+                country_row(ui, state, if low { "No code:" } else { "Numbers without a country code are from" });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     check = button(ui, "Check Numbers").on_hover_text("Open each number in WhatsApp or Telegram yourself and record the answer").clicked();
                     let combo = egui::ComboBox::from_id_salt("service shown").selected_text(self.service.name()).width(90.0).show_ui(ui, |ui| {
@@ -395,7 +399,10 @@ impl TypesView {
                         group_header(ui, "TYPES");
                         if !narrow {
                             // Each heading ends where its figures end; ON WHATSAPP stands over the three answers.
-                            let (end, y) = (ui.max_rect().right() - 8.0, ui.min_rect().center().y);
+                            // When the types scroll, their rows end before the scroll bar, and the headings with them.
+                            let below = height - ui.min_rect().height() - 20.0;
+                            let bar = if below < 28.0 * NumberType::ALL.len() as f32 { ui.spacing().scroll.allocated_width() } else { 0.0 };
+                            let (end, y) = (ui.max_rect().right() - 8.0 - bar, ui.min_rect().center().y);
                             let (font, weak) = (egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
                             for (back, heading) in [(0.0, "Not Checked"), (82.0, "No"), (126.0, "Yes"), (174.0, "All")] {
                                 ui.painter().text(egui::pos2(end - back, y + 14.0), egui::Align2::RIGHT_CENTER, heading, font.clone(), weak);
@@ -461,7 +468,7 @@ impl TypesView {
                             combo.response.on_hover_text("Show only the numbers with this answer");
                         });
                     });
-                    ui.add(Label::new(RichText::new(kind.line()).weak()).truncate());
+                    ui.add(Label::new(if low { RichText::new(kind.line()).small().weak() } else { RichText::new(kind.line()).weak() }).wrap());
                     let Some(book) = state.books.get(state.current) else { return };
                     let mut rows: Vec<&Entry> = of(kind).filter(|e| self.answer.lets_through(e.answer)).collect();
                     rows.sort_by_cached_key(|e| hco_core::text::plain(&book.contacts[e.holders[0].0].name()));
@@ -580,10 +587,25 @@ pub enum From {
     Types,
 }
 
+/// One note as it was and as it became, about one number.
+struct NoteChange {
+    index: usize,
+    full: String,
+    before: String,
+    after: String,
+}
+
 /// Something done in Check Numbers, for Undo.
 enum Done {
-    Answer { service: Service, full: String, before: Option<Answer>, index: usize, row: usize, what: String },
+    /// With the notes it changed.
+    Answer { service: Service, full: String, before: Option<Answer>, index: usize, row: usize, what: String, notes: Vec<NoteChange> },
+    /// The notes given the answers recorded before, when the view opened.
+    Noted { notes: Vec<NoteChange> },
     Deleted { index: usize, row: usize, what: String },
+    /// A whole contact. What was done before it is undone after it, so its places are right again by then.
+    Contact { index: usize, contact: Box<Contact>, ticked: bool, what: String },
+    /// A contact changed in the editor, or a number's label: the contact as it was before.
+    Edited { index: usize, before: Box<Contact>, what: String },
 }
 
 /// Check Numbers: contact by contact, every number, opened by the user's press and recorded by it.
@@ -596,6 +618,8 @@ pub struct CheckView {
     finished: bool,
     /// The last unchecked number was deleted: the contact stays, with its Put Back and a line saying so.
     gone_last: bool,
+    /// Where to go on when the contact asked about is deleted.
+    then: Option<usize>,
 }
 
 impl CheckView {
@@ -605,7 +629,7 @@ impl CheckView {
         let order = Self::order(state);
         let remembered = state.numbers.check_at.filter(|(id, at)| Some(*id) == book && order.contains(at)).map(|(_, at)| at);
         let selected = state.selected.filter(|at| order.contains(at));
-        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false, gone_last: false };
+        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false, gone_last: false, then: None };
         match selected.or(remembered) {
             Some(at) => view.at = at,
             None => {
@@ -615,6 +639,19 @@ impl CheckView {
             }
         }
         view.row = Self::next_row(state, view.at, None).unwrap_or(0);
+        // What was recorded before goes into the notes too, as one thing Undo takes back.
+        let numbers: std::collections::BTreeSet<String> = entries(state, Service::WhatsApp).iter().filter_map(|e| state.numbers.read(&e.shown).ok().map(|r| r.full)).collect();
+        let mut notes = Vec::new();
+        for full in numbers {
+            if Service::ALL.iter().any(|service| state.numbers.answers.get(&full, service.key()).is_some()) {
+                notes.extend(note_answers(state, &full));
+            }
+        }
+        if !notes.is_empty() {
+            let contacts: std::collections::BTreeSet<usize> = notes.iter().map(|n| n.index).collect();
+            state.status = format!("The recorded answers are now in the notes of {}.", count(contacts.len(), "contact"));
+            view.done.push(Done::Noted { notes });
+        }
         view.finished = selected.is_none() && !order.iter().any(|&i| Self::next_row(state, i, None).is_some());
         Dialog::Check(Box::new(view))
     }
@@ -664,21 +701,83 @@ impl CheckView {
             Some(yes) => format!("Recorded: {number} {} {}.", if service == Service::Telegram && !yes { "was" } else { "is" }, service.words(yes)),
             None => format!("Taken back: {number} is not checked in {}.", service.name()),
         };
-        self.done.push(Done::Answer { service, full: read.full, before, index: self.at, row, what: format!("{number}, {}: {word}", service.name()) });
+        let notes = note_answers(state, &read.full);
+        self.done.push(Done::Answer { service, full: read.full, before, index: self.at, row, what: format!("{number}, {}: {word}", service.name()), notes });
         true
+    }
+
+    /// The contact asked about is deleted: on to the next one.
+    pub(crate) fn contact_deleted(&mut self, state: &mut AppState, index: usize, contact: Contact, ticked: bool) {
+        let what = format!("{}, deleted", shown_name(&contact));
+        self.done.push(Done::Contact { index, contact: Box::new(contact), ticked, what });
+        self.at = self.then.take().map_or(0, |at| if at > index { at - 1 } else { at });
+        self.row = Self::next_row(state, self.at, None).unwrap_or(0);
+        self.gone_last = false;
+        self.finished = !Self::order(state).iter().any(|&i| Self::next_row(state, i, None).is_some());
+    }
+
+    /// The contact was saved in the editor: one more thing Undo takes back.
+    pub(crate) fn contact_edited(&mut self, state: &mut AppState, index: usize, before: Contact) {
+        let Some(now) = state.books.get(state.current).and_then(|b| b.contacts.get(index)) else { return };
+        if *now != before {
+            let what = format!("{}, edited", shown_name(&before));
+            self.done.push(Done::Edited { index, before: Box::new(before), what });
+            self.finished = false;
+            self.gone_last = false;
+        }
+    }
+
+    /// Gives one number another label, in its row.
+    fn relabel(&mut self, state: &mut AppState, row: usize, kind: &str) {
+        let Some(book) = state.books.get_mut(state.current) else { return };
+        let Some(c) = book.contacts.get_mut(self.at).filter(|c| c.phones.get(row).is_some_and(|p| p.kind != kind)) else { return };
+        let before = Box::new(c.clone());
+        c.phones[row].kind = kind.to_string();
+        book.changed = true;
+        let what = format!("{}, {kind}", c.phones[row].value);
+        state.status = format!("{} is now {kind}.", c.phones[row].value);
+        self.done.push(Done::Edited { index: self.at, before, what });
     }
 
     fn undo(&mut self, state: &mut AppState) {
         match self.done.pop() {
-            Some(Done::Answer { service, full, before, index, row, what }) => {
+            Some(Done::Edited { index, before, what }) => {
+                let Some(book) = state.books.get_mut(state.current) else { return };
+                if let Some(c) = book.contacts.get_mut(index) {
+                    *c = *before;
+                    book.changed = true;
+                    state.status = format!("Undone: {what}.");
+                    (self.at, self.row) = (index, 0);
+                }
+            }
+            Some(Done::Contact { index, contact, ticked, what }) => {
+                let Some(book) = state.books.get_mut(state.current) else { return };
+                let index = index.min(book.contacts.len());
+                book.contacts.insert(index, *contact);
+                book.changed = true;
+                // Ticks and the selection are places: those from here on move down one.
+                state.checked = state.checked.iter().map(|&i| if i >= index { i + 1 } else { i }).collect();
+                if ticked {
+                    state.checked.insert(index);
+                }
+                state.selected = None;
+                state.status = format!("Undone: {what}.");
+                (self.at, self.row) = (index, 0);
+            }
+            Some(Done::Noted { notes }) => {
+                undo_notes(state, notes);
+                state.status = "Undone: the answers in the notes.".to_string();
+            }
+            Some(Done::Answer { service, full, before, index, row, what, notes }) => {
                 let now = state.numbers.answers.get(&full, service.key()).cloned();
                 state.numbers.answers.set(&full, service.key(), before.clone());
                 if state.save_answers() {
+                    undo_notes(state, notes);
                     state.status = format!("Undone: {what}.");
                     (self.at, self.row) = (index, row);
                 } else {
                     state.numbers.answers.set(&full, service.key(), now);
-                    self.done.push(Done::Answer { service, full, before, index, row, what });
+                    self.done.push(Done::Answer { service, full, before, index, row, what, notes });
                 }
             }
             Some(Done::Deleted { index, row, what }) => {
@@ -700,7 +799,7 @@ impl CheckView {
         let figures: Vec<(Service, usize, usize, usize)> = Service::ALL.into_iter().map(|each| (each, tally(each, None), tally(each, Some(true)), tally(each, Some(false)))).collect();
         let closed_off = all.iter().filter(|e| !e.openable).count();
         let holders: HashMap<String, Vec<usize>> = all.iter().filter_map(|e| state.numbers.read(&e.shown).ok().map(|r| (r.full, e.holders.iter().map(|h| h.0).collect()))).collect();
-        let (mut back, mut close, mut leave_finished) = (false, false, false);
+        let (mut back, mut close, mut leave_finished, mut delete_contact, mut edit_contact, mut relabel) = (false, false, false, false, false, None);
         let (mut open, mut answer, mut take_back, mut delete, mut put_back, mut undo, mut previous, mut next) = (None, None, None, None, false, false, false, false);
         let was_unfocused = !ui.ctx().text_edit_focused() && !egui::Popup::is_any_open(ui.ctx()) && ui.is_enabled();
         let undo_key = egui::KeyboardShortcut::new(Modifiers::COMMAND, Key::Z);
@@ -718,15 +817,16 @@ impl CheckView {
                     ui.label(RichText::new("Check Numbers").size(15.0).variation("wght", 600.0).strong());
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if !low && closed_off > 0 {
-                        ui.label(RichText::new(&unopened).small().weak()).on_hover_text("Not valid, or without a country code");
-                    }
                     if low {
                         let words = figures.iter().map(|(each, done, ..)| format!("{} {done}", each.name())).collect::<Vec<_>>().join(", ");
                         ui.label(RichText::new(format!("{words} of {total}")).small().weak()).on_hover_text(&unopened);
                     } else if total > 0 {
-                        ui.allocate_ui_with_layout(egui::vec2(236.0, 36.0), Layout::top_down(Align::Max), |ui| {
-                            ui.set_width(236.0);
+                        // In a column of its own, beside the title too, which keeps its place under the way back.
+                        let corner = ui.available_rect_before_wrap();
+                        let column = egui::Rect::from_min_size(egui::pos2(corner.right() - 250.0, corner.top() - 12.0), egui::vec2(250.0, 60.0));
+                        let mut side = ui.new_child(egui::UiBuilder::new().max_rect(column).layout(Layout::top_down(Align::Max)));
+                        side.allocate_ui_with_layout(egui::vec2(250.0, 52.0), Layout::top_down(Align::Max), |ui| {
+                            ui.set_width(250.0);
                             ui.spacing_mut().item_spacing.y = 0.0;
                             ui.spacing_mut().interact_size.y = 16.0;
                             for (each, done, ..) in &figures {
@@ -739,6 +839,9 @@ impl CheckView {
                                     ui.painter().rect_filled(part, 2.5, ui.visuals().selection.bg_fill);
                                 });
                             }
+                            if closed_off > 0 {
+                                ui.label(RichText::new(&unopened).small().weak()).on_hover_text("Not valid, or without a country code");
+                            }
                         });
                     }
                 });
@@ -750,7 +853,18 @@ impl CheckView {
             if total == 0 && state.number_to_put_back(self.at).is_none() {
                 ui.add_space(40.0);
                 ui.vertical_centered(|ui| ui.label(RichText::new("No phone numbers in this address book").weak()));
-                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked());
+                // The last contact may just have been deleted: the way back stays.
+                footer(ui, |ui| {
+                    close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked();
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        if !self.done.is_empty() {
+                            undo = button(ui, "Undo").on_hover_text("Take back the last thing done here").clicked();
+                        }
+                    });
+                });
+                if was_unfocused && !self.done.is_empty() {
+                    undo |= ui.input_mut(|input| input.consume_shortcut(&undo_key));
+                }
                 return;
             }
             if low {
@@ -807,19 +921,27 @@ impl CheckView {
             self.row = self.row.min(c.phones.len().saturating_sub(1));
             let here = |service: Service| c.phones.iter().filter(|p| state.numbers.answer(service, &p.value).is_some()).count();
             let mine = format!("{}: WhatsApp {}, Telegram {}", count(c.phones.len(), "number"), here(Service::WhatsApp), here(Service::Telegram));
+            // In a low window the words give way to the buttons: the hover text of the progress has them.
+            let mine_short = count(c.phones.len(), "number");
             ui.horizontal(|ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let remove = ui.add(crate::ui::danger_button(ui, if low { "Delete" } else { "Delete Contact" }));
+                    remove.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Delete Contact"));
+                    delete_contact = remove.on_hover_text("Delete this contact with all its numbers, after asking; Undo brings it back").clicked();
+                    let edit = ui.add(Button::new("Edit"));
+                    edit.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Edit Contact"));
+                    edit_contact = edit.on_hover_text("Open this contact in the editor, then come back here").clicked();
                     if low {
                         country_row_low(ui, state);
                     }
-                    ui.label(RichText::new(mine).small().weak());
+                    ui.label(RichText::new(if low { mine_short } else { mine }).small().weak());
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         let name = Label::new(RichText::new(shown_name(&c)).size(16.0).strong()).truncate();
                         if low {
                             ui.add(name);
                             return;
                         }
-                        crate::editor::circle(ui, state, &c, 40.0, "The contact's picture");
+                        crate::editor::circle(ui, &state.pictures, &c, 40.0, "The contact's picture");
                         let work: Vec<&str> = [c.title.as_str(), c.company.as_str()].into_iter().filter(|t| !t.is_empty()).collect();
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;
@@ -945,9 +1067,24 @@ impl CheckView {
                             }
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                            ui.allocate_ui_with_layout(egui::vec2(58.0, 20.0), Layout::right_to_left(Align::Center), |ui| {
-                                ui.set_width(58.0);
-                                ui.add(Label::new(RichText::new(if phone.kind.is_empty() { "other" } else { &phone.kind }).weak()).truncate());
+                            let word = if phone.kind.is_empty() { "other" } else { &phone.kind };
+                            let label = ui.add_sized([88.0, 24.0], Button::new(word).right_text("   ").truncate());
+                            // The arrow every menu of the app has.
+                            let (tip, ink) = (egui::pos2(label.rect.right() - 12.0, label.rect.center().y + 2.5), ui.visuals().text_color());
+                            ui.painter().add(egui::Shape::convex_polygon(vec![tip + egui::vec2(-4.0, -5.0), tip + egui::vec2(4.0, -5.0), tip], ink, egui::Stroke::NONE));
+                            label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), format!("Label of {number}: {word}")));
+                            let label = label.on_hover_text("What this number is: choose another label. A label of your own is in Edit");
+                            if label.clicked() {
+                                self.row = row;
+                            }
+                            egui::Popup::menu(&label).show(|ui| {
+                                ui.spacing_mut().button_padding.x = 8.0;
+                                for &usual in crate::editor::kinds("Phone") {
+                                    if ui.add(Button::new(usual).selected(usual == phone.kind)).clicked() {
+                                        relabel = Some((row, usual));
+                                        ui.close();
+                                    }
+                                }
                             });
                             ui.vertical(|ui| {
                                 let mut notes = Vec::new();
@@ -961,10 +1098,11 @@ impl CheckView {
                                     }
                                 }
                                 ui.spacing_mut().item_spacing.y = 0.0;
-                                ui.add_space(if notes.is_empty() { (CHECK_ROW - 18.0) / 2.0 } else { (CHECK_ROW - 32.0) / 2.0 });
+                                ui.add_space((CHECK_ROW - 18.0 - 14.0 * notes.len() as f32) / 2.0 + if notes.is_empty() { 2.0 } else { 0.0 });
                                 ui.add(Label::new(number).truncate()).on_hover_text(state.numbers.hover(number));
-                                if !notes.is_empty() {
-                                    ui.add(Label::new(RichText::new(notes.join(", ")).small().weak()).truncate());
+                                // One line each, so neither is cut short by the other.
+                                for note in notes {
+                                    ui.add(Label::new(RichText::new(note).small().weak()).truncate());
                                 }
                             });
                         });
@@ -1005,7 +1143,8 @@ impl CheckView {
                 close = button(ui, "Close").on_hover_text("Close Check Numbers (Esc)").clicked();
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     let last = self.done.last().map(|d| match d {
-                        Done::Answer { what, .. } | Done::Deleted { what, .. } => what.clone(),
+                        Done::Noted { .. } => "the answers added to the notes".to_string(),
+                        Done::Answer { what, .. } | Done::Deleted { what, .. } | Done::Contact { what, .. } | Done::Edited { what, .. } => what.clone(),
                     });
                     let hover = last.map_or("Nothing to take back".to_string(), |what| format!("Take back the last thing done here ({}): {what}", ui.ctx().format_shortcut(&undo_key)));
                     undo = ui.add_enabled(!self.done.is_empty(), Button::new("Undo").min_size(crate::toolbox::BUTTON)).on_hover_text(&hover).on_disabled_hover_text(hover).clicked();
@@ -1103,13 +1242,28 @@ impl CheckView {
             if let Some(row) = state.put_number_back(self.at) {
                 self.row = row;
                 // The same step for Undo: it is off its list.
-                if let Some(at) = self.done.iter().rposition(|d| matches!(d, Done::Deleted { index, .. } if *index == self.at)) {
+                if let Some(at) = self.done.iter().rposition(|d| matches!(d, Done::Deleted { index, .. } if *index == self.at)).filter(|&at| !self.done[at..].iter().any(|d| matches!(d, Done::Contact { .. } | Done::Edited { .. }))) {
                     self.done.remove(at);
                 }
             }
         }
         if leave_finished || undo {
             self.finished = false;
+        }
+        if let Some((row, kind)) = relabel {
+            self.relabel(state, row, kind);
+        }
+        if edit_contact {
+            if let Some(contact) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() {
+                let at = self.at;
+                return Dialog::Editor(crate::editor::Editor::new(Some(at), contact).returning_to(Dialog::Check(self)));
+            }
+        }
+        if delete_contact {
+            let here = order.iter().position(|&i| i == self.at);
+            let beside = here.and_then(|p| order.get(p + 1).or_else(|| p.checked_sub(1).and_then(|p| order.get(p)))).copied();
+            self.then = self.next_contact(state, &order).or(beside);
+            return Dialog::ConfirmDelete(self.at, Some(Box::new(Dialog::Check(self))));
         }
         if undo {
             self.undo(state);
@@ -1139,6 +1293,57 @@ impl CheckView {
 }
 
 /// A full number in groups: "+506 8300 0132".
+/// Puts a number's answers into one contact's note, or takes them out.
+fn set_marks(state: &mut AppState, index: usize, full: &str, marks: [Option<bool>; 2], date: Option<&str>) -> Option<NoteChange> {
+    let book = state.books.get_mut(state.current)?;
+    let c = book.contacts.get_mut(index)?;
+    let after = hco_core::answers::with_answers(&c.note, &spaced_number(full), marks, date);
+    if after == c.note {
+        return None;
+    }
+    let before = std::mem::replace(&mut c.note, after.clone());
+    book.changed = true;
+    Some(NoteChange { index, full: full.to_string(), before, after })
+}
+
+/// Notes go back to how they were, the last change first; in one changed since, only the number's answers do.
+fn undo_notes(state: &mut AppState, notes: Vec<NoteChange>) {
+    for change in notes.into_iter().rev() {
+        let Some(book) = state.books.get_mut(state.current) else { return };
+        let Some(c) = book.contacts.get_mut(change.index) else { continue };
+        let shown = spaced_number(&change.full);
+        c.note = if c.note == change.after { change.before } else { hco_core::answers::with_answers(&c.note, &shown, hco_core::answers::marks_in(&change.before, &shown), None) };
+        book.changed = true;
+    }
+}
+
+/// Brings a number's answers up to date in the note of every contact that has the number.
+fn note_answers(state: &mut AppState, full: &str) -> Vec<NoteChange> {
+    let recorded: Vec<Option<Answer>> = Service::ALL.into_iter().map(|service| state.numbers.answers.get(full, service.key()).cloned()).collect();
+    let marks = [recorded[0].as_ref().map(|a| a.yes), recorded[1].as_ref().map(|a| a.yes)];
+    let date = recorded.iter().flatten().map(|a| a.date.clone()).max().filter(|date| date.len() == 10);
+    let Some(book) = state.books.get(state.current) else { return Vec::new() };
+    let holders: Vec<usize> = (0..book.contacts.len()).filter(|&at| book.contacts[at].phones.iter().any(|p| state.numbers.read(&p.value).is_ok_and(|r| r.full == full))).collect();
+    holders.into_iter().filter_map(|index| set_marks(state, index, full, marks, date.as_deref())).collect()
+}
+
+/// A number left this contact: its answers leave the note, unless the contact has the number twice.
+pub(crate) fn number_left(state: &mut AppState, index: usize, number: &str) {
+    let Ok(read) = state.numbers.read(number) else { return };
+    let still = state.books.get(state.current).and_then(|b| b.contacts.get(index)).is_some_and(|c| c.phones.iter().any(|p| state.numbers.read(&p.value).is_ok_and(|r| r.full == read.full)));
+    if !still {
+        set_marks(state, index, &read.full, [None; 2], None);
+    }
+}
+
+/// A number came back: the answers recorded about it are brought up to date in the notes.
+pub(crate) fn number_back(state: &mut AppState, number: &str) {
+    let Ok(read) = state.numbers.read(number) else { return };
+    if Service::ALL.iter().any(|service| state.numbers.answers.get(&read.full, service.key()).is_some()) {
+        note_answers(state, &read.full);
+    }
+}
+
 fn spaced_number(full: &str) -> String {
     let code = hco_core::countries::code_of(full).unwrap_or_default();
     let rest = full.strip_prefix(&code).unwrap_or(full);

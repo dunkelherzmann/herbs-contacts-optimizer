@@ -49,7 +49,7 @@ pub fn palette(dark: bool) -> Palette {
 fn gnome(dark: bool) -> Palette {
     let rgb = Color32::from_rgb;
     if dark {
-        Palette { content: rgb(0x1d, 0x1d, 0x20), sidebar: rgb(0x2e, 0x2e, 0x32), bar: rgb(0x26, 0x26, 0x29), capsule: rgb(0x33, 0x33, 0x36), capsule_on: rgb(0x3e, 0x3e, 0x42), secondary: rgb(0x9f, 0x9f, 0xa1), separator: rgb(0x48, 0x48, 0x4c), danger: rgb(0xff, 0x93, 0x8c), danger_fill: rgb(0xc0, 0x1c, 0x28) }
+        Palette { content: rgb(0x1d, 0x1d, 0x20), sidebar: rgb(0x2e, 0x2e, 0x32), bar: rgb(0x26, 0x26, 0x29), capsule: rgb(0x33, 0x33, 0x36), capsule_on: rgb(0x4c, 0x4c, 0x52), secondary: rgb(0x9f, 0x9f, 0xa1), separator: rgb(0x48, 0x48, 0x4c), danger: rgb(0xff, 0x93, 0x8c), danger_fill: rgb(0xc0, 0x1c, 0x28) }
     } else {
         Palette { content: grey(0xff), sidebar: rgb(0xeb, 0xeb, 0xed), bar: grey(0xf7), capsule: grey(0xec), capsule_on: grey(0xdf), secondary: rgb(0x80, 0x80, 0x84), separator: rgb(0xdb, 0xdb, 0xdc), danger: rgb(0xc0, 0x1c, 0x28), danger_fill: rgb(0xc0, 0x1c, 0x28) }
     }
@@ -162,5 +162,9 @@ pub fn install(ctx: &egui::Context) {
         style.spacing.item_spacing = egui::vec2(8.0, 6.0);
         style.spacing.button_padding = egui::vec2(10.0, 4.0);
         style.spacing.interact_size.y = 26.0;
+        // A list that scrolls shows so at rest, with a thin bar beside what is in it.
+        style.spacing.scroll.floating_width = 4.0;
+        style.spacing.scroll.floating_allocated_width = 8.0;
+        style.spacing.scroll.dormant_handle_opacity = 0.35;
     });
 }

@@ -179,7 +179,8 @@ pub enum Dialog {
     ConfirmQuit(Box<Dialog>),
     Editor(Editor),
     /// Asks before deleting the contact at this place in the current book.
-    ConfirmDelete(usize, Option<Box<Step>>),
+    /// With the view it was asked in, to go back to.
+    ConfirmDelete(usize, Option<Box<Dialog>>),
     ConfirmDeleteTicked,
     /// Asks where the ticked contacts of this address book go: to one that is open, or to a new one.
     Transfer { from: BookId, to: Option<BookId>, moving: bool },
@@ -199,6 +200,8 @@ pub(crate) struct DeletedNumber {
     after: Contact,
     at: usize,
     pub(crate) number: Typed,
+    /// The note as it was: the answers about the number left it with the number.
+    note: String,
 }
 
 impl Dialog {
@@ -209,6 +212,26 @@ impl Dialog {
             Dialog::BulkEdit(form) => !form.is_empty(),
             _ => false,
         }
+    }
+}
+
+/// Pictures already turned into textures, by a mark made from their bytes; shared by every copy of this.
+#[derive(Clone, Default)]
+pub(crate) struct Pictures(std::rc::Rc<std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>>);
+
+impl Pictures {
+    /// A contact's picture ready for drawing, made small once and kept. `None` when it cannot be read.
+    pub(crate) fn picture(&self, ctx: &egui::Context, photo: &hco_core::Photo) -> Option<egui::TextureHandle> {
+        let mark = fnv(&photo.data);
+        self.0
+            .borrow_mut()
+            .entry(mark)
+            .or_insert_with(|| {
+                let small = image::load_from_memory(&photo.data).ok()?.thumbnail(256, 256).to_rgba8();
+                let pixels = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
+                Some(ctx.load_texture(format!("picture-{mark:x}"), pixels, egui::TextureOptions::LINEAR))
+            })
+            .clone()
     }
 }
 
@@ -249,8 +272,9 @@ pub struct AppState {
     pub(crate) deleted_numbers: Vec<DeletedNumber>,
     /// A number was put back since the changes were last looked at.
     pub(crate) put_back: bool,
-    /// Pictures already turned into textures, by a mark made from their bytes.
-    pictures: std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>,
+    /// Files that came while something was open: they open once it is closed.
+    waiting: Vec<PathBuf>,
+    pub(crate) pictures: Pictures,
     pub(crate) dialog: Dialog,
     pub(crate) status: String,
     focus_search: bool,
@@ -288,6 +312,7 @@ impl AppState {
             numbers: numbers::Numbers::default(),
             deleted_numbers: Vec::new(),
             put_back: false,
+            waiting: Vec::new(),
             pictures: Default::default(),
             dialog: Dialog::None,
             status: String::new(),
@@ -303,6 +328,20 @@ impl AppState {
         match read {
             Ok((format, contacts)) => self.add_book(Book { id: Default::default(), name, path: Some(path), format, contacts, changed: false }),
             Err(error) => self.dialog = Dialog::Message { title: format!("“{name}” could not be opened"), text: plain_error(&path, error) },
+        }
+    }
+
+    /// Opens files dropped on the window. While a question, form or view is open they wait: another address
+    /// book coming to the front would put its contacts under what is open.
+    pub fn take_files(&mut self, paths: Vec<PathBuf>) {
+        if let (false, Some(path)) = (self.no_dialog(), paths.last()) {
+            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            self.status = format!("{name} opens once what is open here is closed.");
+        }
+        self.waiting.extend(paths);
+        while self.no_dialog() && !self.waiting.is_empty() {
+            let path = self.waiting.remove(0);
+            self.open_path(path);
         }
     }
 
@@ -371,20 +410,6 @@ impl AppState {
             }
         }
         self.remembered = (self.sort, self.descending, self.show_filters);
-    }
-
-    /// A contact's picture ready for drawing, made small once and kept. `None` when it cannot be read.
-    pub(crate) fn picture(&self, ctx: &egui::Context, photo: &hco_core::Photo) -> Option<egui::TextureHandle> {
-        let mark = fnv(&photo.data);
-        self.pictures
-            .borrow_mut()
-            .entry(mark)
-            .or_insert_with(|| {
-                let small = image::load_from_memory(&photo.data).ok()?.thumbnail(256, 256).to_rgba8();
-                let pixels = egui::ColorImage::from_rgba_unmultiplied([small.width() as usize, small.height() as usize], small.as_raw());
-                Some(ctx.load_texture(format!("picture-{mark:x}"), pixels, egui::TextureOptions::LINEAR))
-            })
-            .clone()
     }
 
     /// Orders the list by this; asking for the same order again turns it around.
@@ -532,7 +557,7 @@ impl AppState {
 
     /// True while quitting would lose something, unless Quit Without Saving was pressed.
     pub fn unsaved(&self) -> bool {
-        !self.quitting && (self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
+        !self.quitting && (!self.waiting.is_empty() || self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
     }
 
     /// Whether nothing is open over or in the window.
@@ -635,9 +660,7 @@ impl AppState {
                     .add_filter("Contacts", &["vcf", "vcard", "csv", "tsv", "txt", "ldif", "ldi", "json", "xml", "xlsx"])
                     .add_filter("All files", &["*"])
                     .pick_files();
-                for path in picked.unwrap_or_default() {
-                    self.open_path(path);
-                }
+                self.take_files(picked.unwrap_or_default());
             }
             Command::Save => self.save(),
             Command::Restore => self.restore_backup(),
@@ -768,7 +791,7 @@ impl AppState {
         }
         let mut command = None;
         // ⇧⌘F comes before ⌘F: a shortcut without Shift also takes the key with Shift.
-        let working = self.working();
+        let (working, quiet) = (self.working(), self.no_dialog());
         let list_has_keys = self.no_dialog() && !ui.ctx().text_edit_focused();
         ui.input_mut(|input| {
             if input.consume_shortcut(&QUIT) {
@@ -777,7 +800,8 @@ impl AppState {
             if input.consume_shortcut(&KEEP_ON_TOP) {
                 command = Some(Command::KeepOnTop);
             }
-            if working {
+            // Under a question or form they would change what it is about.
+            if working || !quiet {
                 return;
             }
             // A text field keeps ⌘Z for what is typed in it. ⇧⌘Z first: ⌘Z also takes the key with Shift.
@@ -807,8 +831,8 @@ impl AppState {
             command = Some(key);
         }
         let dropped: Vec<PathBuf> = ui.input(|input| input.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
-        for path in dropped {
-            self.open_path(path);
+        if !dropped.is_empty() || !self.waiting.is_empty() {
+            self.take_files(dropped);
         }
 
         // The app's own layout, in Finder's colours: toolbar across the top, address books at the
@@ -850,7 +874,7 @@ impl AppState {
             egui::Panel::right("editor")
                 .default_size(440.0)
                 .min_size(360.0)
-                .frame(frame(palette.content).inner_margin(egui::Margin::same(16)))
+                .frame(frame(palette.content).inner_margin(egui::Margin { left: 16, right: 16, top: 16, bottom: 0 }))
                 .show(ui, |ui| self.work_view(ui));
         } else if listing {
             egui::Panel::right("details")
@@ -879,6 +903,10 @@ impl AppState {
             }
             self.run(command);
         }
+        if !self.waiting.is_empty() && self.no_dialog() {
+            ui.ctx().request_repaint();
+        }
+        focus_ring(ui);
         if self.note_changes() {
             ui.ctx().request_repaint();
         }
@@ -963,7 +991,7 @@ impl AppState {
     fn main_menu(&mut self, ui: &mut egui::Ui, command: &mut Option<Command>) {
         let has_book = !self.books.is_empty();
         // While a work view is open, only View and Help work: the rest would change what it shows.
-        let free = !self.working();
+        let free = !self.working() && self.no_dialog();
         let key = |ui: &egui::Ui, shortcut: &KeyboardShortcut| ui.ctx().format_shortcut(shortcut);
         let (menu, _) = egui::containers::menu::MenuButton::from_button(Button::new("     ").min_size(egui::vec2(34.0, 26.0))).ui(ui, |ui| {
             ui.set_min_width(230.0);
@@ -990,7 +1018,7 @@ impl AppState {
                     ui.disable();
                 }
                 let selected = self.selected.is_some();
-                for (back, label, value, shortcut, nothing) in [(true, "Undo", Command::Undo, &UNDO, "Nothing to take back"), (false, "Redo", Command::Redo, &REDO, "Nothing to do again")] {
+                for (back, label, value, shortcut, nothing) in [(true, "Undo", Command::Undo, &UNDO, "Nothing to take back"), (false, "Redo", Command::Redo, if cfg!(target_os = "macos") { &REDO } else { &REDO_Y }, "Nothing to do again")] {
                     let what = self.can_go(back).map(str::to_string);
                     let hover = what.as_ref().map_or(nothing.to_string(), |what| format!("{label}: {what}"));
                     // Named by what it takes back, as far as it fits; the hover text has it whole.
@@ -1100,6 +1128,7 @@ impl AppState {
                 Some(path) => path.display().to_string(),
                 None => book.name.clone(),
             };
+            let hover = if book.read_only() { format!("{hover} (read-only)") } else { hover };
             let row = row.on_hover_text(format!("{hover}\n{}-click, Shift-click or drag to select several", if cfg!(target_os = "macos") { "Command" } else { "Ctrl" }));
             if row.clicked() {
                 picked = Some(index);
@@ -1114,7 +1143,7 @@ impl AppState {
         }
         if self.books.is_empty() {
             ui.horizontal(|ui| {
-                ui.add_space(8.0);
+                ui.add_space(6.0);
                 ui.label(RichText::new("None yet").weak());
             });
         }
@@ -1149,7 +1178,7 @@ impl AppState {
         }
         ui.add_space(4.0);
         let link = ui.horizontal(|ui| {
-            ui.add_space(8.0);
+            ui.add_space(6.0);
             ui.link("Open a file…")
         });
         if link.inner.on_hover_text("Open a contacts file as an address book").clicked() {
@@ -1309,7 +1338,7 @@ impl AppState {
         // A phone number of the usual length is whole; the name and the e-mail share the rest.
         let usual = ui.fonts_mut(|fonts| fonts.layout_no_wrap("+00 00 0000 0000".into(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) - 4.0;
         let any_email = shown.iter().any(|&at| book.contacts[at].emails.first().is_some_and(|e| !e.value.is_empty()));
-        let phone = if room > 560.0 { room * 0.3 } else { usual.min(room * 0.5) };
+        let phone = if room > 560.0 { room * 0.3 } else { usual.min(room * 0.56) };
         let widths = if with_email { {
             // With no e-mail in the list its column keeps only its heading.
             let email = if any_email { (room - phone) * 0.48 } else { 60.0 };
@@ -1392,7 +1421,7 @@ impl AppState {
                     });
                     let selected = self.selected == Some(index);
                     row.col(|ui| {
-                        crate::editor::circle(ui, this, contact, 22.0, &format!("{}, picture or initials", contact.name()));
+                        crate::editor::circle(ui, &this.pictures, contact, 22.0, &format!("{}, picture or initials", contact.name()));
                         cell(ui, &contact.name(), true, selected);
                     });
                     row.col(|ui| cell(ui, contact.phones.first().map_or("", |p| &p.value), false, selected));
@@ -1446,7 +1475,7 @@ impl AppState {
         egui::ScrollArea::vertical().auto_shrink(false).min_scrolled_height(0.0).show(ui, |ui| {
             let work: Vec<&str> = [c.title.as_str(), c.department.as_str(), c.company.as_str()].into_iter().filter(|s| !s.is_empty()).collect();
             ui.horizontal(|ui| {
-                crate::editor::circle(ui, self, c, 54.0, &format!("Picture of {}", c.name()));
+                crate::editor::circle(ui, &self.pictures, c, 54.0, &format!("Picture of {}", c.name()));
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
                     let with_work = !work.is_empty() && work.join(", ") != c.name();
@@ -1561,15 +1590,18 @@ impl AppState {
 
     pub(crate) fn delete_number(&mut self, index: usize, at: usize) -> bool {
         let Some(book) = self.books.get_mut(self.current) else { return false };
-        let of = book.contacts.len();
+        let (id, of) = (book.id, book.contacts.len());
         let Some(c) = book.contacts.get_mut(index) else { return false };
         if at >= c.phones.len() {
             return false;
         }
+        let note = c.note.clone();
         let number = c.phones.remove(at);
-        self.status = format!("Deleted the number {}.", number.value);
-        self.deleted_numbers.push(DeletedNumber { book: book.id, index, of, after: c.clone(), at, number });
         book.changed = true;
+        self.status = format!("Deleted the number {}.", number.value);
+        numbers::number_left(self, index, &number.value);
+        let after = self.books[self.current].contacts[index].clone();
+        self.deleted_numbers.push(DeletedNumber { book: id, index, of, after, at, number, note });
         true
     }
 
@@ -1577,7 +1609,7 @@ impl AppState {
     fn last_deleted(&self, index: usize) -> Option<usize> {
         let book = self.books.get(self.current)?;
         let c = book.contacts.get(index)?;
-        self.deleted_numbers.iter().rposition(|d| d.book == book.id && d.index == index && d.of == book.contacts.len() && d.after == *c)
+        self.deleted_numbers.iter().rposition(|d| d.book == book.id && d.index == index && d.of == book.contacts.len() && same_but_answers(&d.after, c))
     }
 
     pub(crate) fn number_to_put_back(&self, index: usize) -> Option<&Typed> {
@@ -1593,9 +1625,14 @@ impl AppState {
         let c = book.contacts.get_mut(index)?;
         self.status = format!("Put the number {} back.", deleted.number.value);
         let at = deleted.at.min(c.phones.len());
+        let value = deleted.number.value.clone();
         c.phones.insert(at, deleted.number);
+        if c.note == deleted.after.note {
+            c.note = deleted.note;
+        }
         book.changed = true;
         self.put_back = true;
+        numbers::number_back(self, &value);
         Some(at)
     }
 
@@ -1643,12 +1680,9 @@ impl AppState {
                 ui.disable();
                 Dialog::ConfirmQuit(Box::new(self.draw_view(ui, *back)))
             }
-            Dialog::ConfirmDelete(index, Some(step)) => {
+            Dialog::ConfirmDelete(index, Some(back)) => {
                 ui.disable();
-                match step.show(ui, self) {
-                    Dialog::Step(step) => Dialog::ConfirmDelete(index, Some(Box::new(step))),
-                    other => other,
-                }
+                Dialog::ConfirmDelete(index, Some(Box::new(self.draw_view(ui, *back))))
             }
             other => other,
         }
@@ -1770,7 +1804,7 @@ impl AppState {
         let unsaved = self.books.iter().filter(|book| book.changed).count();
         let typed = back.typed();
         let (mut quit, mut close) = (false, false);
-        close |= modal(ui, "quit", 400.0, |ui| {
+        close |= modal_at(ui, "quit", 400.0, matches!(*back, Dialog::BulkEdit(_)), |ui| {
             ui.label(RichText::new("Quit without saving?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             if unsaved > 0 {
@@ -1778,6 +1812,9 @@ impl AppState {
             }
             if typed {
                 ui.label("What you typed in the open form is not kept yet. It is lost if you quit now.");
+            }
+            if !self.waiting.is_empty() {
+                ui.label(format!("{} still waiting to be opened.", if self.waiting.len() == 1 { "1 file is".to_string() } else { format!("{} files are", self.waiting.len()) }));
             }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -1798,8 +1835,9 @@ impl AppState {
         }
     }
 
-    fn confirm_delete(&mut self, ui: &mut egui::Ui, index: usize, back: Option<Box<Step>>) -> Dialog {
+    fn confirm_delete(&mut self, ui: &mut egui::Ui, index: usize, back: Option<Box<Dialog>>) -> Dialog {
         let Some(name) = self.books.get(self.current).and_then(|book| book.contacts.get(index)).map(Contact::name) else { return Dialog::None };
+        let mut gone = None;
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "delete", 380.0, |ui| {
             ui.label(RichText::new("Delete this contact?").size(17.0).variation("wght", 600.0).strong());
@@ -1815,8 +1853,10 @@ impl AppState {
         });
         if delete {
             let book = &mut self.books[self.current];
-            book.contacts.remove(index);
+            let contact = book.contacts.remove(index);
             book.changed = true;
+            let ticked = self.checked.contains(&index);
+            gone = Some((contact, ticked));
             self.selected = None;
             // The ticks stay on their contacts: those below the deleted one move up a place.
             self.checked = self.checked.iter().filter(|&&i| i != index).map(|&i| if i > index { i - 1 } else { i }).collect();
@@ -1826,10 +1866,17 @@ impl AppState {
         }
         // Opened from a Toolbox or wizard step: back to it, with its lines worked out anew and
         // the ticks kept.
-        match (back, self.books.get(self.current)) {
-            (Some(mut step), Some(book)) => {
+        match back.map(|back| *back) {
+            Some(Dialog::Step(mut step)) => {
+                let Some(book) = self.books.get(self.current) else { return Dialog::None };
                 step.refresh_keeping(&book.contacts, delete.then_some(index));
-                Dialog::Step(*step)
+                Dialog::Step(step)
+            }
+            Some(Dialog::Check(mut view)) => {
+                if let Some((contact, ticked)) = gone {
+                    view.contact_deleted(self, index, contact, ticked);
+                }
+                Dialog::Check(view)
             }
             _ => Dialog::None,
         }
@@ -1920,6 +1967,14 @@ impl AppState {
     }
 }
 
+/// The same contact, whatever its note says about recorded answers: recording one changes nothing else in it.
+fn same_but_answers(a: &Contact, b: &Contact) -> bool {
+    use hco_core::answers::without_answers;
+    let (a_note, b_note) = (without_answers(&a.note), without_answers(&b.note));
+    // Compared only when the notes agree: the rest is then the same or not, whatever their lines.
+    a_note == b_note && *a == Contact { note: a.note.clone(), ..b.clone() }
+}
+
 /// Why a file could not be opened, and what to do, in words.
 fn plain_error(path: &std::path::Path, error: String) -> String {
     match std::fs::File::open(path).map_err(|e| e.kind()) {
@@ -1949,11 +2004,17 @@ pub fn default_data_dir() -> PathBuf {
 
 /// A dialog over the window. Returns whether it was dismissed (Esc or a click outside).
 pub(crate) fn modal(ui: &mut egui::Ui, id: &'static str, width: f32, add: impl FnOnce(&mut egui::Ui)) -> bool {
+    modal_at(ui, id, width, false, add)
+}
+
+/// The same; `low` puts it near the foot, so what is open under it stays in sight.
+fn modal_at(ui: &mut egui::Ui, id: &'static str, width: f32, low: bool, add: impl FnOnce(&mut egui::Ui)) -> bool {
     let frame = egui::Frame::popup(ui.style()).inner_margin(20);
     let id = egui::Id::unique(id);
     // Near the top, ending at the last line; higher up when a tall dialog needs the room.
     let height = ui.ctx().memory(|memory| memory.area_rect(id)).map_or(0.0, |rect| rect.height());
-    let top = ((ui.ctx().content_rect().height() - height) / 2.0).clamp(8.0, 80.0);
+    let room = ui.ctx().content_rect().height();
+    let top = if low { (room - height - 24.0).max(8.0) } else { ((room - height) / 2.0).clamp(8.0, 80.0) };
     egui::Modal::new(id)
         .area(egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, top)))
         .frame(frame)
@@ -1969,12 +2030,15 @@ pub(crate) fn modal(ui: &mut egui::Ui, id: &'static str, width: f32, add: impl F
 /// A work view drawn in the window itself (the main area or the contact's panel). Returns whether
 /// Esc was pressed, which leaves it as Esc left the dialogs.
 pub(crate) fn pane(ui: &mut egui::Ui, id: &'static str, add: impl FnOnce(&mut egui::Ui)) -> bool {
+    // Esc in an open menu is the menu's: it only closes that.
+    let menu = egui::Popup::is_any_open(ui.ctx());
     ui.push_id(id, |ui| {
         outline_fields(ui);
         add(ui);
     });
     // Under a question the view rests: the key is the question's.
-    ui.is_enabled() && ui.input(|input| input.key_pressed(Key::Escape))
+    // Taken, so the view it goes back to, drawn in this same frame, doesn't close on it too.
+    !menu && ui.is_enabled() && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
 }
 
 /// A scrolling list of exactly this height. Dialogs size themselves to their content, so a list
@@ -2057,6 +2121,18 @@ pub(crate) fn minus_button(ui: &mut egui::Ui, enabled: bool, color: Color32) -> 
     button
 }
 
+/// The text field with the keyboard gets a ring in the accent's colour: egui's own is white, unseen on light.
+fn focus_ring(ui: &egui::Ui) {
+    let ctx = ui.ctx();
+    if !ctx.text_edit_focused() {
+        return;
+    }
+    if let Some(field) = ctx.memory(|memory| memory.focused()).and_then(|id| ctx.read_response(id)) {
+        let painter = ctx.layer_painter(field.layer_id).with_clip_rect(field.interact_rect.expand(1.5));
+        painter.rect_stroke(field.rect, 6.0, egui::Stroke::new(1.5, ui.visuals().selection.bg_fill), egui::StrokeKind::Inside);
+    }
+}
+
 /// Text fields as light as what is behind them get a thin outline; on buttons the line doesn't show.
 fn outline_fields(ui: &mut egui::Ui) {
     let line = theme::of(ui).separator;
@@ -2079,6 +2155,23 @@ fn choice(ui: &mut egui::Ui, text: egui::WidgetText) -> (egui::Response, egui::R
         ui.painter().rect_stroke(icon.expand(2.0), 5.0, egui::Stroke::new(1.5, ui.visuals().selection.bg_fill), egui::StrokeKind::Outside);
     }
     (response, icon)
+}
+
+/// A tick box with something, a contact's picture, between the box and its words.
+pub(crate) fn checkbox_with(ui: &mut egui::Ui, on: &mut bool, text: &str, part: bool, face: impl FnOnce(&mut egui::Ui)) -> egui::Response {
+    let box_ = checkbox(ui, on, "", part);
+    face(ui);
+    let galley = egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), ui.available_width(), egui::TextStyle::Button);
+    let (rect, words) = ui.allocate_exact_size(egui::vec2(galley.size().x, ui.spacing().interact_size.y), Sense::click());
+    ui.painter().galley(egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0), galley, ui.visuals().text_color());
+    // Only the box is a control for screen readers; a press on the words is a press on it.
+    let enabled = ui.is_enabled();
+    if words.clicked() {
+        *on = !*on;
+    }
+    let ticked = *on;
+    box_.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, enabled, ticked, text));
+    box_.union(words)
 }
 
 /// A tick box with a clear outline, filled with the accent and a white tick when ticked (a dash for a part).
@@ -2126,6 +2219,11 @@ pub(crate) fn radio(ui: &mut egui::Ui, on: bool, label: &str) -> egui::Response 
     response
 }
 
+/// How wide these words are.
+fn wide_of(ui: &egui::Ui, words: &str, font: egui::FontId) -> f32 {
+    ui.fonts_mut(|fonts| fonts.layout_no_wrap(words.to_string(), font, Color32::WHITE).size().x)
+}
+
 /// An address book's row in the sidebar: filled with the selection's colour when it is shown or chosen.
 fn book_row(ui: &mut egui::Ui, label: &str, book: &Book, on: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 24.0), Sense::click_and_drag());
@@ -2141,12 +2239,25 @@ fn book_row(ui: &mut egui::Ui, label: &str, book: &Book, on: bool) -> egui::Resp
     if response.has_focus() {
         ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(1.5, name), egui::StrokeKind::Inside);
     }
-    ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(8.0, 0.0))).layout(Layout::right_to_left(Align::Center)), |ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(6.0, 0.0))).layout(Layout::right_to_left(Align::Center)), |ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
         let text = |text: RichText, color: Color32| Label::new(text.color(color)).selectable(false).truncate();
         ui.add(text(RichText::new(book.contacts.len().to_string()), quiet));
         if book.read_only() {
-            ui.add(text(RichText::new("(read-only)").small(), quiet));
+            let font = |style: egui::TextStyle| style.resolve(ui.style());
+            let (body, small) = (font(egui::TextStyle::Body), font(egui::TextStyle::Small));
+            let (needed, words) = (wide_of(ui, label, body), wide_of(ui, "(read-only)", small));
+            if needed + words + 4.0 <= ui.available_width() {
+                ui.add(text(RichText::new("(read-only)").small(), quiet));
+            } else {
+                // The name comes first: a small lock says the same.
+                let (place, lock) = ui.allocate_exact_size(egui::vec2(10.0, 14.0), Sense::hover());
+                lock.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, "(read-only)"));
+                let c = place.center();
+                ui.painter().rect_filled(egui::Rect::from_min_max(c + egui::vec2(-4.0, -1.0), c + egui::vec2(4.0, 5.0)), 1.5, quiet);
+                let arc: Vec<egui::Pos2> = [(-2.5, -1.0), (-2.5, -3.5), (-1.5, -5.0), (1.5, -5.0), (2.5, -3.5), (2.5, -1.0)].into_iter().map(|(x, y)| c + egui::vec2(x, y)).collect();
+                ui.painter().line(arc, egui::Stroke::new(1.2, quiet));
+            }
         }
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             // For the eye only: the row itself has the name for screen readers.

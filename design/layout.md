@@ -235,6 +235,9 @@ Parts, in order:
    where the saved label already says it, as in the details pane. A small second line says "opens +506 8300 0135" when the code comes from
    the country above, or "also in Ana Lizano" when others have it too. The current row is marked.
 6. The keys, in one quiet line (58).
+   At the right end of the contact's line (53): Edit, then Delete Contact (red; "Delete" in a low window), asked by Herbert 2026-11-30: Edit opens the editor and comes back; Delete asks first; Undo takes both back. A number's label is a small menu.
+   As built, in a low window the contact's counts shorten to "5 numbers", and Number Types has one explaining line, Telegram's own when Telegram is chosen. In Merge Contacts' low window
+   Preview takes the place of the set's rows. The quit question over Edit Ticked Contacts stands low, so the form's title and values stay in sight.
 7. Footer: Undo (60) and "Next:" WhatsApp, Telegram or Both (64) at the left; Close, ‹ Previous, Next Unchecked › (61) at the right, all grey: Return opens a number, so none is the main
    button.
 
@@ -291,8 +294,8 @@ last thing done here (⌘Z): +506 8300 0132, Yes". Can't be opened: "Not valid, 
 
 **Where the answers are kept:** in the app's own folder (spec 7), in a file of their own, `number-answers.json`, saved at each press. Keyed
 by the full number (+50683000135), not by contact or address book: the same number has the same answer in every contact and file, and
-merging, renaming or moving contacts loses nothing. Each holds the service, the answer and its date. Nothing is written into
-the contacts file, its copy or an export, and recording doesn't mark the address book unsaved, unless one day he asks for it. They stay when a
+merging, renaming or moving contacts loses nothing. Each holds the service, the answer and its date. Since Herbert asked
+(2026-11-30), the answers also stand in the contact's Note, in one block after two empty lines ("Checked on DD/MM/YYYY", "WhatsApp: number yes, number no", "Telegram: …"), so recording does mark the address book unsaved. They stay when a
 number or contact is deleted.
 
 **Backup:** a copy of the file goes to the app's backups folder when the view opens and something has changed since the last, and
@@ -324,7 +327,7 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 
 - **File:** Open… (⌘O), Save (⌘S), Export… (⇧⌘E), Merge Address Books, Close Address Book, Restore Backup…
 - **Edit:** Undo (⌘Z), Redo (⇧⌘Z; Ctrl+Y on Linux and Windows) (65), Edit Contact, New Contact (⌘N), Edit Ticked Contacts…, Copy To…, Move To… (also in the ticked-contacts bar),
-  Delete (⌫), Select All (⌘A), Deselect All (Esc)
+  Delete (⌫), Find (⌘F), Select All (⌘A), Deselect All (Esc)
 - **View:** Show Filters (⇧⌘F), Clear Filters, Sort By ▸ (Name, Last Name, Phone, E-mail, File Order),
   Appearance ▸ (As the System, Light, Dark), Keep on Top
 - **Tools:** Find Duplicates (⌘D), Delete Duplicates…, Optimization Wizard, Toolbox

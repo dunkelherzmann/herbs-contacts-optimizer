@@ -206,6 +206,11 @@ pub struct Step {
     pub wizard: Option<Wizard>,
 }
 
+/// One value that tells the contact apart; the rest is in the hover text.
+fn one_reach(c: &Contact) -> String {
+    c.phones.iter().chain(&c.emails).map(|v| v.value.clone()).find(|v| !v.trim().is_empty()).unwrap_or_default()
+}
+
 fn reach(c: &Contact) -> String {
     let values: Vec<&str> = c.phones.iter().chain(&c.emails).map(|v| v.value.as_str()).collect();
     values.join(", ")
@@ -324,7 +329,7 @@ impl Step {
                 .iter()
                 .enumerate()
                 .flat_map(|(set, group)| group.iter().map(move |&index| (set, index)))
-                .map(|(set, index)| Proposal { set, ..one(index, reach(&contacts[index])) })
+                .map(|(set, index)| Proposal { set, ..one(index, one_reach(&contacts[index])) })
                 .collect(),
             Kind::Merging => optimize::similar_groups(contacts)
                 .into_iter()
@@ -334,7 +339,7 @@ impl Step {
                     set
                 })
                 .collect(),
-            Kind::ManualMerging | Kind::MassDelete => each(&|c| Some(reach(c))),
+            Kind::ManualMerging | Kind::MassDelete => each(&|c| Some(one_reach(c))),
             Kind::Invalid => each(&|c| optimize::is_invalid(c).then(|| reach(c))),
             Kind::Missing => each(&|c| {
                 optimize::is_missing_information(c).then(|| if c.has_name() { "no phone number or e-mail address" } else { "no name" }.to_string())
@@ -532,26 +537,43 @@ impl Step {
 
     /// Draws the step; returns the dialog to show next.
     pub fn show(mut self, ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
+        let pictures = state.pictures.clone();
         let Some(book) = state.books.get_mut(state.current) else { return Dialog::None };
         let in_wizard = self.wizard.is_some();
         let (mut apply, mut close, mut back, mut skip, mut edit, mut delete) = (false, false, false, false, None, None);
         let closed = pane(ui, "step", |ui| {
+            // In a low window the title stands beside the way back, as in Check Numbers.
+            let small = self.wizard.is_none() && ui.available_height() < 460.0;
             if let Some(wizard) = &self.wizard {
                 progress(ui, Some(wizard.at), wizard.kinds.len());
                 ui.add_space(8.0);
                 ui.label(RichText::new(format!("STEP {} OF {}", wizard.at + 1, wizard.kinds.len())).small().weak());
             } else {
-                back = ui.add(Button::new("‹ Toolbox")).on_hover_text("Back to the list of tools").clicked();
-                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    back = ui.add(Button::new("‹ Toolbox")).on_hover_text("Back to the list of tools").clicked();
+                    if small {
+                        ui.label(RichText::new(self.kind.title()).size(17.0).variation("wght", 600.0).strong());
+                    }
+                });
+                if !small {
+                    ui.add_space(4.0);
+                }
             }
-            ui.label(RichText::new(self.kind.title()).size(17.0).variation("wght", 600.0).strong());
+            let title = RichText::new(self.kind.title()).size(17.0).variation("wght", 600.0).strong();
+            if !small {
+                ui.label(title);
+            }
             let description = if self.kind == Kind::Merging && self.one_at_a_time {
                 "Ticked contacts of a set become one: the one marked Into keeps its data and gains what the others have."
             } else {
                 self.kind.description()
             };
-            ui.label(RichText::new(description).weak());
-            ui.add_space(6.0);
+            if small {
+                ui.add(Label::new(RichText::new(description).small().weak()).truncate());
+            } else {
+                ui.label(RichText::new(description).weak());
+                ui.add_space(6.0);
+            }
 
             let mut again = false;
             if self.kind == Kind::SearchReplace {
@@ -652,6 +674,8 @@ impl Step {
             ui.separator();
             // All of it scrolls when the window is too short, so the footer always keeps its place.
             let body = (ui.available_height() - FOOTER - ui.spacing().item_spacing.y).max(0.0);
+            // Low: a set's preview takes the place of its list, so it is in sight at once.
+            let low = body < 260.0;
             list(ui, body, |ui| {
                 if kind == Kind::ManualMerging && self.ticked() >= 2 {
                     let chosen: Vec<usize> = self.proposals.iter().filter(|p| p.ticked).map(|p| p.contacts[0]).collect();
@@ -684,8 +708,12 @@ impl Step {
                     let lines: Vec<usize> = (0..len).filter(|&line| self.proposals[line].contacts.contains(&at)).collect();
                     // A set to merge is a list of its contacts, each with its own details and buttons.
                     let set = lines.first().copied().filter(|_| kind == Kind::Merging);
-                    ui.add_space(4.0);
-                    group_header(ui, &format!("CONTACT {} OF {total}", at + 1));
+                    if !low {
+                        ui.add_space(4.0);
+                    }
+                    if !low {
+                        group_header(ui, &format!("CONTACT {} OF {total}", at + 1));
+                    }
                     if set.is_none() {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(shown_name(c)).size(16.0).strong());
@@ -709,9 +737,10 @@ impl Step {
                         ui.label(RichText::new("Nothing for this step in this contact.").weak());
                     }
                     if let Some(line) = set {
-                        let room = body - ui.min_rect().height() - NAVIGATION - if self.preview == Some(line) && self.preview_set(&book.contacts).is_some() { PREVIEW_HEIGHT + 40.0 } else { 0.0 };
+                        let room = body - ui.min_rect().height() - if low { 40.0 } else { NAVIGATION } - if !low && self.preview == Some(line) && self.preview_set(&book.contacts).is_some() { PREVIEW_HEIGHT + 40.0 } else { 0.0 };
                         let mut on = self.preview == Some(line);
-                        set_list(ui, &mut self.proposals[line], &book.contacts, at, room, &mut edit, &mut delete, &mut on);
+                        let only = low && on;
+                        set_list(ui, &mut self.proposals[line], &book.contacts, at, room, &mut edit, &mut delete, &mut on, only);
                         self.preview = on.then_some(line);
                     }
                     for &line in lines.iter().filter(|_| set.is_none()) {
@@ -732,13 +761,16 @@ impl Step {
                         }
                     }
                     let found_after = (at + 1..total).find(|i| self.proposals.iter().enumerate().any(|(line, p)| p.contacts.contains(i) && set != Some(line)));
-                    ui.add_space(8.0);
+                    ui.add_space(if low { 2.0 } else { 8.0 });
                     ui.horizontal(|ui| {
                         if ui.add_enabled(at > 0, Button::new("Previous")).on_hover_text("Back to the contact before").clicked() {
                             go = -1;
                         }
                         if ui.add_enabled(found_after.is_some(), Button::new("Next Found")).on_hover_text("Skip to the next contact the step found something in").clicked() {
                             go = found_after.map_or(0, |i| (i - at) as i64);
+                        }
+                        if low {
+                            ui.label(RichText::new(format!("Contact {} of {total}", at + 1)).small().weak());
                         }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ticks && !lines.is_empty() {
@@ -786,16 +818,23 @@ impl Step {
                             }
                             ui.push_id(line, |ui| {
                                 ui.horizontal(|ui| {
+                                    let face = |ui: &mut egui::Ui, at: usize| {
+                                        let c = &book.contacts[at];
+                                        crate::editor::circle(ui, &pictures, c, 22.0, &format!("{}, picture or initials", shown_name(c)));
+                                    };
+                                    let first = proposal.merge_set().first().copied().unwrap_or(proposal.contacts[0]);
                                     if ticks {
                                         let mut tick = proposal.ticked;
                                         let part = proposal.ticked && !proposal.left_out.is_empty();
-                                        if crate::ui::checkbox(ui, &mut tick, proposal.title.as_str(), part).clicked() {
+                                        let box_ = crate::ui::checkbox_with(ui, &mut tick, proposal.title.as_str(), part, |ui| face(ui, first));
+                                        if box_.clicked() {
                                             proposal.tick(tick, kind);
                                             if kind == Kind::Merging {
                                                 proposal.describe_set(&book.contacts);
                                             }
                                         }
                                     } else {
+                                        face(ui, first);
                                         ui.label(proposal.title.as_str());
                                     }
                                     let mut on = previewed == Some(line);
@@ -813,7 +852,9 @@ impl Step {
                     self.proposals.iter_mut().for_each(|p| p.describe_set(&book.contacts));
                 }
                 if let Some(set) = self.preview_set(&book.contacts) {
-                    merged_preview(ui, &book.contacts, &set);
+                    // Down to the footer, so a long one shows as much as there is room for.
+                    let height = (body - (ui.cursor().top() - ui.min_rect().top()) - 60.0).max(if low { 60.0 } else { PREVIEW_HEIGHT });
+                    merged_preview(ui, &book.contacts, &set, height, &pictures);
                 }
             });
             footer(ui, |ui| {
@@ -839,11 +880,11 @@ impl Step {
         });
 
         if let Some(index) = delete {
-            return Dialog::ConfirmDelete(index, Some(Box::new(self)));
+            return Dialog::ConfirmDelete(index, Some(Box::new(Dialog::Step(self))));
         }
         if let Some(index) = edit {
             let contact = book.contacts[index].clone();
-            return Dialog::Editor(Editor::new(Some(index), contact).returning_to(self));
+            return Dialog::Editor(Editor::new(Some(index), contact).returning_to(Dialog::Step(self)));
         }
         if apply || skip {
             let message = if apply {
@@ -908,7 +949,11 @@ fn line_controls(ui: &mut egui::Ui, kind: Kind, proposal: &mut Proposal, contact
             let result = countries::with_country_code(&proposal.detail, &proposal.code, country).unwrap_or_default();
             ui.add(Label::new(RichText::new(format!("{} → {result}", proposal.detail)).weak()).truncate());
         } else {
-            ui.add(Label::new(RichText::new(proposal.detail.as_str()).weak()).truncate());
+            let detail = ui.add(Label::new(RichText::new(proposal.detail.as_str()).weak()).truncate());
+            let all = reach(&contacts[proposal.contacts[0]]);
+            if matches!(kind, Kind::Similar | Kind::ManualMerging | Kind::MassDelete) && all != proposal.detail {
+                detail.on_hover_text(all);
+            }
         }
     }));
     if kind == Kind::CountryCodes {
@@ -959,7 +1004,7 @@ fn line_controls(ui: &mut egui::Ui, kind: Kind, proposal: &mut Proposal, contact
 /// merge; "Into" marks the one that keeps its data. The contact the view is at (`at`) is semibold.
 /// Whole rows, at most `room` high but never fewer than one.
 #[allow(clippy::too_many_arguments)]
-fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at: usize, room: f32, edit: &mut Option<usize>, delete: &mut Option<usize>, previewing: &mut bool) {
+fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at: usize, room: f32, edit: &mut Option<usize>, delete: &mut Option<usize>, previewing: &mut bool, only_header: bool) {
     let mut members = proposal.contacts.clone();
     members.sort_unstable();
     let ticked = if proposal.ticked { proposal.merge_set().len() } else { 0 };
@@ -968,7 +1013,10 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
         ui.label(RichText::new(format!("{ticked} of {} ticked", members.len())).small().weak());
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.add_enabled_ui(ticked >= 2, |ui| preview_button(ui, previewing)));
     });
-    let rows = ((room - BUTTON.y - 12.0) / SET_ROW).floor().max(1.0).min(members.len() as f32);
+    if only_header {
+        return;
+    }
+    let rows = ((room - BUTTON.y - if room < 260.0 { 8.0 } else { 12.0 }) / SET_ROW).floor().max(1.0).min(members.len() as f32);
     let height = rows * SET_ROW;
     list(ui, height, |ui| {
         // Rows touch, every other one on a faint band, as in the Toolbox.
@@ -985,7 +1033,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
             if n % 2 == 1 {
                 ui.painter().rect_filled(rect, 6.0, ui.visuals().faint_bg_color);
             }
-            let row = egui::UiBuilder::new().id_salt(("entry", index)).max_rect(rect.shrink2(egui::vec2(10.0, 0.0))).layout(Layout::right_to_left(Align::Center));
+            let row = egui::UiBuilder::new().id_salt(("entry", index)).max_rect(rect).layout(Layout::right_to_left(Align::Center));
             ui.scope_builder(row, |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 let remove = delete_button(ui).on_hover_text("Delete this contact, after asking, then come back here");
@@ -1033,7 +1081,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
 /// finds its country. Laid out for a right-to-left row when `salt` is "line".
 pub fn country_picker(ui: &mut egui::Ui, salt: &str, country: &mut Option<usize>, code: &mut String) {
     let field = |ui: &mut egui::Ui, country: &mut Option<usize>, code: &mut String| {
-        let edit = ui.add(TextEdit::singleline(code).hint_text("+code").desired_width(52.0)).on_hover_text("The country code, typed by hand: +34, +1…");
+        let edit = ui.add(TextEdit::singleline(code).hint_text("+code").desired_width(66.0)).on_hover_text("The country code, typed by hand: +34, +1…");
         edit.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Country code"));
         if edit.changed() {
             *country = countries::by_code(code).and_then(|found| COUNTRIES.iter().position(|c| c.iso == found.iso));
@@ -1383,7 +1431,7 @@ fn preview_button(ui: &mut egui::Ui, on: &mut bool) -> bool {
 
 /// What merging `set` would make: the first contact with the others' data added. Each value the
 /// others bring is marked with a "+" in the accent colour.
-fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize]) {
+fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize], height: f32, pictures: &crate::ui::Pictures) {
     let primary = &contacts[set[0]];
     let mut merged = primary.clone();
     for &other in &set[1..] {
@@ -1416,9 +1464,12 @@ fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize]) {
         group_header(ui, &format!("MERGED CONTACT, FROM {}", set.len()));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new("+ what the others add").small().color(accent)));
     });
-    ui.push_id("merged preview", |ui| list(ui, PREVIEW_HEIGHT, |ui| {
+    ui.push_id("merged preview", |ui| list(ui, height, |ui| {
         let name = shown_name(&merged);
-        ui.label(value(&name, name != shown_name(primary)).size(16.0).strong());
+        ui.horizontal(|ui| {
+            crate::editor::circle(ui, pictures, &merged, 40.0, &format!("Picture of {name}"));
+            ui.label(value(&name, name != shown_name(primary)).size(16.0).strong());
+        });
         let work = |c: &Contact| [c.title.as_str(), c.department.as_str(), c.company.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
         if !work(&merged).is_empty() {
             ui.label(value(&work(&merged), work(&merged) != work(primary)).weak());
