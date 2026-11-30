@@ -22,10 +22,8 @@ fn main() {
 
     #[cfg(target_os = "macos")]
     {
-        println!("cargo:rerun-if-changed=macos/contacts.m");
         println!("cargo:rerun-if-changed=macos/window.m");
-        cc::Build::new().file("macos/contacts.m").file("macos/window.m").flag("-fobjc-arc").compile("hco_contacts");
-        println!("cargo:rustc-link-lib=framework=Contacts");
+        cc::Build::new().file("macos/window.m").flag("-fobjc-arc").compile("hco_window");
         println!("cargo:rustc-link-lib=framework=Foundation");
         println!("cargo:rustc-link-lib=framework=AppKit");
     }

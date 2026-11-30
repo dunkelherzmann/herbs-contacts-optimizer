@@ -1,7 +1,6 @@
 //! The whole window: Main Menu and toolbar, address books, the contact list, the selected contact,
 //! the status bar and the dialogs (About, duplicates, errors).
 
-use crate::accounts::{AccountForm, Accounts, BookRemote, UnlockForm};
 use crate::editor::Editor;
 use crate::numbers;
 use crate::theme;
@@ -42,8 +41,6 @@ pub struct Book {
     pub contacts: Vec<Contact>,
     /// Changed since it was opened or exported.
     pub changed: bool,
-    /// Set when the address book lives in an account, not in a file.
-    pub remote: Option<BookRemote>,
 }
 
 /// Light, dark, or whatever the system is set to.
@@ -75,7 +72,7 @@ impl Appearance {
 /// What the contact list is ordered by.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Sort {
-    /// The order of the file or account.
+    /// The order of the file.
     None,
     Name,
     LastName,
@@ -130,11 +127,6 @@ enum Command {
     MergeBooks,
     SortBy(Sort),
     Appear(Appearance),
-    AddAccount,
-    AddLocalAccounts,
-    UnlockAccounts,
-    ReloadAccount,
-    RemoveAccount,
     Toolbox,
     NewContact,
     EditContact,
@@ -161,12 +153,6 @@ pub enum Dialog {
     ConfirmRestore(PathBuf, bool),
     /// With what was open when it was asked: Cancel goes back to it.
     ConfirmQuit(Box<Dialog>),
-    AddAccount(AccountForm),
-    Unlock(UnlockForm),
-    /// A helper thread is talking to a server; the text says what it does.
-    Busy(String),
-    ConfirmSend(hco_core::carddav::Changes),
-    ConfirmRemoveAccount(String),
     Editor(Editor),
     /// Asks before deleting the contact at this place in the current book.
     ConfirmDelete(usize, Option<Box<Step>>),
@@ -235,7 +221,6 @@ pub struct AppState {
     pub numbers: numbers::Numbers,
     /// Numbers deleted on their own, for Put Back.
     pub(crate) deleted_numbers: Vec<DeletedNumber>,
-    pub(crate) accounts: Accounts,
     /// Pictures already turned into textures, by a mark made from their bytes.
     pictures: std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>,
     pub(crate) dialog: Dialog,
@@ -273,7 +258,6 @@ impl AppState {
             remembered: (Sort::None, false, false),
             numbers: numbers::Numbers::default(),
             deleted_numbers: Vec::new(),
-            accounts: Accounts::default(),
             pictures: Default::default(),
             dialog: Dialog::None,
             status: String::new(),
@@ -287,7 +271,7 @@ impl AppState {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let read = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|bytes| hco_core::read(&bytes));
         match read {
-            Ok((format, contacts)) => self.add_book(Book { name, path: Some(path), format, contacts, changed: false, remote: None }),
+            Ok((format, contacts)) => self.add_book(Book { name, path: Some(path), format, contacts, changed: false }),
             Err(error) => self.dialog = Dialog::Message { title: format!("“{name}” could not be opened"), text: plain_error(&path, error) },
         }
     }
@@ -461,9 +445,6 @@ impl AppState {
     /// Writes the current address book back to its file, after keeping a copy of the file as it was.
     pub fn save(&mut self) {
         let Some(book) = self.books.get(self.current) else { return };
-        if book.remote.is_some() {
-            return self.ask_to_send();
-        }
         let Some(path) = book.path.clone() else { return self.run(Command::Export(Format::VCard3)) };
         let Some(text) = book.format.write(&book.contacts) else {
             self.dialog = Dialog::Message {
@@ -653,11 +634,6 @@ impl AppState {
             Command::DeselectAll => self.checked.clear(),
             Command::SortBy(sort) => self.sort_by(sort),
             Command::Appear(appearance) => self.set_appearance(appearance),
-            Command::AddAccount => self.add_account(),
-            Command::AddLocalAccounts => self.add_local_accounts(),
-            Command::UnlockAccounts => self.unlock_accounts(),
-            Command::ReloadAccount => self.reload_account(),
-            Command::RemoveAccount => self.ask_to_remove_account(),
             Command::Toolbox => self.open_toolbox(),
             Command::NewContact => self.edit_contact(true),
             Command::EditContact => self.edit_contact(false),
@@ -699,7 +675,7 @@ impl AppState {
         match written {
             Ok(()) => {
                 // An address book without a file of its own now has one, in effect.
-                if all && book.path.is_none() && book.remote.is_none() {
+                if all && book.path.is_none() {
                     book.changed = false;
                 }
                 let which = if all { count(chosen.len(), "contact") } else { format!("the {}", count(chosen.len(), "ticked contact")) };
@@ -717,19 +693,17 @@ impl AppState {
         let mut contacts = Vec::new();
         for &index in &self.picked_books {
             if let Some(book) = self.books.get(index) {
-                // Copies belong to no account: sending them somewhere is a choice of its own.
-                contacts.extend(book.contacts.iter().cloned().map(|c| Contact { remote: None, ..c }));
+                contacts.extend(book.contacts.iter().cloned());
             }
         }
         let name = format!("Merged ({} address books)", self.picked_books.len());
         let total = contacts.len();
-        self.add_book(Book { name: name.clone(), path: None, format: Format::VCard3, contacts, changed: true, remote: None });
+        self.add_book(Book { name: name.clone(), path: None, format: Format::VCard3, contacts, changed: true });
         self.status = format!("{name}: {}. Export it to keep it.", count(total, "contact"));
     }
 
     /// Draws the window. Called for every frame.
     pub fn draw(&mut self, ui: &mut egui::Ui) {
-        self.poll_accounts(ui.ctx());
         if std::mem::take(&mut self.appearance_changed) {
             ui.ctx().set_theme(match self.appearance {
                 Appearance::System => egui::ThemePreference::System,
@@ -976,18 +950,6 @@ impl AppState {
                 item(ui, command, Command::Wizard, has_book, "Optimization Wizard…", "", "Go through the clean-up steps one after another");
                 item(ui, command, Command::Toolbox, has_book, "Toolbox…", "", "Every clean-up tool on its own");
             });
-            ui.menu_button("Accounts", |ui| {
-                if !free {
-                    ui.disable();
-                }
-                let in_account = self.current_account().is_some();
-                item(ui, command, Command::AddAccount, true, "Add Account…", "", "Connect iCloud or another contacts server");
-                item(ui, command, Command::AddLocalAccounts, crate::osaccounts::available(), "Add This Computer's Accounts…", "", "Read the contacts from the accounts set up on this computer");
-                item(ui, command, Command::UnlockAccounts, self.accounts_locked(), "Unlock Accounts…", "", "Open the stored sign-ins and load the accounts");
-                ui.separator();
-                item(ui, command, Command::ReloadAccount, in_account, "Load Again", "", "Read this account's address books from the server again");
-                item(ui, command, Command::RemoveAccount, in_account, "Remove Account…", "", "Take this account out of the app, after asking; its contacts stay on the server");
-            });
             ui.menu_button("Help", |ui| {
                 item(ui, command, Command::About, true, &format!("About {APP_NAME}"), "", "Version and project page");
             });
@@ -1006,58 +968,40 @@ impl AppState {
     }
 
     fn sidebar(&mut self, ui: &mut egui::Ui, command: &mut Option<Command>) {
-        // Files first, then each account under its own heading.
-        let mut headings: Vec<Option<String>> = vec![None];
-        for book in &self.books {
-            let account = book.remote.as_ref().map(|r| r.account.clone());
-            if !headings.contains(&account) {
-                headings.push(account);
-            }
-        }
         let mut picked = None;
         let mut dragged = None;
-        for heading in &headings {
-            let title = heading.as_deref().map_or("ADDRESS BOOKS".to_string(), str::to_uppercase);
-            if heading.is_some() {
-                ui.add_space(10.0);
-            }
-            ui.add(Label::new(RichText::new(title).small().weak()).truncate());
-            ui.add_space(4.0);
-            for (index, book) in self.books.iter().enumerate() {
-                if book.remote.as_ref().map(|r| &r.account) != heading.as_ref() {
-                    continue;
-                }
-                let label = format!("{}{}", book.name, if book.changed { " •" } else { "" });
-                ui.horizontal(|ui| {
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(RichText::new(book.contacts.len().to_string()).weak());
-                        ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
-                            let hover = match (&book.path, &book.remote) {
-                                (Some(path), _) => path.display().to_string(),
-                                (None, Some(remote)) => format!("{} in {}", book.name, remote.account),
-                                (None, None) => book.name.clone(),
-                            };
-                            // A selected address book shows in the link colour, without a bar behind it.
-                            let label = if self.picked_books.contains(&index) { RichText::new(label).color(ui.visuals().hyperlink_color) } else { RichText::new(label) };
-                            let button = Button::new(label).fill(Color32::TRANSPARENT).truncate().sense(Sense::click_and_drag());
-                            let row = ui.add(button).on_hover_text(format!("{hover}\n{}-click, Shift-click or drag to select several", if cfg!(target_os = "macos") { "Command" } else { "Ctrl" }));
-                            if row.clicked() {
-                                picked = Some(index);
+        ui.add(Label::new(RichText::new("ADDRESS BOOKS").small().weak()).truncate());
+        ui.add_space(4.0);
+        for (index, book) in self.books.iter().enumerate() {
+            let label = format!("{}{}", book.name, if book.changed { " •" } else { "" });
+            ui.horizontal(|ui| {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(RichText::new(book.contacts.len().to_string()).weak());
+                    ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
+                        let hover = match &book.path {
+                            Some(path) => path.display().to_string(),
+                            None => book.name.clone(),
+                        };
+                        // A selected address book shows in the link colour, without a bar behind it.
+                        let label = if self.picked_books.contains(&index) { RichText::new(label).color(ui.visuals().hyperlink_color) } else { RichText::new(label) };
+                        let button = Button::new(label).fill(Color32::TRANSPARENT).truncate().sense(Sense::click_and_drag());
+                        let row = ui.add(button).on_hover_text(format!("{hover}\n{}-click, Shift-click or drag to select several", if cfg!(target_os = "macos") { "Command" } else { "Ctrl" }));
+                        if row.clicked() {
+                            picked = Some(index);
+                        }
+                        if row.drag_started() {
+                            dragged = Some((index, index));
+                        } else if ui.input(|input| input.pointer.primary_down()) && ui.rect_contains_pointer(row.rect) {
+                            if let Some(from) = self.drag_from {
+                                dragged = Some((from, index));
                             }
-                            if row.drag_started() {
-                                dragged = Some((index, index));
-                            } else if ui.input(|input| input.pointer.primary_down()) && ui.rect_contains_pointer(row.rect) {
-                                if let Some(from) = self.drag_from {
-                                    dragged = Some((from, index));
-                                }
-                            }
-                        });
+                        }
                     });
                 });
-            }
-            if heading.is_none() && self.books.iter().all(|b| b.remote.is_some()) {
-                ui.label(RichText::new("None yet").weak());
-            }
+            });
+        }
+        if self.books.is_empty() {
+            ui.label(RichText::new("None yet").weak());
         }
         if !ui.input(|input| input.pointer.primary_down()) {
             self.drag_from = None;
@@ -1096,9 +1040,6 @@ impl AppState {
             }
         }
         ui.add_space(10.0);
-        if self.accounts_locked() && ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
-            *command = Some(Command::UnlockAccounts);
-        }
         if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
             *command = Some(Command::Open);
         }
@@ -1511,11 +1452,6 @@ impl AppState {
             Dialog::ConfirmQuit(back) => self.confirm_quit(ui, back),
             Dialog::ConfirmDeleteTicked => self.confirm_delete_ticked(ui),
             Dialog::BulkEdit(form) => self.bulk_form(ui, form),
-            Dialog::AddAccount(form) => self.account_form(ui, form),
-            Dialog::Unlock(form) => self.unlock_form(ui, form),
-            Dialog::Busy(label) => self.busy(ui, label),
-            Dialog::ConfirmSend(changes) => self.confirm_send(ui, changes),
-            Dialog::ConfirmRemoveAccount(name) => self.confirm_remove_account(ui, name),
             Dialog::ConfirmDelete(index, back) => self.confirm_delete(ui, index, back),
             Dialog::Duplicates(groups) => self.duplicates(ui, groups),
             Dialog::Message { title, text } => {

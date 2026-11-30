@@ -30,7 +30,7 @@ fn sample() -> Book {
         person("Dana Müller", "0170 1234567", "dana@example.org"),
         person("Bob Stone", "555-0100", "bob@example.org"),
     ];
-    Book { name: "Family.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+    Book { name: "Family.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 /// A window of the given state, 1000 × 780 points at double sharpness.
@@ -143,7 +143,7 @@ fn messy() -> Book {
     let mut broken = person("Broken", "n/a", "not-an-address");
     broken.note = "Works at Acme".into();
     let contacts = vec![ana, person("bob stone", "555 0100", "bob@example.org"), person("Stone Bob", "555 0199", "bob@example.org"), nameless, broken];
-    Book { name: "Messy.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+    Book { name: "Messy.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn contacts<'a>(harness: &'a Harness<'_, Option<AppState>>) -> &'a [Contact] {
@@ -306,7 +306,7 @@ fn a_contact_is_edited_added_and_deleted() {
 /// A book with one editable contact whose name parts are set.
 fn one_name(first: &str, middle: &str, last: &str) -> Book {
     let c = Contact { first: first.into(), middle: middle.into(), last: last.into(), ..Contact::default() };
-    Book { name: "Names.vcf".into(), path: None, format: Format::VCard3, contacts: vec![c], changed: false, remote: None }
+    Book { name: "Names.vcf".into(), path: None, format: Format::VCard3, contacts: vec![c], changed: false }
 }
 
 #[test]
@@ -341,7 +341,7 @@ fn the_editor_flattens_and_splits_the_name() {
 fn merged_book() -> Book {
     let artefact = Contact { first: "Allan Michael Turing".into(), middle: "Michael".into(), last: "Turing".into(), display_name: "Allan Michael Turing".into(), ..Contact::default() };
     let healthy = Contact { first: "Grace".into(), last: "Hopper".into(), display_name: "Grace Hopper".into(), ..Contact::default() };
-    Book { name: "Merged.vcf".into(), path: None, format: Format::VCard3, contacts: vec![artefact, healthy], changed: false, remote: None }
+    Book { name: "Merged.vcf".into(), path: None, format: Format::VCard3, contacts: vec![artefact, healthy], changed: false }
 }
 
 #[test]
@@ -384,11 +384,9 @@ fn tidy_names_works_on_every_contact() {
 }
 
 fn type_into(harness: &mut Harness<'_, Option<AppState>>, label: &str, text: &str) {
-    // Password fields have their own role.
-    let role = if harness.query_by_role_and_label(egui::Role::TextInput, label).is_some() { egui::Role::TextInput } else { egui::Role::PasswordInput };
-    harness.get_by_role_and_label(role, label).focus();
+    harness.get_by_role_and_label(egui::Role::TextInput, label).focus();
     harness.run();
-    harness.get_by_role_and_label(role, label).type_text(text);
+    harness.get_by_role_and_label(egui::Role::TextInput, label).type_text(text);
     harness.run();
 }
 
@@ -539,131 +537,6 @@ fn the_wizard_walks_the_steps_and_can_undo_everything() {
     harness.get_by_label("The wizard's changes were undone.");
 }
 
-/// Steps the window until the helper thread has reported back.
-fn settle(harness: &mut Harness<'_, Option<AppState>>) {
-    for _ in 0..400 {
-        harness.step();
-        if !harness.state().as_ref().unwrap().is_busy() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    assert!(!harness.state().as_ref().unwrap().is_busy(), "the server took too long");
-    harness.run();
-}
-
-#[test]
-fn an_account_is_added_changed_saved_and_unlocked_again() {
-    let server = hco_core::mock::Server::start("ana", "server-password");
-    server.add("BEGIN:VCARD\r\nVERSION:3.0\r\nUID:one\r\nFN:ANA GARCÍA\r\nTEL;TYPE=CELL:600 111 222\r\nEND:VCARD\r\n");
-    server.add("BEGIN:VCARD\r\nVERSION:3.0\r\nUID:two\r\nFN:Bob Stone\r\nEND:VCARD\r\n");
-    let dir = scratch("account");
-
-    let data = dir.clone();
-    let mut harness = window(egui::Theme::Light, move |state| {
-        state.data_dir = data.clone();
-        state.add_account();
-    });
-    harness.run();
-    harness.get_by_label("Add Account");
-    picture(&mut harness, "account.png");
-
-    // Nothing is sent while fields are missing or the two app passwords differ.
-    harness.get_by_label("Connect").click();
-    harness.run();
-    harness.get_by_label("Fill in every field.");
-    harness.get_by_label("Other server").click();
-    harness.run();
-    type_into(&mut harness, "Server address", &server.url());
-    type_into(&mut harness, "User name", "ana");
-    type_into(&mut harness, "Password", "wrong");
-    type_into(&mut harness, "App password", "open sesame");
-    type_into(&mut harness, "Repeat app password", "open sesam");
-    harness.get_by_label("Connect").click();
-    harness.run();
-    harness.get_by_label("The two app passwords differ.");
-    type_into(&mut harness, "Repeat app password", "e");
-
-    // A wrong server password comes back to the form in plain words, and nothing is stored.
-    harness.get_by_label("Connect").click();
-    settle(&mut harness);
-    harness.get_by_label_contains("The server refused the user name or password.");
-    assert!(!dir.join("accounts.sealed").exists());
-
-    harness.get_by_role_and_label(egui::Role::PasswordInput, "Password").focus();
-    harness.run();
-    harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
-    harness.run();
-    harness.get_by_role_and_label(egui::Role::PasswordInput, "Password").type_text("server-password");
-    harness.run();
-    harness.get_by_label("Connect").click();
-    settle(&mut harness);
-    harness.get_by_label("2 contacts");
-    harness.get_by_label("Main");
-    picture(&mut harness, "account-loaded.png");
-    let sealed = std::fs::read(dir.join("accounts.sealed")).unwrap();
-    assert!(!sealed.windows(15).any(|w| w == b"server-password"), "the password is not stored in the clear");
-
-    // A change stays in the app until Save, and Save asks before sending.
-    harness.state_mut().as_mut().unwrap().open_step(herbs_contacts_optimizer::toolbox::Kind::Capitalization);
-    harness.run();
-    harness.get_by_label("Fix 1 Contact").click();
-    harness.run();
-    assert_eq!(server.names(), vec!["ANA GARCÍA", "Bob Stone"]);
-    harness.state_mut().as_mut().unwrap().save();
-    harness.run();
-    harness.get_by_label("Send the changes to the account?");
-    picture(&mut harness, "account-send.png");
-    harness.get_by_label("Cancel").click();
-    harness.run();
-    assert_eq!(server.names(), vec!["ANA GARCÍA", "Bob Stone"]);
-    harness.state_mut().as_mut().unwrap().save();
-    harness.run();
-    harness.get_by_label("Send").click();
-    settle(&mut harness);
-    assert_eq!(server.names(), vec!["Ana García", "Bob Stone"]);
-    assert!(!harness.state().as_ref().unwrap().books[0].changed);
-    harness.get_by_label("Sent to the account: 1 changed, 0 added, 0 deleted.");
-    assert_eq!(std::fs::read_dir(dir.join("backups")).unwrap().count(), 1);
-
-    // A new start: the accounts are locked until the app password is given.
-    let data = dir.clone();
-    let mut harness = window(egui::Theme::Light, move |state| {
-        state.data_dir = data.clone();
-        state.unlock_accounts();
-    });
-    harness.run();
-    harness.get_by_label("Unlock Accounts");
-    picture(&mut harness, "unlock.png");
-    harness.ctx.set_theme(egui::Theme::Dark);
-    harness.run();
-    picture(&mut harness, "unlock-dark.png");
-    harness.ctx.set_theme(egui::Theme::Light);
-    harness.run();
-    type_into(&mut harness, "App password", "guess");
-    harness.get_by_label("Unlock").click();
-    harness.run();
-    harness.get_by_label("The password is not right, or the file is damaged.");
-    harness.get_by_role_and_label(egui::Role::PasswordInput, "App password").focus();
-    harness.run();
-    harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
-    harness.run();
-    harness.get_by_role_and_label(egui::Role::PasswordInput, "App password").type_text("open sesame");
-    harness.run();
-    harness.get_by_label("Unlock").click();
-    settle(&mut harness);
-    harness.get_by_label("2 contacts");
-    assert_eq!(contacts(&harness)[0].display_name, "Ana García");
-
-    // Removing the account takes it out of the app and the store, not off the server.
-    harness.state_mut().as_mut().unwrap().ask_to_remove_account();
-    harness.run();
-    harness.get_by_label("Remove Account").click();
-    harness.run();
-    assert!(harness.state().as_ref().unwrap().books.is_empty());
-    assert_eq!(server.names(), vec!["Ana García", "Bob Stone"]);
-}
-
 fn state<'a>(harness: &'a Harness<'_, Option<AppState>>) -> &'a AppState {
     harness.state().as_ref().unwrap()
 }
@@ -794,7 +667,7 @@ fn the_keyboard_moves_through_the_list_and_acts_on_the_contact() {
 
 fn small(name: &str, people: &[&str]) -> Book {
     let contacts = people.iter().map(|p| person(p, "555 0100", "x@example.org")).collect();
-    Book { name: name.into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+    Book { name: name.into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 #[test]
@@ -1586,7 +1459,7 @@ fn cafes() -> Book {
     full.company = "Café A y A".into();
     let mut contacts = vec![person("Zoe", "555 0101", "zoe@example.org"), person("A y A", "555 0111", ""), full, person("Yan", "555 0102", "yan@example.org"), person("A y A", "555 0333", ""), person("A y A", "555 0444", "")];
     contacts.iter_mut().for_each(|c| c.emails.retain(|e| !e.value.is_empty()));
-    Book { name: "Cafes.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+    Book { name: "Cafes.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn merging_cafes(theme: egui::Theme) -> Harness<'static, Option<AppState>> {
@@ -1783,8 +1656,8 @@ fn the_look_rules_quit_last_open_a_file_and_dialogs_near_the_top() {
     harness.get_by_label("Open a file…");
     let empty = window(egui::Theme::Dark, |_| {});
     assert_eq!(empty.get_all_by_label("Open a file…").count(), 1);
-    assert!(harness.query_by_label("Add an account…").is_none());
     press(&mut harness, "Main Menu");
+    assert!(harness.query_by_label("Accounts").is_none(), "no Accounts menu is left");
     let quit = harness.get_by_label_contains(if cfg!(windows) { "Exit" } else { "Quit" }).rect();
     assert!(quit.top() > harness.get_by_label_contains("Help").rect().bottom());
     picture(&mut harness, "menu.png");
@@ -2095,7 +1968,7 @@ fn tico() -> Book {
     mario.title = "Ventas".into();
     mario.company = "Ferretería Ejemplo".into();
     let contacts = vec![mario, with("Ana Lizano", &[("mobile", "+506 8300 0132")]), with("Nadie", &[]), with("Zoe Smith", &[("mobile", "+1 212 555 0134")])];
-    Book { name: "Phone.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false, remote: None }
+    Book { name: "Phone.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
 fn tico_window(theme: egui::Theme, dir: &std::path::Path) -> Harness<'static, Option<AppState>> {
@@ -2373,7 +2246,7 @@ fn both_views_fit_the_smallest_window() {
 
 #[test]
 fn put_back_belongs_to_its_own_contact_and_book() {
-    let twins = || Book { name: "Twins.vcf".into(), path: None, format: Format::VCard3, contacts: vec![person("Ana", "555 0101", "a@example.org"), person("Ana", "555 0101", "a@example.org")], changed: false, remote: None };
+    let twins = || Book { name: "Twins.vcf".into(), path: None, format: Format::VCard3, contacts: vec![person("Ana", "555 0101", "a@example.org"), person("Ana", "555 0101", "a@example.org")], changed: false };
     let mut harness = window(egui::Theme::Light, move |state| state.add_book(twins()));
     harness.run();
     let select = |harness: &mut Harness<'_, Option<AppState>>, index: usize| {

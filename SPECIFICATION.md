@@ -1,7 +1,7 @@
 # Herb's Contacts Optimizer: specification
 
 A desktop app that cleans up address books: it finds duplicates, merges and repairs contacts, and moves them
-between files and accounts. For macOS, Linux and Windows, written in Rust. The name is tentative.
+between files. For macOS, Linux and Windows, written in Rust. The name is tentative.
 
 What is built so far is tracked in `enhancements.md`; this file describes the whole app.
 
@@ -82,22 +82,22 @@ sense, but it is written from scratch. None of that app's code, text, data or ar
 
 ## 2. What our app does
 
-Everything in 1.1 except the paid version, the share and rate links, the advertising links, and the
-unresolved-numbers step (a desktop has no call log). On top of that:
+Everything in 1.1 except the paid version, the share and rate links, the advertising links, the
+unresolved-numbers step (a desktop has no call log) and everything about accounts (section 5). On top of that:
 
-- It works on **files** and **accounts** alike. Each opened file and each connected account is an *address
-  book* in the sidebar.
+- It works on **files**: contact files and the contact export files of other services. Each opened file is an
+  *address book* in the sidebar.
 - It reads and writes every common contact format (section 4).
-- It connects to Google, Microsoft (Outlook) and iCloud accounts, and to any CardDAV server (section 5).
+- It makes no connection to any account (section 5).
 - Nothing is changed until the user saves. A file is never written over: the changes go to a copy beside it,
-  `<name> - optimized.<extension>`. Before a save to that copy or to an account, the app keeps a backup of what
+  `<name> - optimized.<extension>`. Before a save to that copy, the app keeps a backup of what
   was there, and Restore brings it back.
 
 ## 3. Window
 
 One window. From left to right: the sidebar with address books, the contact list, and the selected contact.
 
-- **Main Menu** (☰), at the right end of the toolbar: File, Edit, View, Tools, Accounts, Help and, last,
+- **Main Menu** (☰), at the right end of the toolbar: File, Edit, View, Tools, Help and, last,
   Quit Herb's Contacts Optimizer (⌘Q; Quit on Linux and Exit on Windows, Ctrl+Q), which asks first when something is
   unsaved. Every command is there; the macOS menu bar keeps only the app menu.
 - **Toolbar**: the search field and Filter at the left; Open, Save, Export, Find Duplicates, Wizard, Toolbox, New
@@ -174,8 +174,7 @@ Several files can be opened at once, in the Open dialog or by dropping them on t
 click selects one address book, ⌘-click adds or removes one, Shift-click takes the range, a drag sweeps over
 several, and ⌘A takes all when the sidebar was clicked last (after a click in the list it ticks contacts).
 With two or more selected, Merge Address Books (sidebar button, or Main Menu → File) puts their contacts
-into one new address book, where every tool works on them together; Export keeps it as a file. Contacts
-copied from an account belong to no account in the merged address book. Close Address Book closes the
+into one new address book, where every tool works on them together; Export keeps it as a file. Close Address Book closes the
 selected ones.
 
 ### 3.4 Appearance
@@ -226,53 +225,12 @@ The format is recognised from the content, not the extension. Text encodings are
 Latin-1).
 Unknown vCard properties are kept and written back unchanged.
 
-## 5. Accounts
+## 5. No accounts
 
-| Account | How it connects | Sign-in |
-|---|---|---|
-| Google | People API | Browser sign-in (OAuth) |
-| Microsoft: Outlook.com, Microsoft 365 | Microsoft Graph | Browser sign-in (OAuth) |
-| iCloud | CardDAV | Apple ID and an app-specific password |
-| Any CardDAV server (Fastmail, Nextcloud, …) | CardDAV | Address, user name, password |
-
-For each account the app can scan, view, edit, add and delete contacts and groups, import files into it,
-export it to any format in section 4, copy or move contacts between accounts and files, and run every
-optimization step on it. Changes go to the account only on Save.
-
-Accounts → Add Account asks for iCloud (Apple Account and an app-specific password) or another server
-(address, user name, password). With the first account the user chooses the app password. Each address book
-of the account appears in the sidebar under the account's name. Save on such an address book asks first,
-saying how many contacts are changed, new and deleted, with Cancel as the default; the contacts as the account
-had them are written to the backups folder before anything is sent. A contact changed on the server in the
-meantime is not overwritten. At the next start the sidebar offers Unlock accounts. Load Again reads the
-account anew; Remove Account takes it out of the app and its store and leaves the server alone.
-
-Sign-in tokens and passwords are kept in the app's own encrypted store, protected by an app password the user
-sets. The macOS Keychain is not used. Nothing is sent anywhere except to the account's own service.
-
-### 5.1 The computer's own accounts
-
-Besides a CardDAV address and password, the app can read the accounts already signed in to the operating
-system (iCloud, Google, Exchange and the rest, as set up in the system's own settings), through the OS, so
-it needs no account of its own and no developer registration. This is how the Android reference app reached
-online accounts: it read the phone's system contacts, where the OS already held them.
-
-One backend per platform, each behind the same seam as a CardDAV account (`core/src/account.rs`,
-`ContactStore`):
-
-| Platform | Through | Read | Write back |
-|---|---|---|---|
-| macOS | the Contacts framework (`CNContactStore`) | every configured account | not yet |
-| Linux | Evolution Data Server over D-Bus: its local address books and those of GNOME Online Accounts | where that stack is installed | not yet |
-| Windows | the Windows contact store (`Windows.ApplicationModel.Contacts`) | its address books | not yet; the platform limits it |
-
-Accounts → Add This Computer's Accounts… reads every address book that holds contacts and lists each in the
-sidebar; the backends live in `app/src/osaccounts.rs`. The Mac asks for permission the first time (the
-system's Contacts prompt); Linux and Windows hand the contacts over without asking. On Linux an address book
-is named with the account or place it belongs to ("Personal (On This Computer)"), and the Flatpak is allowed
-to talk to Evolution Data Server; desktops that keep contacts elsewhere (KDE's Akonadi) are not reached. On
-Windows each contact arrives as the vCard Windows writes for it. All three are read-only for now: these
-address books have no file and no server, so Save offers to export them.
+The app works on contact files only, and on the export files that other services make (a vCard from iCloud, a CSV
+from Google or Outlook, and so on). It connects to no account, server or sign-in store, and it asks the system for
+no contacts: download the file from the service, clean it here, and upload the result again. The app sends nothing
+anywhere.
 
 ## 6. Optimization rules
 
