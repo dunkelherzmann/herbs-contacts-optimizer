@@ -201,15 +201,15 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [x] 2026-11-30 (Mac, Linux, Windows): **Delete a single number.** A button that deletes one number inside a contact card without having to modify the whole card. Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Delete a single number.** A button that deletes one number inside a contact card without having to modify the whole card. Done in #39.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Name tidying for business names and positions.** The name tidying logic also for business names and position names (position = job = occupation). Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Name tidying for business names and positions.** The name tidying logic also for business names and position names (position = job = occupation). Done in #39.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Spaces between joined words.** Some contacts have their business put together with no spaces, LikeThis instead of Like This: add the spaces between words, if possible. Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Spaces between joined words.** Some contacts have their business put together with no spaces, LikeThis instead of Like This: add the spaces between words, if possible. Done in #39.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
