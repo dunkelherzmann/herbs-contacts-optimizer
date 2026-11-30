@@ -900,10 +900,6 @@ impl AppState {
             }
             if heading.is_none() && self.books.iter().all(|b| b.remote.is_some()) {
                 ui.label(RichText::new("None yet").weak());
-                ui.add_space(6.0);
-                if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
-                    *command = Some(Command::Open);
-                }
             }
         }
         if !ui.input(|input| input.pointer.primary_down()) {
@@ -947,7 +943,8 @@ impl AppState {
             if ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
                 *command = Some(Command::UnlockAccounts);
             }
-        } else if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
+        }
+        if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
             *command = Some(Command::Open);
         }
     }
@@ -1257,7 +1254,7 @@ impl AppState {
                     ui.label(&text);
                     ui.add_space(12.0);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        close = ui.add(Button::new("OK").min_size(egui::vec2(80.0, 26.0))).clicked() || ui.input(|i| i.key_pressed(Key::Enter));
+                        close = toolbox::primary(ui, true, "OK").clicked() || ui.input(|i| i.key_pressed(Key::Enter));
                     });
                 });
                 if close {
@@ -1462,9 +1459,11 @@ fn default_data_dir() -> PathBuf {
 pub(crate) fn modal(ui: &mut egui::Ui, id: &'static str, width: f32, add: impl FnOnce(&mut egui::Ui)) -> bool {
     let frame = egui::Frame::popup(ui.style()).inner_margin(20);
     let id = egui::Id::unique(id);
-    // Near the top, ending at the last line.
+    // Near the top, ending at the last line; higher up when a tall dialog needs the room.
+    let height = ui.ctx().memory(|memory| memory.area_rect(id)).map_or(0.0, |rect| rect.height());
+    let top = ((ui.ctx().content_rect().height() - height) / 2.0).clamp(8.0, 80.0);
     egui::Modal::new(id)
-        .area(egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 80.0)))
+        .area(egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, top)))
         .frame(frame)
         .show(ui.ctx(), |ui| {
             ui.set_width(width);

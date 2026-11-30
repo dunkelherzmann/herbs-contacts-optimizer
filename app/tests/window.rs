@@ -1774,6 +1774,8 @@ fn the_look_rules_quit_last_open_a_file_and_dialogs_near_the_top() {
     let mut harness = window(egui::Theme::Dark, |state| state.add_book(sample()));
     harness.run();
     harness.get_by_label("Open a file…");
+    let empty = window(egui::Theme::Dark, |_| {});
+    assert_eq!(empty.get_all_by_label("Open a file…").count(), 1);
     assert!(harness.query_by_label("Add an account…").is_none());
     press(&mut harness, "Main Menu");
     let quit = harness.get_by_label_contains(if cfg!(windows) { "Exit" } else { "Quit" }).rect();

@@ -1230,7 +1230,7 @@ fn button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Respons
 /// The button a work view is there for, in the accent colour while it can be pressed.
 pub(crate) fn primary(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui::Response {
     let button = if enabled {
-        Button::new(RichText::new(text).color(Color32::WHITE)).fill(ui.visuals().selection.bg_fill)
+        Button::new(RichText::new(text).color(Color32::WHITE)).fill(ui.visuals().selection.bg_fill).stroke(egui::Stroke::NONE)
     } else {
         Button::new(text)
     };
