@@ -2035,7 +2035,8 @@ pub(crate) fn pane(ui: &mut egui::Ui, id: &'static str, add: impl FnOnce(&mut eg
         add(ui);
     });
     // Under a question the view rests: the key is the question's.
-    ui.is_enabled() && ui.input(|input| input.key_pressed(Key::Escape))
+    // Taken, so the view it goes back to, drawn in this same frame, doesn't close on it too.
+    ui.is_enabled() && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
 }
 
 /// A scrolling list of exactly this height. Dialogs size themselves to their content, so a list

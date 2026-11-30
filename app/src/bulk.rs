@@ -92,7 +92,7 @@ impl AppState {
             ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new("What you fill in goes to every ticked contact. Fields left empty stay as each contact has them.").weak());
             // The fields scroll in a low window, so the buttons keep their place.
-            let most = (ui.ctx().content_rect().height() - 170.0).clamp(80.0, 400.0);
+            let most = (ui.ctx().content_rect().height() - 200.0).clamp(80.0, 400.0);
             crate::ui::list(ui, most, |ui| {
                 section(ui, "ORGANIZATION");
                 field(ui, "Company", &mut form.company, "Replaces the company of every ticked contact");

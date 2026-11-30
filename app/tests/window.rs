@@ -2575,9 +2575,9 @@ fn telegram_is_checked_beside_whatsapp_with_its_own_keys_answers_and_filter() {
         assert_eq!(of(&harness, Telegram, "+506 8300 0130"), Some(false));
         let kept = answers_in(&dir);
         assert!(kept.contains("telegram") && kept.contains("whatsapp"));
-        // Only the notes have changed, by the answers' own lines.
-    assert_eq!(without_answers(&harness), tico().contacts);
-    assert!(state(&harness).books[0].changed);
+            // Only the notes have changed, by the answers' own lines.
+        assert_eq!(without_answers(&harness), tico().contacts);
+        assert!(state(&harness).books[0].changed);
         // Looking for both, a number is done when both have an answer.
         press(&mut harness, "Next: WhatsApp");
         press(&mut harness, "Both");
@@ -3317,6 +3317,17 @@ fn answers_go_into_the_notes_and_follow_every_change() {
     press(&mut harness, "Close");
     press(&mut harness, "Mario Lizano");
     picture(&mut harness, "card-notes.png");
+    for (label, name) in [("Edit Contact", "hover-check-edit.png"), ("Delete Contact", "hover-check-delete.png"), ("Label of +506 2200 0131: home", "hover-check-label.png")] {
+        let mut harness = check_view(egui::Theme::Dark, &dir);
+        press(&mut harness, "Close");
+        press(&mut harness, "Mario Lizano");
+        picture(&mut harness, "card-notes-dark.png");
+        press(&mut harness, "Toolbox");
+        press(&mut harness, "Check Numbers");
+        harness.get_by_label(label).hover();
+        harness.run_steps(60);
+        picture(&mut harness, name);
+    }
 }
 
 #[test]
@@ -3364,4 +3375,33 @@ fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
 /// The contacts as they are but for the answers' lines in their notes.
 fn without_answers(harness: &Harness<'_, Option<AppState>>) -> Vec<Contact> {
     contacts(harness).iter().cloned().map(|mut c| { c.note = hco_core::answers::without_answers(&c.note); c }).collect()
+}
+
+#[test]
+fn esc_and_quit_over_the_check_keep_it_and_lose_nothing() {
+    let dir = scratch("check-esc");
+    let mut harness = check_view(egui::Theme::Dark, &dir);
+    press(&mut harness, "Yes, +506 8300 0130");
+    let with = contacts(&harness).to_vec();
+    // The delete question, left with Esc; then with the window's close button over it.
+    press(&mut harness, "Delete Contact");
+    key(&mut harness, egui::Key::Escape);
+    harness.get_by_label("Check Numbers");
+    press(&mut harness, "Delete Contact");
+    assert!(close_window(&mut harness));
+    press(&mut harness, "Cancel");
+    harness.get_by_label("Delete this contact?");
+    press(&mut harness, "Cancel");
+    // The editor: typed text is asked about, and Esc drops it and goes back.
+    press(&mut harness, "Edit Contact");
+    type_into(&mut harness, "First name", "Typed");
+    assert!(close_window(&mut harness));
+    harness.get_by_label("What you typed in the open form is not kept yet. It is lost if you quit now.");
+    press(&mut harness, "Cancel");
+    harness.get_by_label("Save Contact");
+    key(&mut harness, egui::Key::Escape);
+    harness.get_by_label("Check Numbers");
+    assert_eq!(contacts(&harness), with.as_slice());
+    press(&mut harness, "Undo");
+    assert!(contacts(&harness)[0].note.is_empty());
 }

@@ -355,9 +355,6 @@ impl TypesView {
                 footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Number Types (Esc)").clicked());
                 return;
             }
-            if self.service == Service::Telegram && !low {
-                ui.label(RichText::new(TELEGRAM_NO).weak());
-            }
             if low {
                 let line = if self.service == Service::Telegram { "Told from the number alone. Not found on Telegram may only mean hidden; a Yes doesn't show whose it is." } else { "Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is." };
                 ui.add(Label::new(RichText::new(line).small().weak()).truncate());
@@ -367,6 +364,9 @@ impl TypesView {
             let too_wide = lines.iter().any(|line| ui.fonts_mut(|fonts| fonts.layout_no_wrap(line.to_string(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE).size().x) > ui.available_width());
             for line in lines.into_iter().filter(|_| !low) {
                 ui.label(if too_wide { RichText::new(line).small().weak() } else { RichText::new(line).weak() });
+            }
+            if self.service == Service::Telegram && !low {
+                ui.label(if too_wide { RichText::new(TELEGRAM_NO).small().weak() } else { RichText::new(TELEGRAM_NO).weak() });
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
@@ -1068,13 +1068,17 @@ impl CheckView {
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                             let word = if phone.kind.is_empty() { "other" } else { &phone.kind };
-                            let label = ui.add_sized([72.0, 24.0], Button::new(RichText::new(word).weak()).truncate());
+                            let label = ui.add_sized([88.0, 24.0], Button::new(word).right_text("   ").truncate());
+                            // The arrow every menu of the app has.
+                            let (tip, ink) = (egui::pos2(label.rect.right() - 12.0, label.rect.center().y + 2.5), ui.visuals().text_color());
+                            ui.painter().add(egui::Shape::convex_polygon(vec![tip + egui::vec2(-4.0, -5.0), tip + egui::vec2(4.0, -5.0), tip], ink, egui::Stroke::NONE));
                             label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), format!("Label of {number}: {word}")));
                             let label = label.on_hover_text("What this number is: choose another label. A label of your own is in Edit");
                             if label.clicked() {
                                 self.row = row;
                             }
                             egui::Popup::menu(&label).show(|ui| {
+                                ui.spacing_mut().button_padding.x = 8.0;
                                 for &usual in crate::editor::kinds("Phone") {
                                     if ui.add(Button::new(usual).selected(usual == phone.kind)).clicked() {
                                         relabel = Some((row, usual));
@@ -1094,7 +1098,7 @@ impl CheckView {
                                     }
                                 }
                                 ui.spacing_mut().item_spacing.y = 0.0;
-                                ui.add_space((CHECK_ROW - 18.0 - 14.0 * notes.len() as f32) / 2.0);
+                                ui.add_space((CHECK_ROW - 18.0 - 14.0 * notes.len() as f32) / 2.0 + if notes.is_empty() { 2.0 } else { 0.0 });
                                 ui.add(Label::new(number).truncate()).on_hover_text(state.numbers.hover(number));
                                 // One line each, so neither is cut short by the other.
                                 for note in notes {

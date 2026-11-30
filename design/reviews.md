@@ -37,3 +37,5 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · the main window, Copy To and Move To, Check Numbers' smallest window as built (.build/pics-*; three systems off screen) · Designer FAIL, 2 high · round 1 · @ 90ffc4a · buttons not under each other and Merge without a shape on Linux; both and the mediums fixed in e081c96
 - 2026-11-30 · same, after round 1 · Designer FAIL, 2 high · round 2 · @ e081c96 · Cancel without a shape on Linux dark; Undo didn't name what it takes back; both fixed in 07e984a
 - 2026-11-30 · same, after round 2 · Designer PASS, 0 high · round 3 · @ 07e984a · lows in bugs.md; title bar, Dock and taskbar icons, the Mac's own keys and hover texts not pictured
+- 2026-11-30 · the open look faults (.build/pics-*; three systems off screen) · Designer FAIL, 5 medium · round 1 · @ 6008ad4 · all fixed in 5bdb451
+- 2026-11-30 · same, with Edit, Delete Contact, the label menu and the notes · Designer FAIL, 1 medium · round 2 · @ 0ac0f2b · label menu looked disabled; fixed, with its lows
