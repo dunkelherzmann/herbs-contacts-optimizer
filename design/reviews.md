@@ -33,3 +33,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · title bar A (design/titlebar-compare.png) · Herbert APPROVED · @ c9bcae9+changes · "Title Bar A"
 - 2026-11-30 · app icon 3 (design/icons.png) · Herbert APPROVED · @ c9bcae9+changes · "Icon 3"; seen before the 16 px drawing was simplified
 - 2026-11-30 · last mockups (design/, branch design/next) · Designer PASS, 0 high · round 2 · @ c9bcae9+changes · 9 low
+- 2026-11-30 · main window and Check Numbers with Telegram (design/main-*.png, filters*.png, number-types-check*.png) · Herbert APPROVED · @ 6220c42 · "Yes, build it"; includes Copy To and Move To in the ticked bar
