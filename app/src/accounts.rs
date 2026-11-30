@@ -324,7 +324,7 @@ impl AppState {
             }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                connect = ui.add(Button::new("Connect").min_size(SIZE)).on_hover_text("Sign in and read the address books").clicked();
+                connect = crate::toolbox::primary(ui, true, "Connect").on_hover_text("Sign in and read the address books").clicked();
                 cancel = ui.add(Button::new("Cancel").min_size(SIZE)).on_hover_text("Close without adding an account (Esc)").clicked();
             });
         });
@@ -372,7 +372,7 @@ impl AppState {
             }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                unlock = ui.add(Button::new("Unlock").min_size(SIZE)).on_hover_text("Open the store and load the accounts (Return)").clicked() || ui.input(|i| i.key_pressed(Key::Enter));
+                unlock = crate::toolbox::primary(ui, true, "Unlock").on_hover_text("Open the store and load the accounts (Return)").clicked() || ui.input(|i| i.key_pressed(Key::Enter));
                 cancel = ui.add(Button::new("Cancel").min_size(SIZE)).on_hover_text("Leave the accounts locked (Esc)").clicked();
             });
         });

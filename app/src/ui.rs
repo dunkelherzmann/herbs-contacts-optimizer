@@ -16,6 +16,7 @@ use std::path::PathBuf;
 const SAVE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::S);
 /// How the delete key is written in menus and hover texts.
 const DELETE_KEY: &str = if cfg!(target_os = "macos") { "⌫" } else { "Del" };
+const QUIT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Q);
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
 const EXPORT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::E);
 const FIND: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::F);
@@ -100,6 +101,7 @@ impl Sort {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Command {
+    Quit,
     Open,
     Save,
     Restore,
@@ -548,6 +550,7 @@ impl AppState {
             Command::EditContact => self.edit_contact(false),
             Command::DeleteContact => self.ask_to_delete(),
             Command::About => self.show_about(),
+            Command::Quit => {}
         }
     }
 
@@ -618,7 +621,7 @@ impl AppState {
             if working {
                 return;
             }
-            for (shortcut, c) in [(EXPORT, Command::Export(Format::VCard3)), (OPEN, Command::Open), (SAVE, Command::Save), (FILTER, Command::ToggleFilters), (FIND, Command::Find), (DUPLICATES, Command::FindDuplicates), (NEW, Command::NewContact)] {
+            for (shortcut, c) in [(EXPORT, Command::Export(Format::VCard3)), (OPEN, Command::Open), (SAVE, Command::Save), (FILTER, Command::ToggleFilters), (FIND, Command::Find), (DUPLICATES, Command::FindDuplicates), (NEW, Command::NewContact), (QUIT, Command::Quit)] {
                 if input.consume_shortcut(&shortcut) {
                     command = Some(c);
                 }
@@ -685,6 +688,10 @@ impl AppState {
 
         self.dialogs(ui);
         if let Some(command) = command {
+            if matches!(command, Command::Quit) {
+                // Asks first when something is unsaved, as closing the window does.
+                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+            }
             self.run(command);
         }
     }
@@ -827,6 +834,9 @@ impl AppState {
             ui.menu_button("Help", |ui| {
                 item(ui, command, Command::About, true, &format!("About {APP_NAME}"), "", "Version and project page");
             });
+            ui.separator();
+            let quit = if cfg!(target_os = "macos") { format!("Quit {APP_NAME}") } else if cfg!(windows) { "Exit".to_string() } else { "Quit".to_string() };
+            item(ui, command, Command::Quit, true, &quit, &key(ui, &QUIT), "Close the app, asking first when something is unsaved");
         });
         // The three bars of the Main Menu, drawn so they are sharp at any size.
         let bars = menu.rect.center();
@@ -873,7 +883,7 @@ impl AppState {
                             // A selected address book shows in the link colour, without a bar behind it.
                             let label = if self.picked_books.contains(&index) { RichText::new(label).color(ui.visuals().hyperlink_color) } else { RichText::new(label) };
                             let button = Button::new(label).fill(Color32::TRANSPARENT).truncate().sense(Sense::click_and_drag());
-                            let row = ui.add(button).on_hover_text(format!("{hover}\nCommand-click, Shift-click or drag to select several"));
+                            let row = ui.add(button).on_hover_text(format!("{hover}\n{}-click, Shift-click or drag to select several", if cfg!(target_os = "macos") { "Command" } else { "Ctrl" }));
                             if row.clicked() {
                                 picked = Some(index);
                             }
@@ -890,10 +900,6 @@ impl AppState {
             }
             if heading.is_none() && self.books.iter().all(|b| b.remote.is_some()) {
                 ui.label(RichText::new("None yet").weak());
-                ui.add_space(6.0);
-                if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
-                    *command = Some(Command::Open);
-                }
             }
         }
         if !ui.input(|input| input.pointer.primary_down()) {
@@ -933,12 +939,11 @@ impl AppState {
             }
         }
         ui.add_space(10.0);
-        if self.accounts_locked() {
-            if ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
-                *command = Some(Command::UnlockAccounts);
-            }
-        } else if ui.link("Add an account…").on_hover_text("Connect iCloud or another contacts server").clicked() {
-            *command = Some(Command::AddAccount);
+        if self.accounts_locked() && ui.link("Unlock accounts…").on_hover_text("Open the stored sign-ins and load the accounts").clicked() {
+            *command = Some(Command::UnlockAccounts);
+        }
+        if ui.link("Open a file…").on_hover_text("Open a contacts file as an address book").clicked() {
+            *command = Some(Command::Open);
         }
     }
 
@@ -953,7 +958,7 @@ impl AppState {
             ui.add_space(4.0);
             ui.label(RichText::new("vCard and CSV files work. You can also drop files on this window.").weak());
             ui.add_space(14.0);
-            if ui.add(Button::new("Open…").min_size(egui::vec2(110.0, 28.0))).on_hover_text("Open a contacts file as an address book").clicked() {
+            if toolbox::primary(ui, true, "Open…").on_hover_text("Open a contacts file as an address book").clicked() {
                 *command = Some(Command::Open);
             }
         });
@@ -1247,7 +1252,7 @@ impl AppState {
                     ui.label(&text);
                     ui.add_space(12.0);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        close = ui.add(Button::new("OK").min_size(egui::vec2(80.0, 26.0))).clicked() || ui.input(|i| i.key_pressed(Key::Enter));
+                        close = toolbox::primary(ui, true, "OK").clicked() || ui.input(|i| i.key_pressed(Key::Enter));
                     });
                 });
                 if close {
@@ -1451,7 +1456,12 @@ fn default_data_dir() -> PathBuf {
 /// A dialog over the window. Returns whether it was dismissed (Esc or a click outside).
 pub(crate) fn modal(ui: &mut egui::Ui, id: &'static str, width: f32, add: impl FnOnce(&mut egui::Ui)) -> bool {
     let frame = egui::Frame::popup(ui.style()).inner_margin(20);
-    egui::Modal::new(egui::Id::unique(id))
+    let id = egui::Id::unique(id);
+    // Near the top, ending at the last line; higher up when a tall dialog needs the room.
+    let height = ui.ctx().memory(|memory| memory.area_rect(id)).map_or(0.0, |rect| rect.height());
+    let top = ((ui.ctx().content_rect().height() - height) / 2.0).clamp(8.0, 80.0);
+    egui::Modal::new(id)
+        .area(egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, top)))
         .frame(frame)
         .show(ui.ctx(), |ui| {
             ui.set_width(width);
