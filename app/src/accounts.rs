@@ -291,7 +291,7 @@ impl AppState {
         let first = self.accounts.password.is_none();
         let (mut connect, mut cancel) = (false, false);
         let closed = modal(ui, "account", 480.0, |ui| {
-            ui.label(RichText::new("Add Account").size(17.0).strong());
+            ui.label(RichText::new("Add Account").size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new("The app reads the account's address books. Changes you make go to the account only when you save.").weak());
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -362,7 +362,7 @@ impl AppState {
     pub(crate) fn unlock_form(&mut self, ui: &mut egui::Ui, mut form: UnlockForm) -> Dialog {
         let (mut unlock, mut cancel) = (false, false);
         let closed = modal(ui, "unlock", 420.0, |ui| {
-            ui.label(RichText::new("Unlock Accounts").size(17.0).strong());
+            ui.label(RichText::new("Unlock Accounts").size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new("Enter the app password to open the stored sign-ins and load the accounts.").weak());
             ui.add_space(8.0);
             field(ui, "App password", &mut form.password, true, "The password you chose when adding the first account");
@@ -411,7 +411,7 @@ impl AppState {
         let Some(account) = self.current_account().map(str::to_string) else { return Dialog::None };
         let (mut send, mut close) = (false, false);
         close |= modal(ui, "send", 440.0, |ui| {
-            ui.label(RichText::new("Send the changes to the account?").size(17.0).strong());
+            ui.label(RichText::new("Send the changes to the account?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label(format!("{account} gets {} changed, {} new and {} deleted.", count(changes.changed, "contact"), changes.added, changes.deleted));
             ui.label(RichText::new("Every device that uses this account sees the result. The contacts as they are now on the account are kept as a vCard file in the app's backups first.").weak());
@@ -436,7 +436,7 @@ impl AppState {
     pub(crate) fn confirm_remove_account(&mut self, ui: &mut egui::Ui, name: String) -> Dialog {
         let (mut remove, mut close) = (false, false);
         close |= modal(ui, "remove-account", 440.0, |ui| {
-            ui.label(RichText::new("Remove this account from the app?").size(17.0).strong());
+            ui.label(RichText::new("Remove this account from the app?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label(format!("{name} and its address books leave the app, and its sign-in is deleted from the app's store. The contacts on the account stay as they are."));
             ui.add_space(12.0);

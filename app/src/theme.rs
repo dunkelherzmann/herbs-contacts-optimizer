@@ -1,5 +1,6 @@
-//! The app's colours, after macOS 27's Finder, for light and dark. Only the colours: the layout and
-//! the shapes are the app's own.
+//! The app's colours for light and dark: macOS 27's Finder on the Mac, GNOME Files on Linux and File Explorer
+//! on Windows (sampled on the machines for Gallery Syncher). Only the colours: the layout and the shapes are
+//! the app's own, the same on every system.
 //!
 //! The dark values keep the steps between the parts of a Finder window as captured on macOS 27
 //! (sidebar a little darker than the content, bars a little lighter, controls lighter still), on
@@ -30,10 +31,69 @@ const fn grey(value: u8) -> Color32 {
 }
 
 pub fn palette(dark: bool) -> Palette {
+    #[cfg(target_os = "linux")]
+    return gnome(dark);
+    #[cfg(windows)]
+    return explorer(dark);
+    #[allow(unreachable_code)]
     if dark {
         Palette { content: grey(0x1e), sidebar: grey(0x1b), bar: grey(0x26), capsule: grey(0x38), capsule_on: grey(0x4c), secondary: grey(0x9a), separator: grey(0x39), danger: Color32::from_rgb(0xff, 0x42, 0x45) }
     } else {
         Palette { content: grey(0xff), sidebar: grey(0xf3), bar: grey(0xf9), capsule: grey(0xec), capsule_on: grey(0xdc), secondary: grey(0x80), separator: grey(0xe6), danger: Color32::from_rgb(0xff, 0x38, 0x3c) }
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn gnome(dark: bool) -> Palette {
+    let rgb = Color32::from_rgb;
+    if dark {
+        Palette { content: rgb(0x1d, 0x1d, 0x20), sidebar: rgb(0x2e, 0x2e, 0x32), bar: rgb(0x26, 0x26, 0x29), capsule: rgb(0x33, 0x33, 0x36), capsule_on: rgb(0x3e, 0x3e, 0x42), secondary: rgb(0x9f, 0x9f, 0xa1), separator: rgb(0x48, 0x48, 0x4c), danger: rgb(0xff, 0x93, 0x8c) }
+    } else {
+        Palette { content: grey(0xff), sidebar: rgb(0xeb, 0xeb, 0xed), bar: grey(0xf7), capsule: grey(0xec), capsule_on: grey(0xdf), secondary: rgb(0x80, 0x80, 0x84), separator: rgb(0xdb, 0xdb, 0xdc), danger: rgb(0xc0, 0x1c, 0x28) }
+    }
+}
+
+#[cfg(windows)]
+fn explorer(dark: bool) -> Palette {
+    if dark {
+        Palette { content: grey(0x19), sidebar: grey(0x19), bar: grey(0x1c), capsule: grey(0x2d), capsule_on: grey(0x38), secondary: grey(0x9d), separator: grey(0x2b), danger: Color32::from_rgb(0xff, 0x99, 0xa4) }
+    } else {
+        Palette { content: grey(0xff), sidebar: grey(0xf9), bar: grey(0xf7), capsule: grey(0xf0), capsule_on: grey(0xe5), secondary: grey(0x76), separator: grey(0xe5), danger: Color32::from_rgb(0xc4, 0x2b, 0x1c) }
+    }
+}
+
+/// The colours of egui's own parts for each system.
+struct Base {
+    label: Color32,
+    sheet: Color32,
+    field: Color32,
+    stripe: Color32,
+    link: Color32,
+    selection: Color32,
+    /// A tick box or radio button, visible on every row.
+    tick: Color32,
+}
+
+fn base(dark: bool) -> Base {
+    let rgb = Color32::from_rgb;
+    #[cfg(target_os = "linux")]
+    return if dark {
+        Base { label: grey(0xff), sheet: rgb(0x36, 0x36, 0x3a), field: rgb(0x2a, 0x2a, 0x2d), stripe: rgb(0x22, 0x22, 0x25), link: rgb(0x78, 0xae, 0xed), selection: rgb(0x00, 0x73, 0xe5), tick: grey(0x5c) }
+    } else {
+        Base { label: rgb(0x2f, 0x2f, 0x34), sheet: grey(0xff), field: grey(0xff), stripe: grey(0xf7), link: rgb(0x00, 0x62, 0xc4), selection: rgb(0x00, 0x73, 0xe5), tick: grey(0xc8) }
+    };
+    #[cfg(windows)]
+    return if dark {
+        Base { label: grey(0xff), sheet: grey(0x20), field: grey(0x2d), stripe: grey(0x1d), link: rgb(0x99, 0xeb, 0xff), selection: rgb(0x00, 0x5f, 0xb8), tick: grey(0x5c) }
+    } else {
+        Base { label: grey(0x1a), sheet: grey(0xf9), field: grey(0xff), stripe: grey(0xfa), link: rgb(0x00, 0x3e, 0x92), selection: rgb(0x00, 0x67, 0xc0), tick: grey(0xc8) }
+    };
+    #[allow(unreachable_code)]
+    if dark {
+        // The stripe is the system's second row colour: 5% white on dark, #f4f5f5 on light.
+        Base { label: grey(0xdd), sheet: grey(0x2a), field: grey(0x30), stripe: grey(0x29), link: rgb(0x41, 0x9c, 0xff), selection: rgb(0x00, 0x59, 0xd1), tick: grey(0x5c) }
+    } else {
+        Base { label: grey(0x26), sheet: grey(0xf6), field: grey(0xff), stripe: rgb(0xf4, 0xf5, 0xf5), link: rgb(0x00, 0x68, 0xda), selection: rgb(0x00, 0x64, 0xe1), tick: grey(0xc8) }
     }
 }
 
@@ -45,17 +105,17 @@ pub fn of(ui: &egui::Ui) -> Palette {
 fn visuals(dark: bool) -> egui::Visuals {
     let p = palette(dark);
     let mut v = if dark { egui::Visuals::dark() } else { egui::Visuals::light() };
-    let label = if dark { grey(0xdd) } else { grey(0x26) };
+    let b = base(dark);
+    let label = b.label;
     let radius = CornerRadius::same(6);
     v.panel_fill = p.content;
-    v.window_fill = if dark { grey(0x2a) } else { grey(0xf6) };
+    v.window_fill = b.sheet;
     v.extreme_bg_color = p.content;
-    v.text_edit_bg_color = Some(if dark { grey(0x30) } else { grey(0xff) });
-    // The system's second row colour: 5% white on dark, #f4f5f5 on light.
-    v.faint_bg_color = if dark { grey(0x29) } else { Color32::from_rgb(0xf4, 0xf5, 0xf5) };
+    v.text_edit_bg_color = Some(b.field);
+    v.faint_bg_color = b.stripe;
     v.weak_text_color = Some(p.secondary);
-    v.hyperlink_color = if dark { Color32::from_rgb(0x41, 0x9c, 0xff) } else { Color32::from_rgb(0x00, 0x68, 0xda) };
-    v.selection.bg_fill = if dark { Color32::from_rgb(0x00, 0x59, 0xd1) } else { Color32::from_rgb(0x00, 0x64, 0xe1) };
+    v.hyperlink_color = b.link;
+    v.selection.bg_fill = b.selection;
     v.selection.stroke = Stroke::new(1.0, Color32::WHITE);
     v.window_corner_radius = CornerRadius::same(12);
     v.menu_corner_radius = CornerRadius::same(8);
@@ -63,7 +123,8 @@ fn visuals(dark: bool) -> egui::Visuals {
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.separator);
     v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, label);
     for (widget, fill) in [(&mut v.widgets.inactive, p.capsule), (&mut v.widgets.hovered, p.capsule_on), (&mut v.widgets.active, p.capsule_on), (&mut v.widgets.open, p.capsule_on)] {
-        widget.bg_fill = fill;
+        // Tick boxes and radio buttons are filled with this one, buttons with the weak one.
+        widget.bg_fill = b.tick;
         widget.weak_bg_fill = fill;
         widget.bg_stroke = Stroke::NONE;
         widget.fg_stroke = Stroke::new(1.0, label);

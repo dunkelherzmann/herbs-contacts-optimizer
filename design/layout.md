@@ -43,7 +43,7 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   Each organization (31) holds company, department and title on its row; its own address opens under the row.
   Addresses, Websites, Dates (birthday, anniversary), Groups and Note follow the same pattern as the groups drawn.
 
-## Number Types (asked by Herbert 2026-11-30; not yet approved)
+## Number Types (asked and approved by Herbert 2026-11-30)
 
 Work view, read-only (`number-types.svg`, `number-types-business.svg`, `number-types-empty.svg`), opened from the
 Toolbox's OVERVIEW group (43). No wizard step; this view sends nothing anywhere. The toolbar and sidebar rest, as in every step.
@@ -130,7 +130,7 @@ The first dropdown is wide enough for "Number type", in every row.
 **☰ and commands:** no new menu item (the Toolbox's tools have none of their own) and no command-line command.
 **Same on every system:** no words or keys differ.
 
-## Check on WhatsApp (asked by Herbert 2026-11-30; not yet approved)
+## Check on WhatsApp (asked and approved by Herbert 2026-11-30)
 
 Work view (`number-types-check.svg`; `-check-country`, `-check-delete`, `-check-done`; in the smallest window `-check-small`,
 `-check-small-delete`), from Number Types or the Toolbox (46). The button

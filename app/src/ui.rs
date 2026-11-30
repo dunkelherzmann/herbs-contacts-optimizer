@@ -3,6 +3,7 @@
 
 use crate::accounts::{AccountForm, Accounts, BookRemote, UnlockForm};
 use crate::editor::Editor;
+use crate::numbers;
 use crate::theme;
 use crate::toolbox::{self, Step, Wizard};
 use crate::{APP_NAME, AUTHOR, ICON_PNG, PROJECT_URL, TAGLINE, VERSION};
@@ -83,6 +84,8 @@ pub enum Sort {
 }
 
 impl Sort {
+    const ALL: [Sort; 5] = [Sort::None, Sort::Name, Sort::LastName, Sort::Phone, Sort::Email];
+
     fn label(self) -> &'static str {
         match self {
             Sort::None => "As in the File",
@@ -151,9 +154,11 @@ pub enum Dialog {
     Step(Step),
     /// The wizard's first page: its steps and which are ticked.
     ChooseSteps(Vec<(toolbox::Kind, bool)>),
+    NumberTypes(numbers::TypesView),
+    Check(Box<numbers::CheckView>),
     Summary(Wizard),
     /// Asks before putting this backup back over the current book's file.
-    ConfirmRestore(PathBuf),
+    ConfirmRestore(PathBuf, bool),
     /// With what was open when it was asked: Cancel goes back to it.
     ConfirmQuit(Box<Dialog>),
     AddAccount(AccountForm),
@@ -173,11 +178,16 @@ pub enum Dialog {
 }
 
 /// A number deleted on its own: where it stood, and the contact as it is without it.
-struct DeletedNumber {
+#[derive(Clone)]
+pub(crate) struct DeletedNumber {
     book: String,
+    path: Option<PathBuf>,
+    /// The contact's place, and how many there were: another contact, though alike, is not this one.
+    index: usize,
+    of: usize,
     after: Contact,
     at: usize,
-    number: Typed,
+    pub(crate) number: Typed,
 }
 
 impl Dialog {
@@ -199,7 +209,7 @@ pub struct AppState {
     pub checked: HashSet<usize>,
     pub sort: Sort,
     pub descending: bool,
-    scroll_to_selected: bool,
+    pub(crate) scroll_to_selected: bool,
     /// The address books selected in the sidebar; the current one is always among them.
     pub picked_books: BTreeSet<usize>,
     /// Whether ⌘A last belonged to the sidebar (address books) or to the contact list.
@@ -219,8 +229,12 @@ pub struct AppState {
     appearance_changed: bool,
     /// Keep on Top, remembered between launches.
     pub keep_on_top: bool,
+    /// The list's order and the filter bar as the settings file has them.
+    remembered: (Sort, bool, bool),
+    /// What the app knows about phone numbers: their country, types and recorded answers.
+    pub numbers: numbers::Numbers,
     /// Numbers deleted on their own, for Put Back.
-    deleted_numbers: Vec<DeletedNumber>,
+    pub(crate) deleted_numbers: Vec<DeletedNumber>,
     pub(crate) accounts: Accounts,
     /// Pictures already turned into textures, by a mark made from their bytes.
     pictures: std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>,
@@ -256,6 +270,8 @@ impl AppState {
             appearance: Appearance::System,
             appearance_changed: false,
             keep_on_top: false,
+            remembered: (Sort::None, false, false),
+            numbers: numbers::Numbers::default(),
             deleted_numbers: Vec::new(),
             accounts: Accounts::default(),
             pictures: Default::default(),
@@ -272,7 +288,7 @@ impl AppState {
         let read = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|bytes| hco_core::read(&bytes));
         match read {
             Ok((format, contacts)) => self.add_book(Book { name, path: Some(path), format, contacts, changed: false, remote: None }),
-            Err(error) => self.dialog = Dialog::Message { title: format!("“{name}” could not be opened"), text: error },
+            Err(error) => self.dialog = Dialog::Message { title: format!("“{name}” could not be opened"), text: plain_error(&path, error) },
         }
     }
 
@@ -296,9 +312,17 @@ impl AppState {
         self.save_settings();
     }
 
+    /// Keeps the list's order and the filter bar for the next start, when they changed.
+    pub fn remember_list(&mut self) {
+        if self.remembered != (self.sort, self.descending, self.show_filters) {
+            self.save_settings();
+        }
+    }
+
     /// Writes the settings file.
-    fn save_settings(&mut self) {
-        let text = format!("appearance={}\nkeep_on_top={}\n", self.appearance.word(), u8::from(self.keep_on_top));
+    pub(crate) fn save_settings(&mut self) {
+        let text = format!("appearance={}\nkeep_on_top={}\ncountry={}\nsort={}\ndescending={}\nfilters={}\n", self.appearance.word(), u8::from(self.keep_on_top), self.numbers.chosen().unwrap_or(""), Sort::ALL.iter().position(|s| *s == self.sort).unwrap_or(0), u8::from(self.descending), u8::from(self.show_filters));
+        self.remembered = (self.sort, self.descending, self.show_filters);
         let saved = std::fs::create_dir_all(&self.data_dir).and_then(|_| std::fs::write(self.data_dir.join("settings.txt"), text));
         if let Err(error) = saved {
             self.status = format!("The setting could not be kept: {error}");
@@ -307,8 +331,21 @@ impl AppState {
 
     /// Reads the settings kept from the last run.
     pub fn load_settings(&mut self) {
+        self.load_answers();
         let Ok(text) = std::fs::read_to_string(self.data_dir.join("settings.txt")) else { return };
         for line in text.lines() {
+            if let Some(at) = line.strip_prefix("sort=").and_then(|at| at.trim().parse::<usize>().ok()) {
+                self.sort = Sort::ALL.get(at).copied().unwrap_or(self.sort);
+            }
+            if let Some(on) = line.strip_prefix("descending=") {
+                self.descending = on.trim() == "1";
+            }
+            if let Some(on) = line.strip_prefix("filters=") {
+                self.show_filters = on.trim() == "1";
+            }
+            if let Some(iso) = line.strip_prefix("country=") {
+                self.numbers.choose(hco_core::countries::COUNTRIES.iter().find(|c| c.iso == iso.trim()).map(|c| c.iso));
+            }
             if let Some(on) = line.strip_prefix("keep_on_top=") {
                 self.keep_on_top = on.trim() == "1";
             }
@@ -319,6 +356,7 @@ impl AppState {
                 }
             }
         }
+        self.remembered = (self.sort, self.descending, self.show_filters);
     }
 
     /// A contact's picture ready for drawing, made small once and kept. `None` when it cannot be read.
@@ -439,6 +477,7 @@ impl AppState {
         let original = path;
         let path = hco_core::optimized_copy(&original);
         let copy_name = path.file_name().map_or_else(|| name.clone(), |n| n.to_string_lossy().into_owned());
+        self.back_up_answers();
         let result = (|| -> std::io::Result<()> {
             if path.exists() {
                 std::fs::create_dir_all(self.backups())?;
@@ -475,7 +514,7 @@ impl AppState {
         let Some(book) = self.books.get(self.current) else { return };
         let newest = book.path.as_ref().and_then(|path| self.backups_of(path).pop());
         self.dialog = match newest {
-            Some(backup) => Dialog::ConfirmRestore(backup),
+            Some(backup) => Dialog::ConfirmRestore(backup, false),
             None => Dialog::Message { title: "No backup".into(), text: format!("{} has not been saved by this app yet, so there is no earlier version to bring back.", book.name) },
         };
     }
@@ -515,7 +554,7 @@ impl AppState {
 
     /// Whether a work view takes the place of the list.
     fn in_main_area(&self) -> bool {
-        matches!(self.dialog, Dialog::ConfirmDelete(_, Some(_))) || matches!(self.view(), Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_))
+        matches!(self.dialog, Dialog::ConfirmDelete(_, Some(_))) || matches!(self.view(), Dialog::NumberTypes(_) | Dialog::Check(_) | Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_))
     }
 
     pub fn open_toolbox(&mut self) {
@@ -623,8 +662,16 @@ impl AppState {
             Command::NewContact => self.edit_contact(true),
             Command::EditContact => self.edit_contact(false),
             Command::DeleteContact => self.ask_to_delete(),
-            Command::DeleteNumber(at) => self.delete_number(at),
-            Command::PutNumberBack => self.put_number_back(),
+            Command::DeleteNumber(at) => {
+                if let Some(index) = self.selected {
+                    self.delete_number(index, at);
+                }
+            }
+            Command::PutNumberBack => {
+                if let Some(index) = self.selected {
+                    self.put_number_back(index);
+                }
+            }
             Command::About => self.show_about(),
             Command::Quit => {}
             Command::KeepOnTop => {
@@ -694,6 +741,9 @@ impl AppState {
         if !self.books.is_empty() {
             self.picked_books.insert(self.current);
         }
+        if let Some(book) = self.books.get(self.current) {
+            self.numbers.guess_from(&book.name, &book.contacts);
+        }
         let mut command = None;
         // ⇧⌘F comes before ⌘F: a shortcut without Shift also takes the key with Shift.
         let working = self.working();
@@ -753,9 +803,9 @@ impl AppState {
                 .min_size(360.0)
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(16)))
                 .show(ui, |ui| self.work_view(ui));
-        } else if self.selected_contact().is_some() {
+        } else if self.selected_contact().is_some() && !self.in_main_area() {
             egui::Panel::right("details")
-                .default_size(330.0)
+                .default_size(430.0)
                 .min_size(240.0)
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(16)))
                 .show(ui, |ui| self.details(ui, &mut command));
@@ -797,7 +847,7 @@ impl AppState {
             let room = ui.available_width() - commands;
             // In a narrow window the search field gives way, so nothing is drawn over anything.
             let width = (room - 110.0).clamp(60.0, 180.0);
-            let search = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(width));
+            let search = ui.add_enabled(!self.working(), egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(width));
             if std::mem::take(&mut self.focus_search) {
                 search.request_focus();
             }
@@ -1079,7 +1129,7 @@ impl AppState {
             .contacts
             .iter()
             .enumerate()
-            .filter(|(_, c)| hco_core::filter::matches_all(&self.filters, c))
+            .filter(|(_, c)| hco_core::filter::matches_all_knowing(&self.filters, c, &hco_core::filter::Known { number_type: &|n| self.numbers.number_type(n), on_whatsapp: &|n| self.numbers.on_whatsapp(n) }))
             .filter(|(_, c)| {
                 needle.is_empty()
                     || plain(&c.name()).contains(&needle)
@@ -1089,7 +1139,12 @@ impl AppState {
             })
             .map(|(index, _)| index)
             .collect::<Vec<usize>>();
-        let mut shown = shown;
+        self.in_order(shown)
+    }
+
+    /// These contacts of the current book in the list's order.
+    pub(crate) fn in_order(&self, mut shown: Vec<usize>) -> Vec<usize> {
+        let Some(book) = self.books.get(self.current) else { return shown };
         if self.sort != Sort::None {
             // Contacts without the value sorted by go last, whichever way the order runs.
             shown.sort_by_cached_key(|&index| {
@@ -1112,8 +1167,8 @@ impl AppState {
         egui::Frame::new().fill(palette.bar).corner_radius(8.0).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             for (at, filter) in self.filters.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.push_id(at, |ui| filter_row(ui, filter, &groups));
+                ui.horizontal_wrapped(|ui| {
+                    ui.push_id(at, |ui| ui.horizontal_wrapped(|ui| filter_row(ui, filter, &groups)));
                     let button = ui.add(Button::new("Remove"));
                     button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Remove filter {}", at + 1)));
                     if button.on_hover_text("Take this filter away").clicked() {
@@ -1295,7 +1350,7 @@ impl AppState {
 
     /// The contact's numbers, each with a button that deletes it alone, and the way back.
     fn numbers(&self, ui: &mut egui::Ui, c: &Contact, command: &mut Option<Command>) {
-        let back = self.number_to_put_back();
+        let back = self.selected.and_then(|index| self.number_to_put_back(index));
         if c.phones.is_empty() && back.is_none() {
             return;
         }
@@ -1316,7 +1371,21 @@ impl AppState {
                         if delete.on_hover_text("Delete this number only; Put Back brings it back").clicked() {
                             *command = Some(Command::DeleteNumber(at));
                         }
-                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| ui.add(Label::new(&phone.value).wrap()));
+                        // The type and the answer, as far as there is room beside the number.
+                        let needed = ui.fonts_mut(|fonts| fonts.layout_no_wrap(phone.value.clone(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) + 8.0;
+                        let type_word = self.numbers.word_beside(&phone.value, &phone.kind);
+                        let answer = self.numbers.answer_word(&phone.value);
+                        for words in [vec![type_word, answer], vec![answer]] {
+                            let text = words.into_iter().flatten().collect::<Vec<_>>().join(" · ");
+                            let width = ui.fonts_mut(|fonts| fonts.layout_no_wrap(text.clone(), egui::TextStyle::Small.resolve(ui.style()), Color32::WHITE).size().x);
+                            if !text.is_empty() && needed + width + 8.0 <= ui.available_width() {
+                                ui.label(RichText::new(text).small().weak());
+                                break;
+                            }
+                        }
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                            ui.add(Label::new(&phone.value).wrap().sense(Sense::hover())).on_hover_text(self.numbers.hover(&phone.value));
+                        });
                     });
                 });
             });
@@ -1331,36 +1400,41 @@ impl AppState {
         }
     }
 
-    fn delete_number(&mut self, at: usize) {
+    pub(crate) fn delete_number(&mut self, index: usize, at: usize) {
         let Some(book) = self.books.get_mut(self.current) else { return };
-        let Some(c) = self.selected.and_then(|index| book.contacts.get_mut(index)) else { return };
+        let of = book.contacts.len();
+        let Some(c) = book.contacts.get_mut(index) else { return };
         if at >= c.phones.len() {
             return;
         }
         let number = c.phones.remove(at);
         self.status = format!("Deleted the number {}.", number.value);
-        self.deleted_numbers.push(DeletedNumber { book: book.name.clone(), after: c.clone(), at, number });
+        self.deleted_numbers.push(DeletedNumber { book: book.name.clone(), path: book.path.clone(), index, of, after: c.clone(), at, number });
         book.changed = true;
     }
 
     /// The last number deleted from the selected contact, as long as nothing else changed in it.
-    fn last_deleted(&self) -> Option<usize> {
-        let (c, book) = (self.selected_contact()?, self.books.get(self.current)?);
-        self.deleted_numbers.iter().rposition(|deleted| deleted.book == book.name && deleted.after == *c)
+    fn last_deleted(&self, index: usize) -> Option<usize> {
+        let book = self.books.get(self.current)?;
+        let c = book.contacts.get(index)?;
+        self.deleted_numbers.iter().rposition(|d| d.book == book.name && d.path == book.path && d.index == index && d.of == book.contacts.len() && d.after == *c)
     }
 
-    fn number_to_put_back(&self) -> Option<&Typed> {
-        self.last_deleted().map(|at| &self.deleted_numbers[at].number)
+    pub(crate) fn number_to_put_back(&self, index: usize) -> Option<&Typed> {
+        self.last_deleted(index).map(|at| &self.deleted_numbers[at].number)
     }
 
-    fn put_number_back(&mut self) {
-        let Some(last) = self.last_deleted() else { return };
+    /// Puts the last number deleted from this contact back; returns the place it has again.
+    pub(crate) fn put_number_back(&mut self, index: usize) -> Option<usize> {
+        let last = self.last_deleted(index)?;
         let deleted = self.deleted_numbers.remove(last);
-        let Some(book) = self.books.get_mut(self.current) else { return };
-        let Some(c) = self.selected.and_then(|index| book.contacts.get_mut(index)) else { return };
+        let book = self.books.get_mut(self.current)?;
+        let c = book.contacts.get_mut(index)?;
         self.status = format!("Put the number {} back.", deleted.number.value);
-        c.phones.insert(deleted.at.min(c.phones.len()), deleted.number);
+        let at = deleted.at.min(c.phones.len());
+        c.phones.insert(at, deleted.number);
         book.changed = true;
+        Some(at)
     }
 
     fn status_bar(&self, ui: &mut egui::Ui) {
@@ -1397,6 +1471,8 @@ impl AppState {
             Dialog::Step(step) => step.show(ui, self),
             Dialog::ChooseSteps(steps) => toolbox::choose_steps(steps, ui, self),
             Dialog::Summary(wizard) => wizard.summary(ui, self),
+            Dialog::NumberTypes(view) => view.show(ui, self),
+            Dialog::Check(view) => view.show(ui, self),
             Dialog::Editor(editor) => editor.show(ui, self),
             Dialog::ConfirmQuit(back) => {
                 ui.disable();
@@ -1429,8 +1505,8 @@ impl AppState {
             Dialog::None => Dialog::None,
             Dialog::About => self.about(ui),
             // The work views are drawn in the window, by `work_view` and `editor_view`.
-            view @ (Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_) | Dialog::Editor(_)) => view,
-            Dialog::ConfirmRestore(backup) => self.confirm_restore(ui, backup),
+            view @ (Dialog::NumberTypes(_) | Dialog::Check(_) | Dialog::Toolbox | Dialog::Step(_) | Dialog::ChooseSteps(_) | Dialog::Summary(_) | Dialog::Editor(_)) => view,
+            Dialog::ConfirmRestore(backup, answers) => self.confirm_restore(ui, backup, answers),
             Dialog::ConfirmQuit(back) => self.confirm_quit(ui, back),
             Dialog::ConfirmDeleteTicked => self.confirm_delete_ticked(ui),
             Dialog::BulkEdit(form) => self.bulk_form(ui, form),
@@ -1444,7 +1520,7 @@ impl AppState {
             Dialog::Message { title, text } => {
                 let mut close = false;
                 close |= modal(ui, "message", 360.0, |ui| {
-                    ui.label(RichText::new(&title).size(17.0).strong());
+                    ui.label(RichText::new(&title).size(17.0).variation("wght", 600.0).strong());
                     ui.add_space(4.0);
                     ui.label(&text);
                     ui.add_space(12.0);
@@ -1470,7 +1546,7 @@ impl AppState {
                     ui.add(egui::Image::new(icon).fit_to_exact_size(egui::vec2(96.0, 96.0)));
                 }
                 ui.add_space(6.0);
-                ui.label(RichText::new(APP_NAME).size(17.0).strong());
+                ui.label(RichText::new(APP_NAME).size(17.0).variation("wght", 600.0).strong());
                 ui.label(RichText::new(format!("Version {VERSION}")).weak());
                 ui.add_space(10.0);
                 ui.label(TAGLINE);
@@ -1489,13 +1565,14 @@ impl AppState {
         }
     }
 
-    fn confirm_restore(&mut self, ui: &mut egui::Ui, backup: PathBuf) -> Dialog {
+    fn confirm_restore(&mut self, ui: &mut egui::Ui, backup: PathBuf, mut answers: bool) -> Dialog {
         let Some((name, Some(path))) = self.books.get(self.current).map(|book| (book.name.clone(), book.path.clone())) else { return Dialog::None };
         let (mut restore, mut close) = (false, false);
         close |= modal(ui, "restore", 400.0, |ui| {
-            ui.label(RichText::new("Bring back the backup?").size(17.0).strong());
+            ui.label(RichText::new("Bring back the backup?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label(format!("{name} goes back to how it was before the last save. Changes made since then are lost."));
+            ui.checkbox(&mut answers, "Also the WhatsApp answers").on_hover_text("Bring the newest earlier copy of your recorded answers back too");
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let danger = Button::new(RichText::new("Restore").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(80.0, 26.0));
@@ -1514,7 +1591,8 @@ impl AppState {
                     (book.format, book.contacts, book.changed) = (format, contacts, false);
                     self.selected = None;
                     self.checked.clear();
-                    self.status = format!("Restored {name} from its backup.");
+                    let with = if !answers { "" } else if self.restore_answers() { ", and the earlier WhatsApp answers" } else { "; there were no earlier WhatsApp answers to bring back" };
+                    self.status = format!("Restored {name} from its backup{with}.");
                     Dialog::None
                 }
                 Err(error) => Dialog::Message { title: "The backup could not be restored".into(), text: error },
@@ -1523,7 +1601,7 @@ impl AppState {
         if close {
             Dialog::None
         } else {
-            Dialog::ConfirmRestore(backup)
+            Dialog::ConfirmRestore(backup, answers)
         }
     }
 
@@ -1532,7 +1610,7 @@ impl AppState {
         let typed = back.typed();
         let (mut quit, mut close) = (false, false);
         close |= modal(ui, "quit", 400.0, |ui| {
-            ui.label(RichText::new("Quit without saving?").size(17.0).strong());
+            ui.label(RichText::new("Quit without saving?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             if unsaved > 0 {
                 ui.label(format!("{} changes that are not saved. They are lost if you quit now.", if unsaved == 1 { "1 address book has".to_string() } else { format!("{unsaved} address books have") }));
@@ -1563,7 +1641,7 @@ impl AppState {
         let Some(name) = self.books.get(self.current).and_then(|book| book.contacts.get(index)).map(Contact::name) else { return Dialog::None };
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "delete", 380.0, |ui| {
-            ui.label(RichText::new("Delete this contact?").size(17.0).strong());
+            ui.label(RichText::new("Delete this contact?").size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label(format!("{} will be taken out of this address book. The file changes only when you save.", if name.is_empty() { "The contact" } else { &name }));
             ui.add_space(12.0);
@@ -1601,7 +1679,7 @@ impl AppState {
         let book = &mut self.books[self.current];
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "duplicates", 420.0, |ui| {
-            ui.label(RichText::new(format!("{} found", count(extra, "duplicate"))).size(17.0).strong());
+            ui.label(RichText::new(format!("{} found", count(extra, "duplicate"))).size(17.0).variation("wght", 600.0).strong());
             let which = if groups.len() == 1 { "1 contact is".to_string() } else { format!("{} contacts are", groups.len()) };
             ui.label(format!("{which} in {} more than once. One of each is kept.", book.name));
             ui.add_space(8.0);
@@ -1639,13 +1717,23 @@ impl AppState {
     }
 }
 
+/// Why a file could not be opened, and what to do, in words.
+fn plain_error(path: &std::path::Path, error: String) -> String {
+    match std::fs::File::open(path).map_err(|e| e.kind()) {
+        Err(std::io::ErrorKind::NotFound) => "The file isn't there any more. It may have been moved, renamed or deleted: look for it and open it again.".into(),
+        Err(std::io::ErrorKind::PermissionDenied) => "The system doesn't let this app read the file. Check the file's permissions, or copy it to another folder and open the copy.".into(),
+        _ if path.is_dir() => "This is a folder. Open the contacts file inside it.".into(),
+        _ => error,
+    }
+}
+
 /// A short, stable mark for a text (FNV-1a), used to tell apart backups of files with the same name.
 pub(crate) fn fnv(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf29ce484222325, |hash, &byte| (hash ^ byte as u64).wrapping_mul(0x100000001b3))
 }
 
 /// The app's own folder for the current system.
-fn default_data_dir() -> PathBuf {
+pub fn default_data_dir() -> PathBuf {
     let home = PathBuf::from(std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).unwrap_or_default());
     if cfg!(target_os = "macos") {
         home.join("Library/Application Support/HerbsContactsOptimizer")
@@ -1753,37 +1841,41 @@ fn typed_section(ui: &mut egui::Ui, title: &str, values: &[Typed]) {
 const VALUE_WIDTH: f32 = 220.0;
 
 /// The three kinds of filter, as the first box of a filter row offers them.
-const KINDS: [&str; 3] = ["Text", "Data", "Group"];
+const KINDS: [&str; 5] = ["Text", "Data", "Group", "Number type", "WhatsApp"];
 
 fn kind_of(rule: &Rule) -> usize {
     match rule {
         Rule::Text(_) => 0,
         Rule::Has(_) => 1,
         Rule::Group(_) => 2,
+        Rule::Type(_) => 3,
+        Rule::WhatsApp(_) => 4,
     }
 }
 
 /// One filter: what it looks at, which way round, and its text, kind of data or group.
 fn filter_row(ui: &mut egui::Ui, filter: &mut Filter, groups: &[String]) {
     let mut kind = kind_of(&filter.rule);
-    let combo = egui::ComboBox::from_id_salt("kind").selected_text(KINDS[kind]).width(80.0).show_ui(ui, |ui| {
+    let combo = egui::ComboBox::from_id_salt("kind").selected_text(KINDS[kind]).width(110.0).show_ui(ui, |ui| {
         for (at, label) in KINDS.iter().enumerate() {
             ui.selectable_value(&mut kind, at, *label);
         }
     });
     combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Filter by: {}", KINDS[kind])));
-    combo.response.on_hover_text("Filter by a text, by a kind of data, or by a group");
+    combo.response.on_hover_text("Filter by a text, a kind of data, a group, the type of a number, or your WhatsApp answers");
     if kind != kind_of(&filter.rule) {
         filter.rule = match kind {
             0 => Rule::Text(String::new()),
             1 => Rule::Has(Field::Phone),
+            3 => Rule::Type(hco_core::numbers::NumberType::Mobile),
+            4 => Rule::WhatsApp(Some(true)),
             _ => Rule::Group(groups.first().cloned().unwrap_or_default()),
         };
     }
 
     let (yes, no) = match filter.rule {
         Rule::Text(_) => ("Contains", "Does not contain"),
-        Rule::Has(_) => ("Has", "Lacks"),
+        Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) => ("Has", "Lacks"),
         Rule::Group(_) => ("In group", "Not in group"),
     };
     let way = |negate: bool| if negate { no } else { yes };
@@ -1810,6 +1902,31 @@ fn filter_row(ui: &mut egui::Ui, filter: &mut Filter, groups: &[String]) {
             let now = field.label();
             combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Data: {now}")));
             combo.response.on_hover_text("The kind of data the contact has or lacks");
+        }
+        Rule::Type(kind) => {
+            let combo = egui::ComboBox::from_id_salt("type").selected_text(kind.label()).width(VALUE_WIDTH).show_ui(ui, |ui| {
+                for each in hco_core::numbers::NumberType::ALL {
+                    ui.selectable_value(kind, each, each.label());
+                }
+            });
+            let now = kind.label();
+            combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Number type: {now}")));
+            combo.response.on_hover_text("The kind of number, told from the number alone");
+        }
+        Rule::WhatsApp(answer) => {
+            let label = |answer: Option<bool>| match answer {
+                Some(true) => "a number on WhatsApp",
+                Some(false) => "a number not on WhatsApp",
+                None => "a number not checked",
+            };
+            let combo = egui::ComboBox::from_id_salt("whatsapp").selected_text(label(*answer)).width(VALUE_WIDTH).show_ui(ui, |ui| {
+                for each in [Some(true), Some(false), None] {
+                    ui.selectable_value(answer, each, label(each));
+                }
+            });
+            let now = label(*answer);
+            combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("WhatsApp: {now}")));
+            combo.response.on_hover_text("The answer you recorded in Check on WhatsApp. Not on WhatsApp is no proof that a number is dead");
         }
         Rule::Group(group) => {
             if groups.is_empty() {

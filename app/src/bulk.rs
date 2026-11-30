@@ -84,7 +84,7 @@ impl AppState {
             if resting {
                 ui.disable();
             }
-            ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).strong());
+            ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new("What you fill in goes to every ticked contact. Fields left empty stay as each contact has them.").weak());
             section(ui, "ORGANIZATION");
             field(ui, "Company", &mut form.company, "Replaces the company of every ticked contact");
@@ -130,7 +130,7 @@ impl AppState {
         let ticked = self.checked.len();
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "delete-ticked", 400.0, |ui| {
-            ui.label(RichText::new(format!("Delete the {}?", count(ticked, "ticked contact"))).size(17.0).strong());
+            ui.label(RichText::new(format!("Delete the {}?", count(ticked, "ticked contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label("They are taken out of this address book. The file changes only when you save.");
             ui.add_space(12.0);

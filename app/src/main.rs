@@ -22,6 +22,7 @@ impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.state.draw(ui);
         self.follow_keep_on_top(ui.ctx());
+        self.state.remember_list();
         #[cfg(target_os = "macos")]
         unsafe {
             hco_set_unsaved(self.state.unsaved());
@@ -93,7 +94,10 @@ fn main() -> eframe::Result {
         viewport = viewport.with_icon(icon);
     }
     // Every system draws its own title bar, so the toolbar below it is the same on all three.
-    let mut options = eframe::NativeOptions { viewport, ..Default::default() };
+    // The window's size, place and panel widths are kept in the app's own folder.
+    let data_dir = herbs_contacts_optimizer::ui::default_data_dir();
+    herbs_contacts_optimizer::crash::install(data_dir.clone());
+    let mut options = eframe::NativeOptions { viewport, persistence_path: Some(data_dir.join("window.ron")), ..Default::default() };
     herbs_contacts_optimizer::graphics(&mut options.wgpu_options.wgpu_setup);
     eframe::run_native(
         APP_NAME,
@@ -101,6 +105,9 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let mut state = AppState::new(&cc.egui_ctx);
             state.load_settings();
+            if let Some(report) = herbs_contacts_optimizer::crash::last(&state.data_dir) {
+                state.say("The app closed by mistake last time".into(), format!("What happened is in {}. It stays on this computer and is sent nowhere.", report.display()));
+            }
             for path in std::env::args_os().skip(1).filter(|arg| !arg.to_string_lossy().starts_with("--")) {
                 state.open_path(path.into());
             }

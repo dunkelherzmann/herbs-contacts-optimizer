@@ -1,6 +1,7 @@
 //! Filters for the contact list: by text (with or without it), by data (has or lacks a kind of
 //! field) and by group (in it or outside it). A contact is shown when every filter lets it through.
 
+use crate::numbers::NumberType;
 use crate::text::plain;
 use crate::Contact;
 
@@ -75,7 +76,19 @@ pub enum Rule {
     Has(Field),
     /// The contact is in this group (case ignored).
     Group(String),
+    /// One of the contact's numbers is of this type.
+    Type(NumberType),
+    /// One of the contact's numbers is on WhatsApp, is not, or was not checked.
+    WhatsApp(Option<bool>),
 }
+
+/// What the app knows about a number beyond the contact: the country it is read by and the answers.
+pub struct Known<'a> {
+    pub number_type: &'a dyn Fn(&str) -> NumberType,
+    pub on_whatsapp: &'a dyn Fn(&str) -> Option<bool>,
+}
+
+const NOTHING_KNOWN: Known = Known { number_type: &|number| crate::numbers::number_type(number, None), on_whatsapp: &|_| None };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Filter {
@@ -89,7 +102,7 @@ impl Filter {
     pub fn is_active(&self) -> bool {
         match &self.rule {
             Rule::Text(text) => !plain(text).is_empty(),
-            Rule::Has(_) => true,
+            Rule::Has(_) | Rule::Type(_) | Rule::WhatsApp(_) => true,
             Rule::Group(group) => !group.trim().is_empty(),
         }
     }
@@ -97,6 +110,11 @@ impl Filter {
     /// True when the filter lets the contact through. A text or group filter with nothing in it
     /// lets everything through, so a half-written filter hides nothing.
     pub fn matches(&self, c: &Contact) -> bool {
+        self.matches_knowing(c, &NOTHING_KNOWN)
+    }
+
+    fn matches_knowing(&self, c: &Contact, known: &Known) -> bool {
+        let numbers = || c.phones.iter().map(|p| p.value.as_str()).filter(|n| !n.trim().is_empty());
         let hit = match &self.rule {
             Rule::Text(text) => {
                 let needle = plain(text);
@@ -106,6 +124,8 @@ impl Filter {
                 contains_text(c, &needle)
             }
             Rule::Has(field) => field.present(c),
+            Rule::Type(kind) => numbers().any(|n| (known.number_type)(n) == *kind),
+            Rule::WhatsApp(answer) => numbers().any(|n| (known.on_whatsapp)(n) == *answer),
             Rule::Group(group) => {
                 let group = group.trim();
                 if group.is_empty() {
@@ -120,7 +140,12 @@ impl Filter {
 
 /// True when every filter lets the contact through.
 pub fn matches_all(filters: &[Filter], c: &Contact) -> bool {
-    filters.iter().all(|f| f.matches(c))
+    matches_all_knowing(filters, c, &NOTHING_KNOWN)
+}
+
+/// The same, with what the app knows about the numbers.
+pub fn matches_all_knowing(filters: &[Filter], c: &Contact, known: &Known) -> bool {
+    filters.iter().all(|f| f.matches_knowing(c, known))
 }
 
 /// True when any of the contact's data holds `needle`, already made plain.
@@ -217,6 +242,20 @@ mod tests {
         assert!(group("friends", false).matches(&c) && !group("Friends", false).matches(&m));
         assert!(group("Friends", true).matches(&m) && !group("FRIENDS", true).matches(&c));
         assert!(group("", false).matches(&m));
+    }
+
+    #[test]
+    fn numbers_are_filtered_by_type_and_answer() {
+        let (c, m) = (ana(), only_mail());
+        let by = |rule: Rule, negate| Filter { rule, negate };
+        let known = Known { number_type: &|n| crate::numbers::number_type(n, Some("ES")), on_whatsapp: &|n| n.contains("600").then_some(true) };
+        let hit = |rule: Rule, negate, c: &Contact| matches_all_knowing(&[by(rule, negate)], c, &known);
+        assert!(hit(Rule::Type(NumberType::Mobile), false, &c) && !hit(Rule::Type(NumberType::FixedLine), false, &c));
+        assert!(hit(Rule::WhatsApp(Some(true)), false, &c) && !hit(Rule::WhatsApp(Some(false)), false, &c) && !hit(Rule::WhatsApp(None), false, &c));
+        // A contact without numbers has none of them, and so lacks them all.
+        for rule in [Rule::Type(NumberType::Mobile), Rule::WhatsApp(None), Rule::WhatsApp(Some(true))] {
+            assert!(!hit(rule.clone(), false, &m) && hit(rule, true, &m));
+        }
     }
 
     #[test]

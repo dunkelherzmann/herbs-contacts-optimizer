@@ -78,10 +78,78 @@ pub struct Read {
 
 impl NumberType {
     pub const ALL: [NumberType; 7] = [NumberType::Mobile, NumberType::FixedLine, NumberType::FixedOrMobile, NumberType::BusinessLine, NumberType::Internet, NumberType::Other, NumberType::Unknown];
+
+    /// As a heading.
+    pub fn title(self) -> &'static str {
+        match self {
+            NumberType::Mobile => "Mobile",
+            NumberType::FixedLine => "Fixed Line",
+            NumberType::FixedOrMobile => "Fixed or Mobile",
+            NumberType::BusinessLine => "Business Line",
+            NumberType::Internet => "Internet",
+            NumberType::Other => "Other",
+            NumberType::Unknown => "Unknown",
+        }
+    }
+
+    /// What it means, in a line.
+    pub fn line(self) -> &'static str {
+        match self {
+            NumberType::Mobile => "Numbers in a range used only for mobile phones.",
+            NumberType::FixedLine => "Numbers in a range used only for fixed lines.",
+            NumberType::FixedOrMobile => "The US, Canada and a few more countries share one range for both, so it can't be told.",
+            NumberType::BusinessLine => "Toll-free, shared-cost, premium-rate and company-wide numbers.",
+            NumberType::Internet => "Numbers in a range used for calls over the internet (VoIP).",
+            NumberType::Other => "Pager, voicemail and personal numbers.",
+            NumberType::Unknown => "Not a valid number in its country, or no country to read it by.",
+        }
+    }
+
+    /// Beside a number.
+    pub fn word(self) -> &'static str {
+        match self {
+            NumberType::Mobile => "mobile",
+            NumberType::FixedLine => "fixed line",
+            NumberType::FixedOrMobile => "fixed or mobile",
+            NumberType::BusinessLine => "business line",
+            NumberType::Internet => "internet",
+            NumberType::Other => "other type",
+            NumberType::Unknown => "unknown type",
+        }
+    }
+
+    /// In a filter.
+    pub fn label(self) -> &'static str {
+        match self {
+            NumberType::Mobile => "a mobile number",
+            NumberType::FixedLine => "a fixed line",
+            NumberType::FixedOrMobile => "a fixed or mobile number",
+            NumberType::BusinessLine => "a business line",
+            NumberType::Internet => "an internet number",
+            NumberType::Other => "another kind of number",
+            NumberType::Unknown => "an unknown number",
+        }
+    }
 }
 
 impl Detail {
     const ALL: [Detail; 8] = [Detail::Premium, Detail::TollFree, Detail::SharedCost, Detail::Voip, Detail::Personal, Detail::Pager, Detail::CompanyWide, Detail::Voicemail];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            Detail::Premium => "Premium-rate line",
+            Detail::TollFree => "Toll-free line",
+            Detail::SharedCost => "Shared-cost line",
+            Detail::Voip => "Internet number",
+            Detail::Personal => "Personal number",
+            Detail::Pager => "Pager",
+            Detail::CompanyWide => "Company-wide number",
+            Detail::Voicemail => "Voicemail",
+            Detail::Fixed => "Fixed line",
+            Detail::Mobile => "Mobile",
+            Detail::FixedOrMobile => "Fixed or mobile",
+        }
+    }
 
     pub fn number_type(self) -> NumberType {
         match self {
