@@ -53,3 +53,4 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
 - [x] 2026-11-30 (all platforms, found in testing): In Number Types' smallest window the country list was drawn under the next list, and ☰ and the shortcuts stayed live under an open question. Fixed in #43.
 - [x] 2026-11-30 (all platforms, found in testing): Saving wrote a label of one's own in capitals and without its commas, so it came back in small letters, and the Mac's own labels (X-ABLabel) were not read. Fixed in #44.
 - [x] 2026-11-30 (all platforms, found in testing): The test of About compared its version with the app's own, so a wrong one passed; the version itself was right. It's now compared with the one counted from VERSION and git. Fixed in #46.
+- [x] 2026-11-30 (all platforms, found in testing): `scripts/check.sh` said a machine passed "(0 tests)" when no test ran on it. It now fails and says so. Fixed in #47.
