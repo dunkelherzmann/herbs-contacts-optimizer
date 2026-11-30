@@ -189,7 +189,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [ ] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business.
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
