@@ -193,7 +193,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [ ] 2026-11-30 (Mac, Linux, Windows): **Sets to merge shown as a list, one by one.** When a set of several entries is viewed individually, show its entries as a list: tick or untick the ones to merge, delete irrelevant ones by hand, and merge what is ticked.
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
+- [x] 2026-11-30 (Mac, Linux, Windows): **Sets to merge shown as a list, one by one.** When a set of several entries is viewed individually, show its entries as a list: tick or untick the ones to merge, delete irrelevant ones by hand, and merge what is ticked. Done in #PR.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)

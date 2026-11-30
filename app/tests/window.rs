@@ -1648,6 +1648,7 @@ fn unticking_the_kept_entry_passes_the_merge_to_the_next_ticked_one() {
     harness.get_by_label("2 of 4 ticked");
     press(&mut harness, "Show the List");
     harness.get_by_label("+ A y A (2 left out)");
+    picture(&mut harness, "merge-set-partly.png");
     press(&mut harness, "Merge");
     assert_eq!(phones_of(&harness), vec![vec!["555 0101"], vec!["555 0111"], vec!["2663 6768"], vec!["555 0102"], vec!["555 0333", "555 0444"]]);
 }
@@ -1705,4 +1706,18 @@ fn a_long_set_scrolls_and_keeps_its_buttons_in_view() {
     assert!(bottom < harness.get_by_label("MERGED CONTACT, FROM 40").rect().top());
     assert!(harness.get_by_label("Merge").rect().bottom() < 780.0);
     picture(&mut harness, "merge-set-long.png");
+}
+
+#[test]
+fn a_set_fits_the_smallest_window() {
+    let mut harness = merging_cafes(egui::Theme::Dark);
+    harness.set_size(egui::vec2(760.0, 440.0));
+    harness.run();
+    picture(&mut harness, "merge-set-small.png");
+    let footer = harness.get_by_label("Merge").rect().top();
+    assert!(harness.get_by_label("Next Found").rect().bottom() < footer);
+    picture(&mut harness, "merge-set-small.png");
+    press(&mut harness, "Preview");
+    picture(&mut harness, "merge-set-small-preview.png");
+    assert!(harness.get_by_label("Next Found").rect().bottom() < footer);
 }

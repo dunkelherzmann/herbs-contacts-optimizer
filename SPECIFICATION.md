@@ -334,7 +334,7 @@ step found something in, Leave and Select untick or tick the contact's lines and
 contact with nothing. After the last contact the list is back for a look and the step's button.
 
 In Merge Contacts, One at a Time shows the contact's set as a list of its entries, in the address book's order:
-"N similar contacts" with the count ticked and Preview, then a row per entry with its tick box and name, its first
+the contact "Contact N of M" stands on is semibold. Above it is "N similar contacts" with the count ticked and Preview, then a row per entry with its tick box and name, its first
 phone number or e-mail address (the rest in the hover text), "Into", Edit and Delete. Merge joins only the ticked
 entries; the others stay as they are. "Into" marks the ticked entry that keeps its data; when that one is unticked
 the next ticked one takes its place. A set needs two ticked entries to count as selected. A set with entries left

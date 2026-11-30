@@ -518,7 +518,12 @@ impl Step {
                 ui.add_space(4.0);
             }
             ui.label(RichText::new(self.kind.title()).size(17.0).strong());
-            ui.label(RichText::new(self.kind.description()).weak());
+            let description = if self.kind == Kind::Merging && self.one_at_a_time {
+                "Ticked contacts of a set become one: the one marked Into keeps its data and gains what the others have."
+            } else {
+                self.kind.description()
+            };
+            ui.label(RichText::new(description).weak());
             ui.add_space(6.0);
 
             let mut again = false;
@@ -635,7 +640,7 @@ impl Step {
                 // A set to merge is a list of its contacts, each with its own details and buttons.
                 let set = lines.first().copied().filter(|_| kind == Kind::Merging);
                 ui.add_space(4.0);
-                ui.label(RichText::new(format!("CONTACT {} OF {total}", at + 1)).small().weak());
+                group_header(ui, &format!("CONTACT {} OF {total}", at + 1));
                 if set.is_none() {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(shown_name(c)).size(16.0).strong());
@@ -661,7 +666,7 @@ impl Step {
                 if let Some(line) = set {
                     let room = ui.available_height() - FOOTER - NAVIGATION - if self.preview == Some(line) { PREVIEW_HEIGHT + 40.0 } else { 0.0 };
                     let mut on = self.preview == Some(line);
-                    set_list(ui, &mut self.proposals[line], &book.contacts, room, &mut edit, &mut delete, &mut on);
+                    set_list(ui, &mut self.proposals[line], &book.contacts, at, room, &mut edit, &mut delete, &mut on);
                     self.preview = on.then_some(line);
                 }
                 for &line in lines.iter().filter(|_| set.is_none()) {
@@ -904,8 +909,10 @@ fn line_controls(ui: &mut egui::Ui, kind: Kind, proposal: &mut Proposal, contact
 }
 
 /// A set to merge on its own: a list of its contacts, in the address book's order. Ticked ones
-/// merge; "Into" marks the one that keeps its data. At most `room` high.
-fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], room: f32, edit: &mut Option<usize>, delete: &mut Option<usize>, previewing: &mut bool) {
+/// merge; "Into" marks the one that keeps its data. The contact the view is at (`at`) is semibold.
+/// Whole rows, at most `room` high but never fewer than one.
+#[allow(clippy::too_many_arguments)]
+fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at: usize, room: f32, edit: &mut Option<usize>, delete: &mut Option<usize>, previewing: &mut bool) {
     let mut members = proposal.contacts.clone();
     members.sort_unstable();
     let ticked = if proposal.ticked { proposal.merge_set().len() } else { 0 };
@@ -914,7 +921,8 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], ro
         ui.label(RichText::new(format!("{ticked} of {} ticked", members.len())).small().weak());
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| preview_button(ui, previewing));
     });
-    let height = (members.len() as f32 * SET_ROW).min((room - BUTTON.y - 12.0).max(3.0 * SET_ROW));
+    let rows = ((room - BUTTON.y - 12.0) / SET_ROW).floor().max(1.0).min(members.len() as f32);
+    let height = rows * SET_ROW;
     list(ui, height, |ui| {
         // Rows touch, every other one on a faint band, as in the Toolbox.
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -954,7 +962,11 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], ro
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
                     ui.allocate_ui_with_layout(egui::vec2(NAME_COLUMN - 10.0, SET_ROW), Layout::left_to_right(Align::Center), |ui| {
                         ui.set_width(NAME_COLUMN - 10.0);
-                        let tick = ui.checkbox(&mut on, shown_name(c));
+                        let mut name = RichText::new(shown_name(c));
+                        if index == at {
+                            name = name.variation("wght", 600.0);
+                        }
+                        let tick = ui.checkbox(&mut on, name);
                         tick.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, format!("Merge {who}")));
                         if tick.on_hover_text("Ticked contacts of the set become one; the others stay as they are").clicked() {
                             proposal.tick_contact(index, on);
@@ -1320,7 +1332,7 @@ fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize]) {
     };
     ui.separator();
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("MERGED CONTACT, FROM {}", set.len())).small().weak());
+        group_header(ui, &format!("MERGED CONTACT, FROM {}", set.len()));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new("+ what the others add").small().color(accent)));
     });
     ui.push_id("merged preview", |ui| list(ui, PREVIEW_HEIGHT, |ui| {
