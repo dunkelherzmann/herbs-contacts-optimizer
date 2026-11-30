@@ -159,7 +159,7 @@ impl Block {
         let parts: Vec<&str> = self.date.split('-').collect();
         let mut lines = vec![format!("{HEADER}{}/{}/{}", parts[2], parts[1], parts[0])];
         for (at, service) in Service::ALL.into_iter().enumerate() {
-            let items: Vec<String> = self.numbers.iter().filter_map(|(shown, marks)| Some(format!("{shown}: {}", mark(marks[at]?)))).collect();
+            let items: Vec<String> = self.numbers.iter().filter_map(|(shown, marks)| Some(format!("{shown} {}", mark(marks[at]?)))).collect();
             if !items.is_empty() {
                 lines.push(format!("{}: {}", service.name(), items.join(", ")));
             }
@@ -183,7 +183,7 @@ impl Block {
             let items: Option<Vec<(&str, bool)>> = items
                 .split(", ")
                 .map(|item| {
-                    let (shown, answer) = item.split_once(": ")?;
+                    let (shown, answer) = item.rsplit_once(' ')?;
                     let digits = digits_of(shown.strip_prefix('+')?);
                     let yes = [true, false].into_iter().find(|&yes| mark(yes) == answer)?;
                     (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then_some((shown, yes))
@@ -328,15 +328,15 @@ mod tests {
         let (a, b) = ("+506 8300 0130", "+1 212 555 0134");
         let day = Some("2026-11-30");
         let one = with_answers("Mine", a, [Some(true), None], day);
-        assert_eq!(one, "Mine\n\n\nChecked on 30/11/2026\nWhatsApp: +506 8300 0130: yes");
+        assert_eq!(one, "Mine\n\n\nChecked on 30/11/2026\nWhatsApp: +506 8300 0130 yes");
         let two = with_answers(&with_answers(&one, b, [Some(false), Some(true)], Some("2026-12-01")), a, [Some(true), Some(false)], day);
-        assert_eq!(two, "Mine\n\n\nChecked on 01/12/2026\nWhatsApp: +506 8300 0130: yes, +1 212 555 0134: no\nTelegram: +506 8300 0130: no, +1 212 555 0134: yes");
+        assert_eq!(two, "Mine\n\n\nChecked on 01/12/2026\nWhatsApp: +506 8300 0130 yes, +1 212 555 0134 no\nTelegram: +506 8300 0130 no, +1 212 555 0134 yes");
         assert_eq!((marks_in(&two, "+50683000130"), marks_in(&two, b), marks_in(&two, "+1")), ([Some(true), Some(false)], [Some(false), Some(true)], [None; 2]));
         // The same again changes nothing, an earlier date included.
         assert_eq!(with_answers(&two, a, [Some(true), Some(false)], Some("2020-01-01")), two);
         // Only in Telegram: no line for WhatsApp.
-        assert_eq!(with_answers("", a, [None, Some(true)], day), "Checked on 30/11/2026\nTelegram: +506 8300 0130: yes");
-        for note in ["", "Mine", "Mine\n", "Mine\n\n\n", "\n", "\n\nMine\n\n  two ", "a\r\nb", "Checked on 30/11/2026", "Checked on 30/11/2026\nWhatsApp: he says yes", "Checked on Monday\nWhatsApp: +1: yes", "WhatsApp: +506 8300 0130: yes"] {
+        assert_eq!(with_answers("", a, [None, Some(true)], day), "Checked on 30/11/2026\nTelegram: +506 8300 0130 yes");
+        for note in ["", "Mine", "Mine\n", "Mine\n\n\n", "\n", "\n\nMine\n\n  two ", "a\r\nb", "Checked on 30/11/2026", "Checked on 30/11/2026\nWhatsApp: he says yes", "Checked on Monday\nWhatsApp: +1 yes", "WhatsApp: +506 8300 0130 yes"] {
             let with = with_answers(&with_answers(note, a, [Some(true), None], day), b, [None, Some(false)], day);
             assert!(with.starts_with(note), "{note:?}");
             assert_eq!(marks_in(&with, a), [Some(true), None], "{note:?}");
@@ -349,6 +349,6 @@ mod tests {
         }
         // Two contacts merged: one block with the answers of both.
         let merged = with_answers(&format!("{one}\nHers\n\n\n{}", with_answers("", b, [None, Some(true)], day)), a, [Some(true), None], day);
-        assert_eq!(merged, "Mine\n\n\nChecked on 30/11/2026\nWhatsApp: +506 8300 0130: yes\nTelegram: +1 212 555 0134: yes\nHers");
+        assert_eq!(merged, "Mine\n\n\nChecked on 30/11/2026\nWhatsApp: +506 8300 0130 yes\nTelegram: +1 212 555 0134 yes\nHers");
     }
 }

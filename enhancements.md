@@ -235,7 +235,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [ ] 2026-11-30 (Mac, Linux, Windows): **How the answers stand in the note.** Two empty lines after what the note had, then "Checked on DD/MM/YYYY", "WhatsApp: number: yes, number: no, …" and "Telegram: …" ("Or, instead of yes / no you can use ✅ and ❎ if they make more sense": yes / no, as the app's fonts have neither sign and ❎ is green).
+- [ ] 2026-11-30 (Mac, Linux, Windows): **How the answers stand in the note.** Two empty lines after what the note had, then "Checked on DD/MM/YYYY", "WhatsApp: number yes, number no, …" and "Telegram: …" ("Or, instead of yes / no you can use ✅ and ❎ if they make more sense": yes / no, as the app's fonts have neither sign and ❎ is green; "let's drop the :" between number and answer).
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows

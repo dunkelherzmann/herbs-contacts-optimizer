@@ -3285,17 +3285,17 @@ fn answers_go_into_the_notes_and_follow_every_change() {
     let body = |harness: &Harness<'_, Option<AppState>>, index: usize| note(harness, index).lines().filter(|line| !line.starts_with("Checked on ")).collect::<Vec<_>>().join("\n");
     press(&mut harness, "Yes, +506 8300 0130");
     assert!(note(&harness, 0).starts_with(&format!("{mine}\n\n\nChecked on ")));
-    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130: yes"));
+    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130 yes"));
     press(&mut harness, "No, +506 8300 0130 on Telegram");
-    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130: yes\nTelegram: +506 8300 0130: no"));
+    assert_eq!(body(&harness, 0), format!("{mine}\n\n\nWhatsApp: +506 8300 0130 yes\nTelegram: +506 8300 0130 no"));
     assert!(state(&harness).books[0].changed);
     // A number in two contacts: both notes have it.
     press(&mut harness, "Yes, 8300 0132");
-    assert!(body(&harness, 0).contains("WhatsApp: +506 8300 0130: yes, +506 8300 0132: yes"));
-    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132: yes");
+    assert!(body(&harness, 0).contains("WhatsApp: +506 8300 0130 yes, +506 8300 0132 yes"));
+    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132 yes");
     // Changed, then taken back; the user's own text and the look-alike line stay.
     press(&mut harness, "No, 8300 0132");
-    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132: no");
+    assert_eq!(body(&harness, 1), "WhatsApp: +506 8300 0132 no");
     press(&mut harness, "No, 8300 0132");
     assert!(note(&harness, 1).is_empty() && note(&harness, 0).starts_with(&mine));
     // A number deleted takes its answers with it; put back, they come back.
@@ -3304,7 +3304,7 @@ fn answers_go_into_the_notes_and_follow_every_change() {
     assert_eq!(note(&harness, 0), mine);
     press(&mut harness, "Yes, +506 2200 0131");
     press(&mut harness, "Put Back");
-    assert!(body(&harness, 0).contains("+506 2200 0131: yes") && body(&harness, 0).contains("+506 8300 0130: yes") && body(&harness, 0).contains("Telegram: +506 8300 0130: no"));
+    assert!(body(&harness, 0).contains("+506 2200 0131 yes") && body(&harness, 0).contains("+506 8300 0130 yes") && body(&harness, 0).contains("Telegram: +506 8300 0130 no"));
     press(&mut harness, "Undo");
     assert_eq!(note(&harness, 0), before);
     while !harness.get_by_label("Undo").accesskit_node().is_disabled() {
@@ -3332,7 +3332,7 @@ fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
     press(&mut harness, "Toolbox");
     press(&mut harness, "Check Numbers");
     harness.get_by_label("The recorded answers are now in the notes of 2 contacts.");
-    assert!(note(&harness, 0).contains("+506 8300 0130: yes, +506 8300 0132: yes") && note(&harness, 1).contains("+506 8300 0132: yes"));
+    assert!(note(&harness, 0).contains("+506 8300 0130 yes, +506 8300 0132 yes") && note(&harness, 1).contains("+506 8300 0132 yes"));
     // Opening again adds nothing twice; one step of the main Undo takes it all out.
     let with = contacts(&harness).to_vec();
     press(&mut harness, "Close");
@@ -3349,11 +3349,11 @@ fn answers_recorded_before_go_into_the_notes_when_the_check_opens() {
     assert_eq!(contacts(&harness), start.as_slice());
     // An answer another computer wrote, about a number with none here, stays.
     press(&mut harness, "Close");
-    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Checked on 02/01/2026\nWhatsApp: +506 2200 0131: no".into();
+    harness.state_mut().as_mut().unwrap().books[0].contacts[0].note = "Checked on 02/01/2026\nWhatsApp: +506 2200 0131 no".into();
     harness.run();
     press(&mut harness, "Toolbox");
     press(&mut harness, "Check Numbers");
-    assert!(note(&harness, 0).contains("WhatsApp: +506 2200 0131: no, +506 8300 0130: yes"));
+    assert!(note(&harness, 0).contains("WhatsApp: +506 2200 0131 no, +506 8300 0130 yes"));
     // They survive a file of each kind that holds notes.
     for format in Format::WRITABLE {
         let (_, back) = hco_core::read(&format.write(contacts(&harness)).unwrap()).unwrap();
