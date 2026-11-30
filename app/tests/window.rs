@@ -1768,3 +1768,24 @@ fn a_preview_stays_with_its_set_when_the_set_before_it_goes() {
     press(&mut harness, "Delete Contact");
     harness.get_by_label("MERGED CONTACT, FROM 4");
 }
+
+#[test]
+fn the_look_rules_quit_last_open_a_file_and_dialogs_near_the_top() {
+    let mut harness = window(egui::Theme::Dark, |state| state.add_book(sample()));
+    harness.run();
+    harness.get_by_label("Open a file…");
+    assert!(harness.query_by_label("Add an account…").is_none());
+    press(&mut harness, "Main Menu");
+    let quit = harness.get_by_label_contains(if cfg!(windows) { "Exit" } else { "Quit" }).rect();
+    assert!(quit.top() > harness.get_by_label_contains("Help").rect().bottom());
+    picture(&mut harness, "menu.png");
+    harness.get_by_label_contains(if cfg!(windows) { "Exit" } else { "Quit" }).click();
+    harness.step();
+    let commands = &harness.output().viewport_output[&egui::ViewportId::ROOT].commands;
+    assert!(commands.contains(&egui::ViewportCommand::Close), "{commands:?}");
+
+    let mut harness = merging_cafes(egui::Theme::Light);
+    press(&mut harness, "Delete A y A, 555 0111");
+    assert!(harness.get_by_label("Delete this contact?").rect().top() < 200.0);
+    picture(&mut harness, "delete-from-set.png");
+}

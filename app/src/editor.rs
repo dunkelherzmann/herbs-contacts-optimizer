@@ -45,7 +45,7 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(if self.index.is_some() { "Edit Contact" } else { "New Contact" }).size(17.0).strong());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    save = ui.add(Button::new("Save Contact").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Keep these changes in the address book").clicked();
+                    save = crate::toolbox::primary(ui, true, "Save Contact").on_hover_text("Keep these changes in the address book").clicked();
                     cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Drop these changes (Esc)").clicked();
                 });
             });

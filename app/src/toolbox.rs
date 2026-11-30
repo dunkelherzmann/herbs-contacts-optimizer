@@ -540,9 +540,9 @@ impl Step {
             if self.kind == Kind::SearchReplace {
                 ui.horizontal(|ui| {
                     let label = ui.label("Search for");
-                    again |= ui.add(TextEdit::singleline(&mut self.pattern).desired_width(170.0)).labelled_by(label.id).changed();
+                    again |= ui.add(TextEdit::singleline(&mut self.pattern).desired_width(170.0)).labelled_by(label.id).on_hover_text("The text to look for in every contact").changed();
                     let label = ui.label("Replace with");
-                    ui.add(TextEdit::singleline(&mut self.replacement).desired_width(170.0)).labelled_by(label.id);
+                    ui.add(TextEdit::singleline(&mut self.replacement).desired_width(170.0)).labelled_by(label.id).on_hover_text("What takes its place; empty removes the text");
                 });
             }
             if self.kind == Kind::MassDeleteData {
@@ -555,6 +555,7 @@ impl Step {
                         }
                     });
                     combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Data to delete: {}", self.data.label())));
+                    combo.response.on_hover_text("The kind of data to take out of the ticked contacts");
                     again |= before != self.data;
                 });
             }
@@ -658,7 +659,7 @@ impl Step {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(shown_name(c)).size(16.0).strong());
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                if button(ui, "Delete").on_hover_text("Delete this contact, after asking, then come back here").clicked() {
+                                if delete_button(ui).on_hover_text("Delete this contact, after asking, then come back here").clicked() {
                                     delete = Some(at);
                                 }
                                 if button(ui, "Edit").on_hover_text("Open this contact in the editor, then come back here").clicked() {
@@ -786,11 +787,12 @@ impl Step {
             });
             footer(ui, |ui| {
                 if ticks {
-                    let mut action = Button::new(self.button()).min_size(BUTTON);
-                    if self.kind.deletes() && self.ready() {
-                        action = Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger).min_size(BUTTON);
-                    }
-                    apply = ui.add_enabled(self.ready(), action).on_hover_text("Do this to the ticked lines. The file changes only when you save.").clicked();
+                    let action = if self.kind.deletes() && self.ready() {
+                    ui.add(Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger).min_size(BUTTON))
+                } else {
+                    primary(ui, self.ready(), &self.button())
+                };
+                apply = action.on_hover_text("Do this to the ticked lines. The file changes only when you save.").clicked();
                 }
                 if in_wizard {
                     let label = if ticks { "Skip" } else { "Next" };
@@ -909,7 +911,7 @@ fn line_controls(ui: &mut egui::Ui, kind: Kind, proposal: &mut Proposal, contact
             }
         }));
         parts.push(Box::new(|ui, proposal| {
-            if button(ui, "Delete").on_hover_text("Delete this contact, after asking, then come back here").clicked() {
+            if delete_button(ui).on_hover_text("Delete this contact, after asking, then come back here").clicked() {
                 *delete = Some(proposal.contacts[0]);
             }
         }));
@@ -955,7 +957,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
             let row = egui::UiBuilder::new().id_salt(("entry", index)).max_rect(rect.shrink2(egui::vec2(10.0, 0.0))).layout(Layout::right_to_left(Align::Center));
             ui.scope_builder(row, |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
-                let remove = button(ui, "Delete").on_hover_text("Delete this contact, after asking, then come back here");
+                let remove = delete_button(ui).on_hover_text("Delete this contact, after asking, then come back here");
                 remove.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Delete {who}")));
                 if remove.clicked() {
                     *delete = Some(index);
@@ -1094,7 +1096,7 @@ impl Wizard {
                 }
             });
             footer(ui, |ui| {
-                done = button(ui, "Done").on_hover_text("Keep the changes (Esc or Return)").clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter));
+                done = primary(ui, true, "Done").on_hover_text("Keep the changes (Esc or Return)").clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     undo = button(ui, "Undo All").on_hover_text("Put every contact back as it was before the wizard").clicked();
                 });
@@ -1155,7 +1157,7 @@ pub fn choose_steps(mut steps: Vec<(Kind, bool)>, ui: &mut egui::Ui, state: &mut
         }
         footer(ui, |ui| {
             let any = steps.iter().any(|(_, ticked)| *ticked);
-            start = ui.add_enabled(any, Button::new("Start").min_size(BUTTON)).on_hover_text("Begin with the first ticked step").clicked();
+            start = primary(ui, any, "Start").on_hover_text("Begin with the first ticked step").clicked();
             cancel = button(ui, "Cancel").on_hover_text("Close the wizard (Esc)").clicked();
         });
     });
@@ -1223,6 +1225,22 @@ pub(crate) const BUTTON: egui::Vec2 = egui::vec2(80.0, 26.0);
 /// A button of the standard work-view size.
 fn button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
     ui.add(Button::new(text).min_size(BUTTON))
+}
+
+/// The button a work view is there for, in the accent colour while it can be pressed.
+pub(crate) fn primary(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui::Response {
+    let button = if enabled {
+        Button::new(RichText::new(text).color(Color32::WHITE)).fill(ui.visuals().selection.bg_fill)
+    } else {
+        Button::new(text)
+    };
+    ui.add_enabled(enabled, button.min_size(BUTTON))
+}
+
+/// A row's button that deletes: its word in red, so a list of them doesn't shout.
+fn delete_button(ui: &mut egui::Ui) -> egui::Response {
+    let red = crate::theme::of(ui).danger;
+    button(ui, RichText::new("Delete").color(red))
 }
 
 /// A work view's footer: a band across the whole main area at its foot, the same height in every

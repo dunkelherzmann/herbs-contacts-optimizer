@@ -97,10 +97,11 @@ unresolved-numbers step (a desktop has no call log). On top of that:
 
 One window. From left to right: the sidebar with address books, the contact list, and the selected contact.
 
-- **Main Menu** (☰), the first button of the toolbar: File, Edit, View, Tools, Accounts, Help. Every command
-  is there; the macOS menu bar keeps only the app menu.
+- **Main Menu** (☰), the first button of the toolbar: File, Edit, View, Tools, Accounts, Help and, last,
+  Quit Herb's Contacts Optimizer (⌘Q; Quit on Linux and Exit on Windows, Ctrl+Q), which asks first when something is
+  unsaved. Every command is there; the macOS menu bar keeps only the app menu.
 - **Toolbar**: Main Menu, Open, Save, Export, Find Duplicates, Wizard, Toolbox, New Contact, Filter, and a search field.
-- **Sidebar**: address books with contact counts; read-only ones are marked.
+- **Sidebar**: address books with contact counts; read-only ones are marked; Open a file… under them.
 - **Contact list**: name and main phone or e-mail, tick boxes for mass actions, sort and filter.
 - **Details**: the full contact; Edit switches to the editor (1.1, Contact editor).
 - **Status bar**: contacts shown, selected, and unsaved changes.
@@ -293,7 +294,8 @@ Toolbox (toolbar, or Main Menu → Tools → Toolbox) opens in the main area bes
 and lists every step on its own in three groups, with a line saying what it does. A step opens in the same
 place, with "‹ Toolbox" to go back, as a tick list of what it would change, with the count selected, Select All and Deselect
 All. Repairs and exact duplicates come ticked; anything else that deletes or merges comes unticked, and a
-button that deletes is red. Nothing changes until the step's button is pressed, and the file changes only on
+button that deletes is red (a row's Delete only its word). The button a view is there for (the step's button,
+Start, Done, Save Contact, Open…) is in the accent colour. Dialogs open near the top of the window. Nothing changes until the step's button is pressed, and the file changes only on
 Save.
 
 The editor (Edit in the contact's panel, Main Menu → Edit → Edit Contact, or New Contact, ⌘N) opens in the
