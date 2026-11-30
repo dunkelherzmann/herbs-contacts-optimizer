@@ -854,7 +854,7 @@ impl AppState {
                 .show(ui, |ui| self.work_view(ui));
         } else if listing {
             egui::Panel::right("details")
-                .default_size((room * 0.44).clamp(356.0, 480.0))
+                .default_size((room * 0.475).clamp(356.0, 480.0))
                 .min_size(240.0)
                 .max_size((room - 290.0).max(240.0))
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(12)))
