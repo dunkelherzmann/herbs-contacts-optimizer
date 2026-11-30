@@ -73,7 +73,7 @@ pub fn apply(on: bool) -> Outcome {
     if !on {
         return Outcome::Done;
     }
-    let info: std::collections::HashMap<String, OwnedValue> = match bus.call_method(Some(SHELL), SHELL_PATH, Some(SHELL), "GetExtensionInfo", &(UUID,)).and_then(|m| m.body().deserialize().map_err(Into::into)) {
+    let info: std::collections::HashMap<String, OwnedValue> = match bus.call_method(Some(SHELL), SHELL_PATH, Some(SHELL), "GetExtensionInfo", &(UUID,)).and_then(|m| m.body().deserialize()) {
         Ok(info) => info,
         Err(_) => return Outcome::NotGnome,
     };
