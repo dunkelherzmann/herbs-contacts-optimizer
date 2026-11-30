@@ -469,11 +469,12 @@ impl TypesView {
                             let inner = rect.shrink2(egui::vec2(8.0, 0.0));
                             ui.scope_builder(egui::UiBuilder::new().max_rect(inner).layout(Layout::right_to_left(Align::Center)), |ui| {
                                 ui.add(Label::new(RichText::new("›").weak()).selectable(false));
-                                if let Some(yes) = e.answer.filter(|_| self.answer == AnswerFilter::Any) {
+                                // In a narrow list the number itself comes before the answer, which its hover text has.
+                                if let Some(yes) = e.answer.filter(|_| self.answer == AnswerFilter::Any && inner.width() > 300.0) {
                                     ui.add(Label::new(RichText::new(if yes { "on WhatsApp" } else { "not on WhatsApp" }).small().weak()).selectable(false));
                                 }
                                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                                    let half = ui.available_width() * 0.55;
+                                    let half = inner.width() * if inner.width() > 300.0 { 0.42 } else { 0.5 };
                                     ui.allocate_ui_with_layout(egui::vec2(half, 28.0), Layout::left_to_right(Align::Center), |ui| {
                                         ui.set_width(half);
                                         ui.add(Label::new(who.as_str()).selectable(false).truncate());
@@ -1006,7 +1007,9 @@ impl CheckView {
 fn spaced_number(full: &str) -> String {
     let code = hco_core::countries::code_of(full).unwrap_or_default();
     let rest = full.strip_prefix(&code).unwrap_or(full);
-    let groups: Vec<String> = if rest.len() == 8 { rest.as_bytes().chunks(4).map(|c| String::from_utf8_lossy(c).into_owned()).collect() } else {
+    let groups: Vec<String> = if rest.len() == 10 {
+        vec![rest[..3].to_string(), rest[3..6].to_string(), rest[6..].to_string()]
+    } else if rest.len() == 8 { rest.as_bytes().chunks(4).map(|c| String::from_utf8_lossy(c).into_owned()).collect() } else {
         let first = rest.len() % 3;
         let mut groups: Vec<String> = rest.as_bytes()[first..].chunks(3).map(|c| String::from_utf8_lossy(c).into_owned()).collect();
         if first > 0 {
