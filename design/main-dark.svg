@@ -9,41 +9,41 @@
 <text x="705.0" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">1</text>
 <line x1="0" y1="28" x2="1200" y2="28" stroke="#444" stroke-width="1"/>
 <rect x="0" y="28" width="1200" height="52" rx="0" fill="#2b2b2b"/>
-<rect x="12" y="41" width="34" height="26" rx="6" fill="#3d3d3d"/>
-<line x1="22" y1="49" x2="36" y2="49" stroke="#e6e6e6" stroke-width="2"/>
-<line x1="22" y1="54" x2="36" y2="54" stroke="#e6e6e6" stroke-width="2"/>
-<line x1="22" y1="59" x2="36" y2="59" stroke="#e6e6e6" stroke-width="2"/>
-<circle cx="14" cy="35" r="9" fill="#ffa940"/>
-<text x="14" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
-<circle cx="64" cy="35" r="9" fill="#ffa940"/>
-<text x="64" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
-<rect x="62" y="41" width="57.6" height="26" rx="6" fill="#3d3d3d"/>
-<text x="90.8" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Open</text>
-<rect x="125.6" y="41" width="57.6" height="26" rx="6" fill="#3d3d3d"/>
-<text x="154.4" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Save</text>
-<rect x="189.2" y="41" width="65.4" height="26" rx="6" fill="#3d3d3d"/>
-<text x="221.89999999999998" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Export</text>
-<rect x="270.6" y="41" width="139.40000000000003" height="26" rx="6" fill="#3d3d3d"/>
-<text x="340.30000000000007" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Find Duplicates (3)</text>
-<circle cx="420.6" cy="35" r="9" fill="#ffa940"/>
-<text x="420.6" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
-<rect x="416.00000000000006" y="41" width="67.39999999999999" height="26" rx="6" fill="#3d3d3d"/>
-<text x="449.70000000000005" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Wizard</text>
-<rect x="489.40000000000003" y="41" width="75.5" height="26" rx="6" fill="#3d3d3d"/>
-<text x="527.1500000000001" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Toolbox</text>
-<rect x="580.9000000000001" y="41" width="102.5" height="26" rx="6" fill="#3d3d3d"/>
-<text x="632.1500000000001" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">New Contact</text>
+<rect x="12" y="41" width="180" height="26" rx="5" fill="#151515" stroke="#444" stroke-width="1"/>
+<text x="20" y="58.5" font-size="13" fill="#9a9a9a" text-anchor="start">Search</text>
+<rect x="200" y="41" width="70" height="26" rx="6" fill="#3d3d3d"/>
+<text x="235.0" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Filter</text>
+<circle cx="270" cy="35" r="9" fill="#ffa940"/>
+<text x="270" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<rect x="506.5999999999999" y="41" width="57.6" height="26" rx="6" fill="#3d3d3d"/>
+<text x="535.3999999999999" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Open</text>
+<rect x="570.1999999999999" y="41" width="57.6" height="26" rx="6" fill="#3d3d3d"/>
+<text x="598.9999999999999" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Save</text>
+<rect x="633.8" y="41" width="65.4" height="26" rx="6" fill="#3d3d3d"/>
+<text x="666.5" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Export</text>
+<rect x="705.1999999999999" y="41" width="139.40000000000003" height="26" rx="6" fill="#3d3d3d"/>
+<text x="774.9" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Find Duplicates (3)</text>
+<rect x="850.5999999999999" y="41" width="67.39999999999999" height="26" rx="6" fill="#3d3d3d"/>
+<text x="884.3" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Wizard</text>
+<rect x="923.9999999999999" y="41" width="75.5" height="26" rx="6" fill="#3d3d3d"/>
+<text x="961.7499999999999" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Toolbox</text>
+<rect x="1005.4999999999999" y="41" width="102.5" height="26" rx="6" fill="#3d3d3d"/>
+<text x="1056.75" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">New Contact</text>
+<circle cx="506.5999999999999" cy="35" r="9" fill="#ffa940"/>
+<text x="506.5999999999999" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<circle cx="774.9" cy="35" r="9" fill="#ffa940"/>
+<text x="774.9" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<rect x="1114" y="41" width="34" height="26" rx="6" fill="#3d3d3d"/>
+<circle cx="1131" cy="51" r="4" fill="#e6e6e6"/>
+<line x1="1131" y1="55" x2="1131" y2="62" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="1116" cy="35" r="9" fill="#ffa940"/>
+<text x="1116" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
 <rect x="1154" y="41" width="34" height="26" rx="6" fill="#3d3d3d"/>
-<circle cx="1171" cy="51" r="4" fill="#e6e6e6"/>
-<line x1="1171" y1="55" x2="1171" y2="62" stroke="#e6e6e6" stroke-width="2"/>
+<line x1="1164" y1="49" x2="1178" y2="49" stroke="#e6e6e6" stroke-width="2"/>
+<line x1="1164" y1="54" x2="1178" y2="54" stroke="#e6e6e6" stroke-width="2"/>
+<line x1="1164" y1="59" x2="1178" y2="59" stroke="#e6e6e6" stroke-width="2"/>
 <circle cx="1184" cy="35" r="9" fill="#ffa940"/>
-<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
-<rect x="946" y="41" width="200" height="26" rx="5" fill="#151515" stroke="#444" stroke-width="1"/>
-<text x="954" y="58.5" font-size="13" fill="#9a9a9a" text-anchor="start">Search</text>
-<rect x="868" y="41" width="70" height="26" rx="6" fill="#3d3d3d"/>
-<text x="903.0" y="58.5" font-size="13" fill="#e6e6e6" text-anchor="middle">Filter</text>
-<circle cx="870" cy="35" r="9" fill="#ffa940"/>
-<text x="870" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
 <line x1="0" y1="80" x2="1200" y2="80" stroke="#444" stroke-width="1"/>
 <rect x="0" y="80" width="210" height="674" rx="0" fill="#262626"/>
 <line x1="210" y1="80" x2="210" y2="754" stroke="#444" stroke-width="1"/>

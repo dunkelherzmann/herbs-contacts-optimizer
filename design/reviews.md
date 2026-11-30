@@ -22,3 +22,5 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · quit question (target/pictures/quit-typed.png; Mac off screen) · Designer FAIL, 1 high · round 1 · @ 3aea4e8+changes · the open form vanished behind the question; now it stays in sight
 - 2026-11-30 · toolbar with Keep on Top and ☰ at the right end; quit and delete questions (target/pictures; Mac off screen) · Designer FAIL, 1 high · round 1 · @ 6eb5e70+changes · toolbar without highs; Edit Ticked Contacts vanished behind the quit question, now drawn
 - 2026-11-30 · toolbar with Keep on Top and ☰ at the right end; quit and delete questions (target/pictures; Mac off screen) · Designer PASS, 0 high · round 2 · @ 692cd5b · 12 low, the new ones in bugs.md
+- 2026-11-30 · mockups of Check on WhatsApp (design/number-types-check*.png) · Designer FAIL, 3 high · round 1 · @ 7bff6b1+changes · smallest window, word twice in a row, two ways back; fixed by the Drafter
+- 2026-11-30 · mockups of Check on WhatsApp (design/number-types-check*.png) · Designer PASS, 0 high · round 2 · @ 7bff6b1+changes · 8 low; not yet approved by Herbert
