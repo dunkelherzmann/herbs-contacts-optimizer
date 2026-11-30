@@ -189,7 +189,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [ ] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business.
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
@@ -198,6 +198,14 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
 - [ ] 2026-11-30 (Mac, Linux, Windows): **Follow the revised GUI design pattern.** Make sure the app follows the revised GUI design pattern (the look rules shared by all his apps).
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** His choice: for every number of every contact, a button opens it in WhatsApp, he sees the answer and records it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (his main countries, with the USA).
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **The same check with Telegram.** Is it possible?
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows

@@ -97,10 +97,14 @@ unresolved-numbers step (a desktop has no call log). On top of that:
 
 One window. From left to right: the sidebar with address books, the contact list, and the selected contact.
 
-- **Main Menu** (☰), the first button of the toolbar: File, Edit, View, Tools, Accounts, Help and, last,
+- **Main Menu** (☰), at the right end of the toolbar: File, Edit, View, Tools, Accounts, Help and, last,
   Quit Herb's Contacts Optimizer (⌘Q; Quit on Linux and Exit on Windows, Ctrl+Q), which asks first when something is
   unsaved. Every command is there; the macOS menu bar keeps only the app menu.
-- **Toolbar**: Main Menu, Open, Save, Export, Find Duplicates, Wizard, Toolbox, New Contact, Filter, and a search field.
+- **Toolbar**: the search field and Filter at the left; Open, Save, Export, Find Duplicates, Wizard, Toolbox, New
+  Contact, Keep on Top and the Main Menu at the right. In a narrow window the search field gives way.
+- **Keep on Top** (the pin left of ☰, and View → Keep on Top; ⌃⌘T on the Mac, Ctrl+Alt+T on Windows, Ctrl+Shift+T on
+  Linux) keeps the window above other apps' windows, on the Mac also above full-screen ones, and is remembered. GNOME
+  lets no app do that itself, so on Linux the app installs a small GNOME helper and says once to log out and back in.
 - **Sidebar**: address books with contact counts; read-only ones are marked; Open a file… under them.
 - **Contact list**: name and main phone or e-mail, tick boxes for mass actions, sort and filter.
 - **Details**: the full contact; Edit switches to the editor (1.1, Contact editor).
@@ -181,7 +185,7 @@ View → Appearance offers As the System, Light and Dark. The app remembers the 
 
 Both appearances use the colours of macOS 27's Finder: its window, sidebar and bar greys, its striped rows,
 its blue selection with white text, its separators and its text colours. Only the colours are Finder's;
-the layout and the shapes are the app's own: the toolbar across the top with the Main Menu at its left, the
+the layout and the shapes are the app's own: the toolbar across the top with the Main Menu at its right end, the
 address books below it at the left, rounded-rectangle buttons, and the status bar along the bottom.
 
 ### 3.1 About
@@ -381,7 +385,8 @@ overwritten: the app says so and points to Export. An address book without a fil
 File → Restore Backup puts the newest backup back over the copy, after asking with Cancel as the default, and
 shows its contacts again. Restoring again reaches the backup before that.
 
-Closing the window with unsaved changes asks first: Cancel, the default, or Quit Without Saving.
+Closing the window or quitting (⌘Q, Ctrl+Q, the menus, the Dock) with unsaved changes, or with something typed in
+an open form, asks first: Cancel, the default, goes back to what was open; Quit Without Saving loses it.
 
 ## 7. Data and safety
 
@@ -402,8 +407,8 @@ The three versions look and work the same; the core (`core/`) and the window (`a
 and each is built and tested on its own system. What differs:
 
 - Each system draws its own title bar, with its window buttons where that system puts them. Below it the
-  toolbar is the same on all three: Main Menu first, then Open, Save, Export, Find Duplicates, Wizard,
-  Toolbox and New Contact, in that order and in the same places. Shortcuts use Ctrl where the Mac uses ⌘.
+  toolbar is the same on all three: Search and Filter at the left; Open, Save, Export, Find Duplicates, Wizard, Toolbox,
+  New Contact, Keep on Top and the Main Menu at the right, in that order and in the same places. Shortcuts use Ctrl where the Mac uses ⌘.
 - The Mac draws text in its own font; Linux and Windows carry the Inter font inside the app.
 - On Windows the app draws with Direct3D 12 or Vulkan and never asks for OpenGL.
 - `--self-check` starts the program without a window, tries the core, and says whether it passed; every

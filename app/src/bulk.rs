@@ -20,7 +20,7 @@ pub struct BulkForm {
 }
 
 impl BulkForm {
-    fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         [&self.company, &self.department, &self.title, &self.city, &self.state, &self.country, &self.add_group, &self.remove_group, &self.note].iter().all(|f| f.trim().is_empty())
     }
 
@@ -78,7 +78,12 @@ impl AppState {
     pub(crate) fn bulk_form(&mut self, ui: &mut egui::Ui, mut form: BulkForm) -> Dialog {
         let ticked = self.checked.len();
         let (mut apply, mut cancel) = (false, false);
+        // Under the quit question the form stays in sight and rests.
+        let resting = matches!(self.dialog, Dialog::ConfirmQuit(_));
         let closed = modal(ui, "bulk", 500.0, |ui| {
+            if resting {
+                ui.disable();
+            }
             ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).strong());
             ui.label(RichText::new("What you fill in goes to every ticked contact. Fields left empty stay as each contact has them.").weak());
             section(ui, "ORGANIZATION");
@@ -100,6 +105,9 @@ impl AppState {
                 cancel = ui.add(Button::new("Cancel").min_size(size)).on_hover_text("Change nothing (Esc)").clicked();
             });
         });
+        if resting {
+            return Dialog::BulkEdit(form);
+        }
         if apply {
             if let Some(book) = self.books.get_mut(self.current) {
                 for &index in &self.checked {

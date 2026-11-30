@@ -21,6 +21,9 @@ finish-args:
   - --talk-name=org.gnome.evolution.dataserver.Sources5
   - --talk-name=org.gnome.evolution.dataserver.AddressBook10
   - --talk-name=org.gnome.evolution.dataserver.Subprocess.Backend.*
+  # Keep on Top: GNOME Shell turns on the app's own helper, which then keeps the window above others.
+  - --talk-name=org.gnome.Shell.Extensions
+  - --talk-name=org.herbscontactsoptimizer.KeepOnTop
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   # Local builds fetch the crates with cargo (a Flathub build would vendor them).

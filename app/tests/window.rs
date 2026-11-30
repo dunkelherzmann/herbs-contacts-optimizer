@@ -1188,7 +1188,7 @@ fn the_appearance_is_chosen_and_remembered() {
     harness.state_mut().as_mut().unwrap().set_appearance(Appearance::Dark);
     harness.run();
     assert_eq!(harness.ctx.theme(), egui::Theme::Dark);
-    assert_eq!(std::fs::read_to_string(dir.join("settings.txt")).unwrap(), "appearance=dark\n");
+    assert_eq!(std::fs::read_to_string(dir.join("settings.txt")).unwrap(), "appearance=dark\nkeep_on_top=0\n");
     picture(&mut harness, "appearance-dark.png");
 
     // The next start reads the choice back.
@@ -1603,7 +1603,8 @@ fn merging_cafes(theme: egui::Theme) -> Harness<'static, Option<AppState>> {
 }
 
 fn press(harness: &mut Harness<'_, Option<AppState>>, label: &str) {
-    harness.get_by_label(label).click();
+    // Under a question the view rests, with buttons of the same names: press the one that works.
+    harness.get_all_by_label(label).find(|node| !node.accesskit_node().is_disabled()).unwrap_or_else(|| panic!("no {label} to press")).click();
     harness.run();
 }
 
@@ -1717,7 +1718,7 @@ fn a_long_set_scrolls_and_keeps_its_buttons_in_view() {
 #[test]
 fn a_set_fits_the_smallest_window() {
     let mut harness = merging_cafes(egui::Theme::Dark);
-    harness.set_size(egui::vec2(760.0, 440.0));
+    harness.set_size(egui::vec2(860.0, 440.0));
     harness.run();
     picture(&mut harness, "merge-set-small.png");
     let footer = harness.get_by_label("Merge").rect().top();
@@ -1806,5 +1807,179 @@ fn a_message_dialog_is_drawn_in_both_appearances() {
         picture(&mut harness, name);
         press(&mut harness, "OK");
         assert!(harness.query_by_label("OK").is_none());
+    }
+}
+
+/// Asks the window to close, as the window's own button does; returns whether the app refused.
+fn close_window(harness: &mut Harness<'_, Option<AppState>>) -> bool {
+    harness.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
+    harness.step();
+    let refused = harness.output().viewport_output[&egui::ViewportId::ROOT].commands.contains(&egui::ViewportCommand::CancelClose);
+    harness.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().events.clear();
+    harness.run();
+    refused
+}
+
+#[test]
+fn quitting_asks_before_losing_what_was_typed_and_cancel_goes_back_to_it() {
+    for esc in [false, true] {
+        let mut harness = window(if esc { egui::Theme::Light } else { egui::Theme::Dark }, |state| state.add_book(sample()));
+        harness.run();
+        assert!(!close_window(&mut harness), "nothing to lose");
+        press(&mut harness, "New Contact");
+        assert!(!close_window(&mut harness), "an untouched form has nothing to lose");
+        type_into(&mut harness, "First name", "Typed");
+        assert!(close_window(&mut harness));
+        harness.get_by_label("Quit without saving?");
+        picture(&mut harness, if esc { "quit-typed-light.png" } else { "quit-typed.png" });
+        // What was typed is still in sight behind the question.
+        assert!(harness.get_by_label("First name").accesskit_node().value().is_some_and(|v| v == "Typed"));
+        assert!(close_window(&mut harness), "asked again while asking");
+        if esc {
+            harness.key_press(egui::Key::Escape);
+            harness.run();
+        } else {
+            press(&mut harness, "Cancel");
+        }
+        assert!(harness.query_by_label("Quit without saving?").is_none());
+        press(&mut harness, "Save Contact");
+        assert!(contacts(&harness).iter().any(|c| c.first == "Typed"));
+    }
+    // A step with ticks is there again after Cancel.
+    let mut harness = merging_cafes(egui::Theme::Dark);
+    harness.state_mut().as_mut().unwrap().books[0].changed = true;
+    press(&mut harness, "Select");
+    assert!(close_window(&mut harness));
+    press(&mut harness, "Cancel");
+    harness.get_by_label("1 of 1 selected");
+}
+
+#[test]
+fn the_menu_is_at_the_right_end_with_keep_on_top_beside_it() {
+    let dir = scratch("keep-on-top");
+    for (width, name) in [(1000.0, "toolbar-pin.png"), (860.0, "toolbar-narrow.png")] {
+        let data = dir.clone();
+        let mut harness = window(egui::Theme::Light, move |state| {
+            state.data_dir = data.clone();
+            state.keep_on_top = false;
+            state.add_book(sample());
+        });
+        harness.set_size(egui::vec2(width, 600.0));
+        harness.run();
+        // Left to right, nothing over anything.
+        let row: Vec<egui::Rect> = ["Filter", "Open", "Save", "Export", "Find Duplicates", "Wizard", "Toolbox", "New Contact", "Keep on Top", "Main Menu"].iter().map(|label| harness.get_by_role_and_label(egui::Role::Button, label).rect()).collect();
+        assert!(row.windows(2).all(|pair| pair[0].right() < pair[1].left()), "{row:?}");
+        assert!(width - row[9].right() < 30.0);
+        harness.get_by_role_and_label(egui::Role::Button, "Keep on Top").click();
+        harness.run();
+        assert!(state(&harness).keep_on_top);
+        picture(&mut harness, name);
+        // It is remembered, beside the appearance; the shortcut turns it off, also in a work view.
+        assert!(std::fs::read_to_string(dir.join("settings.txt")).unwrap().contains("keep_on_top=1"));
+        let mut next = AppState::new(&harness.ctx);
+        next.data_dir = dir.clone();
+        next.load_settings();
+        assert!(next.keep_on_top);
+        press(&mut harness, "Toolbox");
+        let shortcut = if cfg!(target_os = "macos") { egui::Modifiers { ctrl: true, command: true, mac_cmd: true, ..Default::default() } } else if cfg!(target_os = "linux") { egui::Modifiers { ctrl: true, command: true, shift: true, ..Default::default() } } else { egui::Modifiers { ctrl: true, command: true, alt: true, ..Default::default() } };
+        harness.key_press_modifiers(shortcut, egui::Key::T);
+        harness.run();
+        assert!(!state(&harness).keep_on_top);
+    }
+}
+
+#[test]
+fn quit_without_saving_closes_and_edit_ticked_contacts_counts_as_typed() {
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    press(&mut harness, "Tick Ana García");
+    harness.state_mut().as_mut().unwrap().edit_ticked();
+    harness.run();
+    assert!(!close_window(&mut harness));
+    type_into(&mut harness, "Company", "Apex");
+    assert!(close_window(&mut harness));
+    press(&mut harness, "Cancel");
+    harness.get_by_label("Edit 1 Contact");
+    harness.state_mut().as_mut().unwrap().books[0].changed = true;
+    assert!(close_window(&mut harness));
+    picture(&mut harness, "quit-both.png");
+    press(&mut harness, "Quit Without Saving");
+    assert!(!state(&harness).unsaved());
+    assert!(!close_window(&mut harness));
+}
+
+/// Types and presses Return where the keys would land, without clicking anything first.
+fn stray_keys(harness: &mut Harness<'_, Option<AppState>>) {
+    harness.event(egui::Event::Text("stray".into()));
+    harness.key_press(egui::Key::Tab);
+    harness.event(egui::Event::Text("stray".into()));
+    harness.run();
+}
+
+#[test]
+fn nothing_under_a_question_can_be_typed_into_or_pressed() {
+    // The field has the keyboard when the question comes.
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    press(&mut harness, "New Contact");
+    type_into(&mut harness, "First name", "Typed");
+    assert!(close_window(&mut harness));
+    stray_keys(&mut harness);
+    press(&mut harness, "Cancel");
+    press(&mut harness, "Save Contact");
+    let added = contacts(&harness).iter().find(|c| c.first.contains("Typed")).unwrap();
+    assert_eq!((added.first.as_str(), added.middle.as_str(), added.last.as_str()), ("Typed", "", ""));
+
+    let mut harness = window(egui::Theme::Light, |state| state.add_book(sample()));
+    harness.run();
+    press(&mut harness, "Tick Ana García");
+    harness.state_mut().as_mut().unwrap().edit_ticked();
+    harness.run();
+    type_into(&mut harness, "Company", "Apex");
+    assert!(close_window(&mut harness));
+    stray_keys(&mut harness);
+    harness.key_press(egui::Key::Escape);
+    harness.run();
+    harness.get_by_label("Edit 1 Contact");
+    press(&mut harness, "Change 1 Contact");
+    assert_eq!(contacts(&harness)[0].company, "Apex");
+}
+
+#[test]
+fn the_delete_question_keeps_the_step_and_the_wizard_whatever_is_pressed() {
+    for wizard in [false, true] {
+        for key in [egui::Key::Escape, egui::Key::Enter] {
+            let mut harness = if wizard {
+                let mut harness = window(egui::Theme::Dark, |state| state.add_book(cafes()));
+                harness.run();
+                for label in ["Wizard", "Deselect All", "Merge Contacts", "Start", "One at a Time", "Next Found"] {
+                    press(&mut harness, label);
+                }
+                harness
+            } else {
+                merging_cafes(egui::Theme::Dark)
+            };
+            press(&mut harness, "Select");
+            press(&mut harness, "Previous");
+            press(&mut harness, "Delete A y A, 2663 6768");
+            // A click on what is behind the question does nothing.
+            let behind = harness.get_by_label(if wizard { "Cancel Wizard" } else { "Close" }).rect().center();
+            harness.hover_at(behind);
+            for pressed in [true, false] {
+                harness.event(egui::Event::PointerButton { pos: behind, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() });
+            }
+            harness.run();
+            if harness.query_by_label("Delete this contact?").is_some() {
+                harness.key_press(key);
+                harness.run();
+            }
+            assert!(harness.query_by_label("Delete this contact?").is_none());
+            assert_eq!(contacts(&harness).len(), 6, "nothing was deleted");
+            harness.get_by_label("4 of 4 ticked");
+            assert_eq!(harness.query_by_label("STEP 1 OF 1").is_some(), wizard);
+            press(&mut harness, "Delete A y A, 2663 6768");
+            press(&mut harness, "Delete Contact");
+            assert!(phones_of(&harness).iter().all(|phones| phones != &["2663 6768"]));
+        }
     }
 }
