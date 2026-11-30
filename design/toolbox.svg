@@ -9,42 +9,42 @@
 <text x="705.0" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">1</text>
 <line x1="0" y1="28" x2="1200" y2="28" stroke="#c8c8c8" stroke-width="1"/>
 <rect x="0" y="28" width="1200" height="52" rx="0" fill="#f3f3f3"/>
-<rect x="12" y="41" width="34" height="26" rx="6" fill="#dedede"/>
-<line x1="22" y1="49" x2="36" y2="49" stroke="#222" stroke-width="2"/>
-<line x1="22" y1="54" x2="36" y2="54" stroke="#222" stroke-width="2"/>
-<line x1="22" y1="59" x2="36" y2="59" stroke="#222" stroke-width="2"/>
-<circle cx="14" cy="35" r="9" fill="#e07b00"/>
-<text x="14" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
-<circle cx="64" cy="35" r="9" fill="#e07b00"/>
-<text x="64" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
-<rect x="62" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
-<text x="90.8" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Open</text>
-<rect x="125.6" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
-<text x="154.4" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Save</text>
-<rect x="189.2" y="41" width="65.4" height="26" rx="6" fill="#dedede"/>
-<text x="221.89999999999998" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Export</text>
-<rect x="270.6" y="41" width="139.40000000000003" height="26" rx="6" fill="#dedede"/>
-<text x="340.30000000000007" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Find Duplicates (3)</text>
-<circle cx="420.6" cy="35" r="9" fill="#e07b00"/>
-<text x="420.6" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
-<rect x="416.00000000000006" y="41" width="67.39999999999999" height="26" rx="6" fill="#dedede"/>
-<text x="449.70000000000005" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Wizard</text>
-<rect x="489.40000000000003" y="41" width="75.5" height="26" rx="6" fill="#dedede"/>
-<text x="527.1500000000001" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Toolbox</text>
-<rect x="580.9000000000001" y="41" width="102.5" height="26" rx="6" fill="#dedede"/>
-<text x="632.1500000000001" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">New Contact</text>
+<rect x="12" y="41" width="180" height="26" rx="5" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<text x="20" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="start">Search</text>
+<rect x="12" y="41" width="180" height="26" rx="5" fill="#f3f3f3" fill-opacity="0.6"/>
+<rect x="200" y="41" width="70" height="26" rx="6" fill="#dedede"/>
+<text x="235.0" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Filter</text>
+<circle cx="270" cy="35" r="9" fill="#e07b00"/>
+<text x="270" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<rect x="506.5999999999999" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="535.3999999999999" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Open</text>
+<rect x="570.1999999999999" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="598.9999999999999" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Save</text>
+<rect x="633.8" y="41" width="65.4" height="26" rx="6" fill="#dedede"/>
+<text x="666.5" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Export</text>
+<rect x="705.1999999999999" y="41" width="139.40000000000003" height="26" rx="6" fill="#dedede"/>
+<text x="774.9" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Find Duplicates (3)</text>
+<rect x="850.5999999999999" y="41" width="67.39999999999999" height="26" rx="6" fill="#dedede"/>
+<text x="884.3" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Wizard</text>
+<rect x="923.9999999999999" y="41" width="75.5" height="26" rx="6" fill="#dedede"/>
+<text x="961.7499999999999" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Toolbox</text>
+<rect x="1005.4999999999999" y="41" width="102.5" height="26" rx="6" fill="#dedede"/>
+<text x="1056.75" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">New Contact</text>
+<circle cx="506.5999999999999" cy="35" r="9" fill="#e07b00"/>
+<text x="506.5999999999999" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<circle cx="774.9" cy="35" r="9" fill="#e07b00"/>
+<text x="774.9" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<rect x="1114" y="41" width="34" height="26" rx="6" fill="#dedede"/>
+<circle cx="1131" cy="51" r="4" fill="#222"/>
+<line x1="1131" y1="55" x2="1131" y2="62" stroke="#222" stroke-width="2"/>
+<circle cx="1116" cy="35" r="9" fill="#e07b00"/>
+<text x="1116" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
 <rect x="1154" y="41" width="34" height="26" rx="6" fill="#dedede"/>
-<circle cx="1171" cy="51" r="4" fill="#222"/>
-<line x1="1171" y1="55" x2="1171" y2="62" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="49" x2="1178" y2="49" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="54" x2="1178" y2="54" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="59" x2="1178" y2="59" stroke="#222" stroke-width="2"/>
 <circle cx="1184" cy="35" r="9" fill="#e07b00"/>
-<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
-<rect x="946" y="41" width="200" height="26" rx="5" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
-<text x="954" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="start">Search</text>
-<rect x="946" y="41" width="200" height="26" rx="5" fill="#f3f3f3" fill-opacity="0.6"/>
-<rect x="868" y="41" width="70" height="26" rx="6" fill="#dedede"/>
-<text x="903.0" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Filter</text>
-<circle cx="870" cy="35" r="9" fill="#e07b00"/>
-<text x="870" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
 <line x1="0" y1="80" x2="1200" y2="80" stroke="#c8c8c8" stroke-width="1"/>
 <rect x="0" y="80" width="210" height="674" rx="0" fill="#ececec"/>
 <line x1="210" y1="80" x2="210" y2="754" stroke="#c8c8c8" stroke-width="1"/>
@@ -63,66 +63,81 @@
 <rect x="12" y="714" width="186" height="26" rx="6" fill="#dedede"/>
 <text x="105.0" y="731.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Merge Address Books</text>
 <text x="234" y="122" font-size="20" fill="#222" text-anchor="start">Toolbox</text>
-<text x="234" y="146" font-size="13" fill="#7a7a7a" text-anchor="start">Each tool shows what it would change before anything happens.</text>
+<text x="234" y="146" font-size="13" fill="#7a7a7a" text-anchor="start">Each cleaning tool shows what it would change before anything happens.</text>
 <circle cx="222" cy="96" r="9" fill="#e07b00"/>
 <text x="222" y="100" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">16</text>
 <text x="234" y="170" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">DUPLICATES AND MERGING</text>
-<text x="238" y="194" font-size="13" fill="#222" text-anchor="start">Duplicates</text>
-<text x="424" y="194" font-size="13" fill="#7a7a7a" text-anchor="start">Delete identical contacts</text>
-<text x="1170" y="194" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="202" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="220" font-size="13" fill="#222" text-anchor="start">Inner Duplicates</text>
-<text x="424" y="220" font-size="13" fill="#7a7a7a" text-anchor="start">Remove values repeated inside a contact</text>
-<text x="1170" y="220" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="238" y="246" font-size="13" fill="#222" text-anchor="start">Similar Contacts</text>
-<text x="424" y="246" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts that are probably the same person</text>
-<text x="1170" y="246" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="254" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="272" font-size="13" fill="#222" text-anchor="start">Merge Contacts</text>
-<text x="424" y="272" font-size="13" fill="#7a7a7a" text-anchor="start">Join similar contacts into one</text>
-<text x="1170" y="272" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="238" y="298" font-size="13" fill="#222" text-anchor="start">Merge by Hand</text>
-<text x="424" y="298" font-size="13" fill="#7a7a7a" text-anchor="start">Pick the contacts to join yourself</text>
-<text x="1170" y="298" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="234" y="324" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">REPAIRS</text>
-<text x="238" y="348" font-size="13" fill="#222" text-anchor="start">Invalid Contacts</text>
-<text x="424" y="348" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts that look wrong</text>
-<text x="1170" y="348" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="356" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="374" font-size="13" fill="#222" text-anchor="start">Missing Information</text>
-<text x="424" y="374" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts without a name or a way to reach them</text>
-<text x="1170" y="374" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="238" y="400" font-size="13" fill="#222" text-anchor="start">Fill In Empty Names</text>
-<text x="424" y="400" font-size="13" fill="#7a7a7a" text-anchor="start">Name contacts that have none</text>
-<text x="1170" y="400" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="408" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="426" font-size="13" fill="#222" text-anchor="start">Tidy Names</text>
-<text x="424" y="426" font-size="13" fill="#7a7a7a" text-anchor="start">Join every name into the Name field, or split it into parts</text>
-<text x="1170" y="426" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="238" y="452" font-size="13" fill="#222" text-anchor="start">Capitalization</text>
-<text x="424" y="452" font-size="13" fill="#7a7a7a" text-anchor="start">Fix names in all capitals or all small letters</text>
-<text x="1170" y="452" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="460" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="478" font-size="13" fill="#222" text-anchor="start">Country Codes</text>
-<text x="424" y="478" font-size="13" fill="#7a7a7a" text-anchor="start">Put a country code in front of numbers that have none</text>
-<text x="1170" y="478" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="238" y="504" font-size="13" fill="#222" text-anchor="start">Simplify Numbers</text>
-<text x="424" y="504" font-size="13" fill="#7a7a7a" text-anchor="start">Strip spaces and punctuation from phone numbers</text>
-<text x="1170" y="504" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="512" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="530" font-size="13" fill="#222" text-anchor="start">Search and Replace</text>
-<text x="424" y="530" font-size="13" fill="#7a7a7a" text-anchor="start">Replace a text in all contacts</text>
-<text x="1170" y="530" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<text x="234" y="556" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">MASS DELETE</text>
-<text x="238" y="580" font-size="13" fill="#222" text-anchor="start">Delete Contacts</text>
-<text x="424" y="580" font-size="13" fill="#7a7a7a" text-anchor="start">Delete the contacts you tick</text>
-<text x="1170" y="580" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<rect x="228" y="588" width="954" height="26" rx="4" fill="#f6f6f6"/>
-<text x="238" y="606" font-size="13" fill="#222" text-anchor="start">Delete Data</text>
-<text x="424" y="606" font-size="13" fill="#7a7a7a" text-anchor="start">Delete one kind of data from the contacts you tick</text>
-<text x="1170" y="606" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
-<circle cx="406" cy="192" r="9" fill="#e07b00"/>
-<text x="406" y="196" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">34</text>
+<text x="238" y="193" font-size="13" fill="#222" text-anchor="start">Duplicates</text>
+<text x="448" y="193" font-size="13" fill="#7a7a7a" text-anchor="start">Delete identical contacts</text>
+<text x="1170" y="193" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="200" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="217" font-size="13" fill="#222" text-anchor="start">Inner Duplicates</text>
+<text x="448" y="217" font-size="13" fill="#7a7a7a" text-anchor="start">Remove values repeated inside a contact</text>
+<text x="1170" y="217" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="241" font-size="13" fill="#222" text-anchor="start">Similar Contacts</text>
+<text x="448" y="241" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts that are probably the same person</text>
+<text x="1170" y="241" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="248" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="265" font-size="13" fill="#222" text-anchor="start">Merge Contacts</text>
+<text x="448" y="265" font-size="13" fill="#7a7a7a" text-anchor="start">Join similar contacts into one</text>
+<text x="1170" y="265" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="289" font-size="13" fill="#222" text-anchor="start">Merge by Hand</text>
+<text x="448" y="289" font-size="13" fill="#7a7a7a" text-anchor="start">Pick the contacts to join yourself</text>
+<text x="1170" y="289" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="234" y="314" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">REPAIRS</text>
+<text x="238" y="337" font-size="13" fill="#222" text-anchor="start">Invalid Contacts</text>
+<text x="448" y="337" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts that look wrong</text>
+<text x="1170" y="337" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="344" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="361" font-size="13" fill="#222" text-anchor="start">Missing Information</text>
+<text x="448" y="361" font-size="13" fill="#7a7a7a" text-anchor="start">Find contacts without a name or a way to reach them</text>
+<text x="1170" y="361" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="385" font-size="13" fill="#222" text-anchor="start">Fill In Empty Names</text>
+<text x="448" y="385" font-size="13" fill="#7a7a7a" text-anchor="start">Name contacts that have none</text>
+<text x="1170" y="385" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="392" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="409" font-size="13" fill="#222" text-anchor="start">Tidy Names</text>
+<text x="448" y="409" font-size="13" fill="#7a7a7a" text-anchor="start">Join every name into the Name field, or split it into parts</text>
+<text x="1170" y="409" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="433" font-size="13" fill="#222" text-anchor="start">Tidy Business and Job Names</text>
+<text x="448" y="433" font-size="13" fill="#7a7a7a" text-anchor="start">Put spaces between words written together, LikeThis</text>
+<text x="1170" y="433" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="440" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="457" font-size="13" fill="#222" text-anchor="start">Capitalization</text>
+<text x="448" y="457" font-size="13" fill="#7a7a7a" text-anchor="start">Fix names in all capitals or all small letters</text>
+<text x="1170" y="457" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="481" font-size="13" fill="#222" text-anchor="start">Country Codes</text>
+<text x="448" y="481" font-size="13" fill="#7a7a7a" text-anchor="start">Put a country code in front of numbers that have none</text>
+<text x="1170" y="481" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="488" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="505" font-size="13" fill="#222" text-anchor="start">Simplify Numbers</text>
+<text x="448" y="505" font-size="13" fill="#7a7a7a" text-anchor="start">Strip spaces and punctuation from phone numbers</text>
+<text x="1170" y="505" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="238" y="529" font-size="13" fill="#222" text-anchor="start">Search and Replace</text>
+<text x="448" y="529" font-size="13" fill="#7a7a7a" text-anchor="start">Replace a text in all contacts</text>
+<text x="1170" y="529" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="234" y="554" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">OVERVIEW</text>
+<text x="238" y="577" font-size="13" fill="#222" text-anchor="start">Number Types</text>
+<circle cx="432" cy="572" r="9" fill="#e07b00"/>
+<text x="432" y="576" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">43</text>
+<text x="448" y="577" font-size="13" fill="#7a7a7a" text-anchor="start">See which numbers are mobile, fixed or business lines</text>
+<text x="1170" y="577" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="584" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="601" font-size="13" fill="#222" text-anchor="start">Check on WhatsApp</text>
+<circle cx="432" cy="596" r="9" fill="#e07b00"/>
+<text x="432" y="600" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">46</text>
+<text x="448" y="601" font-size="13" fill="#7a7a7a" text-anchor="start">Open each number in WhatsApp and record the answer</text>
+<text x="1170" y="601" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<text x="234" y="626" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">MASS DELETE</text>
+<text x="238" y="649" font-size="13" fill="#222" text-anchor="start">Delete Contacts</text>
+<text x="448" y="649" font-size="13" fill="#7a7a7a" text-anchor="start">Delete the contacts you tick</text>
+<text x="1170" y="649" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<rect x="228" y="656" width="954" height="24" rx="4" fill="#f6f6f6"/>
+<text x="238" y="673" font-size="13" fill="#222" text-anchor="start">Delete Data</text>
+<text x="448" y="673" font-size="13" fill="#7a7a7a" text-anchor="start">Delete one kind of data from the contacts you tick</text>
+<text x="1170" y="673" font-size="16" fill="#7a7a7a" text-anchor="end">›</text>
+<circle cx="432" cy="192" r="9" fill="#e07b00"/>
+<text x="432" y="196" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">34</text>
 <line x1="210" y1="706" x2="1200" y2="706" stroke="#c8c8c8" stroke-width="1"/>
 <rect x="1114.5" y="717" width="61.5" height="26" rx="6" fill="#dedede"/>
 <text x="1145.25" y="734.5" font-size="13" fill="#222" text-anchor="middle">Close</text>

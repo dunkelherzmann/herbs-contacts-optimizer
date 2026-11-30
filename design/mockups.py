@@ -122,45 +122,38 @@ def chrome(s, disabled_tools=False, filter_count=0, dup=3, open_ok=True):
     s.t(W / 2, 19, "Herb's Contacts Optimizer", 13, c["text"], "middle", bold=True)
     s.n(W / 2 + 105, 14, 1)
     s.l(0, TB, W, TB)
-    # toolbar
+    # toolbar: Search and Filter at the left; the commands, Keep on Top and the Main Menu end at the right edge
     s.r(0, TB, W, TOOL, c["bar"])
     y = TB + 13
-    x = 12
     d = disabled_tools
-    # Main Menu first, at the left, never moved (his request for this project)
-    s.r(x, y, 34, 26, c["btn"], rx=6)             # ☰ drawn with the painter
-    for k in range(3):
-        s.l(x + 10, y + 8 + k * 5, x + 24, y + 8 + k * 5, c["text"], 2)
-    s.n(x + 2, y - 6, 5)
-    x += 34 + 16
-    s.n(x + 2, y - 6, 2)
-    x = s.btn(x, y, "Open", disabled=not open_ok) + 6
-    x = s.btn(x, y, "Save", disabled=d) + 6
-    x = s.btn(x, y, "Export", disabled=d) + 16
-    x0 = x
-    x = s.btn(x, y, f"Find Duplicates ({dup})" if dup else "Find Duplicates", disabled=d) + 6
-    s.n(x0 + 150, y - 6, 3)
-    x = s.btn(x, y, "Wizard", disabled=d) + 6
-    x = s.btn(x, y, "Toolbox", disabled=d) + 16
-    x = s.btn(x, y, "New Contact", disabled=d) + 6
-    # right group: Filter, Search, Keep on Top
-    px = W - 12 - 34
+    sw = 60 if W < 1000 else 180
+    s.field(12, y, sw, "Search", ph=True)
+    if d and not open_ok:
+        s.r(12, y, sw, 26, c["bar"], rx=5); s.o[-1] = s.o[-1].replace("/>", ' fill-opacity="0.6"/>')
+    fw = 96 if filter_count else 70
+    s.btn(sw + 20, y, f"Filter ({filter_count})" if filter_count else "Filter", w=fw,
+          primary=bool(filter_count), disabled=d and not filter_count)
+    s.n(sw + 20 + fw, y - 6, 14)
+    mx, px = W - 12 - 34, W - 12 - 34 - 6 - 34
+    fd = f"Find Duplicates ({dup})" if dup else "Find Duplicates"
+    x0 = s.btns_right(px - 6, y, [("Open", dict(disabled=not open_ok)), ("Save", dict(disabled=d)), ("Export", dict(disabled=d)),
+                                  (fd, dict(disabled=d)), ("Wizard", dict(disabled=d)), ("Toolbox", dict(disabled=d)),
+                                  ("New Contact", dict(disabled=d))])
+    s.n(x0, y - 6, 2)
+    s.n(x0 + sum(btn_w(b) + 6 for b in ("Open", "Save", "Export")) + btn_w(fd) / 2, y - 6, 3)
     s.r(px, y, 34, 26, c["btn"], rx=6)            # Keep on Top pin
     s.circ(px + 17, y + 10, 4, c["text"])
     s.l(px + 17, y + 14, px + 17, y + 21, c["text"], 2)
-    s.n(px + 30, y - 6, 4)
-    sx = px - 8 - 200
-    s.field(sx, y, 200, "Search", ph=True)
-    if d and not open_ok:
-        s.r(sx, y, 200, 26, c["bar"], rx=5); s.o[-1] = s.o[-1].replace("/>", ' fill-opacity="0.6"/>')
-    fx = sx - 8 - (96 if filter_count else 70)
-    s.btn(fx, y, f"Filter ({filter_count})" if filter_count else "Filter", w=(96 if filter_count else 70),
-          primary=bool(filter_count), disabled=d and not filter_count)
-    s.n(fx + 2, y - 6, 14)
+    s.n(px + 2, y - 6, 4)
+    s.r(mx, y, 34, 26, c["btn"], rx=6)            # Main Menu, drawn with the painter
+    for k in range(3):
+        s.l(mx + 10, y + 8 + k * 5, mx + 24, y + 8 + k * 5, c["text"], 2)
+    s.n(mx + 30, y - 6, 5)
     s.l(0, TOP, W, TOP)
 
 
-def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, False), ("Old phone.vcf", 214, False, True))):
+def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, False), ("Old phone.vcf", 214, False, True)),
+            unsaved=True):
     c = s.c
     s.r(0, TOP, SIDE, H - TOP - STAT, c["side"])
     s.l(SIDE, TOP, SIDE, H - STAT)
@@ -170,7 +163,7 @@ def sidebar(s, books=(("Family.vcf", 6, True, False), ("Work.csv", 1, False, Fal
     for name, cnt, sel, ro in books:
         if sel:
             s.r(6, y, SIDE - 12, 26, c["sel"], rx=5)
-        s.t(18, y + 18, name + ("  •" if sel else ""), 13)
+        s.t(18, y + 18, name + ("  •" if sel and unsaved else ""), 13)
         if ro:
             s.t(18 + len(name) * 7 + 6, y + 18, "(read-only)", 11, c["dim"])
         s.t(SIDE - 16, y + 18, str(cnt), 12, c["dim"], "end")
@@ -654,10 +647,13 @@ TOOLS = [
                  ("Missing Information", "Find contacts without a name or a way to reach them"),
                  ("Fill In Empty Names", "Name contacts that have none"),
                  ("Tidy Names", "Join every name into the Name field, or split it into parts"),
+                 ("Tidy Business and Job Names", "Put spaces between words written together, LikeThis"),
                  ("Capitalization", "Fix names in all capitals or all small letters"),
                  ("Country Codes", "Put a country code in front of numbers that have none"),
                  ("Simplify Numbers", "Strip spaces and punctuation from phone numbers"),
                  ("Search and Replace", "Replace a text in all contacts")]),
+    ("OVERVIEW", [("Number Types", "See which numbers are mobile, fixed or business lines"),
+                  ("Check on WhatsApp", "Open each number in WhatsApp and record the answer")]),
     ("MASS DELETE", [("Delete Contacts", "Delete the contacts you tick"),
                      ("Delete Data", "Delete one kind of data from the contacts you tick")]),
 ]
@@ -669,7 +665,7 @@ def toolbox():
     chrome(s, disabled_tools=True, open_ok=False)
     sidebar(s)
     x0, x1 = SIDE + 24, W - 24
-    y = work_area_header(s, "", "Toolbox", "Each tool shows what it would change before anything happens.")
+    y = work_area_header(s, "", "Toolbox", "Each cleaning tool shows what it would change before anything happens.")
     s.n(SIDE + 12, TOP + 16, 16)
     y -= 6
     for head, tools in TOOLS:
@@ -677,13 +673,17 @@ def toolbox():
         y += 20
         for i, (name, line) in enumerate(tools):
             if i % 2:
-                s.r(x0 - 6, y, x1 - x0 + 12, 26, c["stripe"], rx=4)
-            s.t(x0 + 4, y + 18, name, 13)
-            s.t(x0 + 190, y + 18, line, 13, c["dim"])
-            s.t(x1 - 6, y + 18, "›", 16, c["dim"], "end")
-            y += 26
+                s.r(x0 - 6, y, x1 - x0 + 12, 24, c["stripe"], rx=4)
+            s.t(x0 + 4, y + 17, name, 13)
+            if name == "Number Types":
+                s.n(x0 + 198, y + 12, 43)
+            if name == "Check on WhatsApp":
+                s.n(x0 + 198, y + 12, 46)
+            s.t(x0 + 214, y + 17, line, 13, c["dim"])
+            s.t(x1 - 6, y + 17, "›", 16, c["dim"], "end")
+            y += 24
         y += 4
-    s.n(x0 + 172, TOP + 112, 34)
+    s.n(x0 + 198, TOP + 112, 34)
     fy = H - STAT - 48
     s.l(SIDE, fy, W, fy)
     s.btns_right(x1, fy + 11, [("Close", {})])
@@ -724,6 +724,384 @@ def wizard_start():
     s.save("wizard-start.svg")
 
 
+# ---------- number types (invented names and numbers; counts in realistic proportions) ----------
+
+NT_BOOK = (("Phone.vcf", 612, True, False),)
+NT_TYPES = [("Mobile", 528, "Numbers in a range used only for mobile phones."),
+            ("Fixed Line", 28, "Numbers in a range used only for fixed lines."),
+            ("Fixed or Mobile", 16, "The US, Canada and a few more countries share one range for both, so it can't be told."),
+            ("Business Line", 2, "Toll-free, shared-cost, premium-rate and company-wide numbers."),
+            ("Internet", 5, "Numbers in a range used for calls over the internet (VoIP)."),
+            ("Other", 0, "Pager, voicemail and personal numbers."),
+            ("Unknown", 5, "Not a valid number in its country, or no country to read it by.")]
+# answers recorded per type: yes, no (the rest of the count is not checked); 37 in all
+NT_ANSWERS = {"Mobile": (31, 3), "Fixed Line": (1, 1), "Fixed or Mobile": (0, 1)}
+NT_ROW_ANSWERS = {"+506 8300 0101": "yes", "8300 0102": "yes", "+506 7000 0103": "yes", "+506 6000 0104": "no",
+                  "+506 8300 0105": "yes", "+506 8300 0106": "yes"}
+NT_MOBILE = [("Adriana Solano", "+506 8300 0101"), ("Alonso Brenes", "8300 0102"), ("Andrea Quirós", "+506 7000 0103"),
+             ("Beatriz Mora", "+506 6000 0104"), ("Bernal Ugalde", "+506 8300 0105"), ("Carla Esquivel and 1 other", "+506 8300 0106"),
+             ("Dana Müller", "+49 170 0000108"), ("Daniel Chaves", "8300-0107"), ("Elena Vargas", "+506 7000 0109"),
+             ("Esteban Rojas", "+506 8300 0110"), ("Fabiola Campos", "+506 6000 0111"), ("Gabriel Zúñiga", "+506 8300 0112"),
+             ("Gloria Araya", "+506 8300 0113"), ("Hugo Ledezma", "+506 7000 0114")]
+NT_BUSINESS = [("Banco Ejemplo", "+506 800 000 0101"), ("Seguros Ejemplo", "+1 800 555 0102")]
+
+
+def hover(s, x, y, lines):
+    w = max(text_w(t, 12) for t in lines) + 20
+    h = 12 + 17 * len(lines)
+    s.r(x, y, w, h, s.c["card"], s.c["line"], rx=6)
+    for i, t in enumerate(lines):
+        s.t(x + 10, y + 19 + i * 17, t, 12)
+
+
+def number_types(kind, rows, out, types=NT_TYPES, tip=None):
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, disabled_tools=True, open_ok=False, dup=0)
+    sidebar(s, books=NT_BOOK if rows else (("New.vcf", 3, True, False),), unsaved=False)
+    x0, x1 = SIDE + 24, W - 24
+    y = work_area_header(s, "", "Number Types", "The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", back="‹ Toolbox")
+    s.n(SIDE + 12, TOP + 16, 16)
+    # the limit, said plainly and always shown
+    s.t(x0, y + 4, "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", 13, c["dim"])
+    s.n(x0 + 560, y, 40)
+    y += 20
+    s.t(x0, y + 4, "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is.", 13, c["dim"])
+    s.n(x0 + 690, y, 52)
+    y += 20
+    if not rows:
+        s.t(SIDE + (W - SIDE) / 2, 400, "No phone numbers in this address book", 15, c["dim"], "middle")
+        s.n(SIDE + (W - SIDE) / 2 + 160, 395, 37)
+    else:
+        s.t(x0, y + 18, "Numbers without a country code are from", 13, c["text"])
+        bx = x0 + text_w("Numbers without a country code are from") + 22
+        s.btn(bx, y, "Costa Rica (+506)", w=210, chev=True)
+        s.n(bx + 224, y + 13, 38)
+        cx = s.btns_right(x1, y, [("Check on WhatsApp", {})])
+        s.n(cx - 14, y + 13, 46)
+    y += 42
+    fy = H - STAT - 48
+    if rows:
+        s.l(x0, y, x1, y)
+        # left: the types with their counts; right: the numbers of the chosen one
+        lw = 360
+        cols = (x0 + 178, x0 + 226, x0 + 264, x0 + lw - 24)
+        s.t(x0 + 6, y + 24, "TYPES", 11, c["dim"], bold=True)
+        s.n(x0 + 60, y + 20, 37)
+        s.t(cols[1] - 22, y + 14, "ON WHATSAPP", 10, c["dim"], bold=True)
+        s.n(x0 + lw - 34, y + 9, 47)
+        for cx, h in zip(cols, ("All", "Yes", "No", "Not Checked")):
+            s.t(cx, y + 30, h, 11, c["dim"], "end")
+        ty = y + 38
+        for name, cnt, _ in types:
+            if name == kind:
+                s.r(x0, ty, lw - 14, 28, c["sel"], rx=5)
+            col = c["text"] if cnt else c["dim"]
+            s.t(x0 + 12, ty + 19, name, 13, col)
+            yes, no = NT_ANSWERS.get(name, (0, 0))
+            for cx, v in zip(cols, (cnt, yes, no, cnt - yes - no)):
+                s.t(cx, ty + 19, str(v) if v or cx == cols[0] else "–", 13, c["dim"], "end")
+            ty += 30
+        s.l(x0 + lw, y, x0 + lw, fy)
+        rx = x0 + lw + 14
+        line = dict((n, l) for n, _, l in types)[kind]
+        s.t(rx + 6, y + 24, kind.upper(), 11, c["dim"], bold=True)
+        s.t(rx + 6, y + 44, line, 12, c["dim"])
+        s.n(min(rx + 22 + text_w(line, 12), x1 - 14), y + 48, 44)
+        s.btn(x1 - 160, y + 10, "Any answer", w=148, chev=True)
+        s.n(x1 - 172, y + 10, 48)
+        ry = y + 54
+        n = 0
+        for name, num in rows:
+            if ry + 30 > fy:
+                break
+            if n % 2:
+                s.r(rx, ry, x1 - rx - 12, 30, c["stripe"], rx=4)
+            if tip == n:
+                s.r(rx, ry, x1 - rx - 12, 30, c["btn"], rx=4)
+            s.t(rx + 6, ry + 20, name, 13)
+            s.t(rx + 230, ry + 20, num, 13, c["dim"])
+            ans = NT_ROW_ANSWERS.get(num)
+            s.t(rx + 400, ry + 20, {"yes": "on WhatsApp", "no": "not on WhatsApp"}.get(ans, ""), 12, c["dim"])
+            s.t(x1 - 22, ry + 20, "›", 16, c["dim"], "end")
+            ry += 30
+            n += 1
+        s.n(x1 - 50, y + 54 + 15, 39)
+        if n < dict((a, b) for a, b, _ in types)[kind]:
+            s.r(x1 - 6, y + 54, 4, 60, c["line"], rx=2)
+        if tip is not None:
+            hover(s, rx + 230, y + 54 + 30 * len(rows) + 8, ["Toll-free line, Costa Rica", "Saved in Banco Ejemplo as work", "Not checked on WhatsApp", "Click to go to the contact"])
+    s.r(SIDE + 1, fy, W - SIDE - 1, 48, c["bg"])
+    s.l(SIDE, fy, W, fy)
+    s.btn(x1 - 80, fy + 11, "Close", w=80)
+    s.n(x1 - 92, fy + 12, 20)
+    status(s, "612 contacts" if rows else "3 contacts", "")
+    s.save(out)
+
+
+def initials(name):
+    words = name.split()
+    return words[0][0] + (words[1][0] if len(words) > 1 else "")
+
+
+NT_LIST = [(initials(n), n.split(" and ")[0], p, "") for n, p in NT_MOBILE[4:]] + [
+    ("IC", "Ignacio Calvo", "+506 8300 0115", "ignacio@example.org"), ("LM", "Laura Monge", "8300 0116", ""),
+    ("ML", "Mario Lizano", "+506 8300 0130", "mario@example.org"), ("NS", "Natalia Segura", "+506 7000 0117", ""),
+    ("ÓB", "Óscar Blanco", "+506 8300 0118", "oscar@example.org"), ("PA", "Paula Alfaro", "+506 6000 0119", ""),
+    ("RC", "Roberto Coto", "+506 8300 0120", ""), ("TS", "Teresa Soto", "+506 2200 0140", "")]
+NT_FIXED = [(initials(n), n, p, e) for n, p, e in (
+    ("Bufete Cedros", "+506 2200 0151", ""), ("Clínica Ejemplo", "+506 2200 0152", "citas@example.org"),
+    ("Doña Sonia", "2200 0153", ""), ("Ebais Ejemplo", "+506 2200 0154", ""), ("Familia Mora", "+506 2200 0155", ""),
+    ("Hotel Ejemplo", "+506 2200 0156", "hotel@example.org"), ("Librería Ejemplo", "2200-0157", ""),
+    ("Mario Lizano", "+506 8300 0130", "mario@example.org"), ("Mecánica Ejemplo", "+506 2200 0158", ""),
+    ("Óptica Ejemplo", "+506 2200 0159", ""), ("Panadería Ejemplo", "+506 2200 0160", ""),
+    ("Rosa Méndez", "+506 2200 0161", ""), ("Salón Ejemplo", "2200 0162", ""), ("Teresa Soto", "+506 2200 0140", ""),
+    ("Veterinaria Ejemplo", "+506 2200 0163", ""), ("Zapatería Ejemplo", "+506 2200 0164", ""))]
+
+
+# one contact's numbers, the same in every picture: label, number, type (none where the label says it), small line, answer, date
+NT_MARIO = [("mobile", "+506 8300 0130", "", "", "yes", "2026-11-30"),
+            ("home", "+506 2200 0131", "fixed line", "", "no", "2026-11-30"),
+            ("work", "+506 8300 0132", "mobile", "also in Ana Lizano", "yes", "2026-10-02"),
+            ("work", "8300 0135", "mobile", "opens +506 8300 0135", "", ""),
+            ("other", "+1 212 555 0134", "fixed or mobile", "", "", "")]
+
+
+def number_details():
+    """The details pane with each number's type."""
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, dup=0)
+    sidebar(s, books=NT_BOOK, unsaved=False)
+    lx, lw = SIDE, 560
+    contact_list(s, lx, TOP, lw, H - TOP - STAT, rows=NT_LIST,
+                 selected=12)
+    x = lx + lw
+    s.l(x, TOP, x, H - STAT)
+    s.btn(W - 150, TOP + 14, "Edit", w=60)
+    s.btn(W - 82, TOP + 14, "Delete", w=66, danger=True)
+    s.avatar(x + 52, TOP + 80, 34, "ML")
+    s.n(x + 90, TOP + 54, 10)
+    s.t(x + 100, TOP + 78, "Mario Lizano", 22)
+    s.t(x + 100, TOP + 100, "Ventas, Ferretería Ejemplo", 13, c["dim"])
+    yy = TOP + 145
+    s.t(x + 18, yy, "PHONES", 11, c["dim"], bold=True)
+    s.n(x + 86, yy - 4, 41)
+    yy += 22
+    ph = [(m[0], m[1], m[2]) for m in NT_MARIO]
+    wa = [{"yes": "on WhatsApp", "no": "not on WhatsApp"}.get(m[4], "") for m in NT_MARIO]
+    s.n(W - 60, yy - 26, 49)
+    s.n(W - 24, yy - 26, 63)
+    for i, (k, v, typ) in enumerate(ph):
+        s.t(x + 100, yy, k, 13, c["dim"], "end")
+        s.t(x + 112, yy, v, 13)
+        s.btn(W - 34, yy - 14, "−", w=20, h=18)
+        s.t(W - 42, yy, " · ".join(z for z in (typ, wa[i]) if z), 11, c["dim"], "end")
+        yy += 22
+    s.l(x + 112, yy - 5 * 22 + 27, x + 206, yy - 5 * 22 + 27, c["dim"])     # the number under the pointer
+    hover(s, x + 112, yy - 6, ["Fixed line, Costa Rica", "Not on WhatsApp, recorded 2026-11-30", "That is no proof that the number is dead"])
+    yy += 84
+    for head, rows in (("E-MAILS", [("work", "mario@example.org")]), ("OTHER", [("groups", "Proveedores")])):
+        s.t(x + 18, yy, head, 11, c["dim"], bold=True)
+        yy += 22
+        for k, v in rows:
+            s.t(x + 100, yy, k, 13, c["dim"], "end")
+            s.t(x + 112, yy, v, 13)
+            yy += 22
+        yy += 12
+    status(s, "612 contacts", "")
+    s.save("number-types-details.svg")
+
+
+def number_filter(kind="Number type", chosen=1, rows=NT_FIXED, found=26, ref=42, out="number-types-filter.svg", vals=(
+        "a mobile number", "a fixed line", "a fixed or mobile number", "a business line", "an internet number",
+        "another kind of number", "an unknown number")):
+    """The filter bar with a filter by number type or WhatsApp answer, its value list open."""
+    s = S(LIGHT)
+    c = s.c
+    chrome(s, filter_count=1, dup=0)
+    sidebar(s, books=NT_BOOK, unsaved=False)
+    x, w = SIDE, W - SIDE
+    s.r(x, TOP, w, 84, c["card"])
+    s.l(x, TOP + 84, x + w, TOP + 84)
+    y = TOP + 12
+    xx = s.btn(x + 14, y, kind, w=140, chev=True) + 8
+    xx = s.btn(xx, y, "Has", w=170, chev=True) + 8
+    vx = xx
+    s.btn(xx, y, vals[chosen], w=260, chev=True)
+    s.btn(xx + 268, y, "−", w=30)
+    s.n(xx + 316, y + 13, ref)
+    xx = s.btn(x + 14, y + 38, "Add Filter") + 8
+    s.btn(xx, y + 38, "Clear Filters")
+    s.btn(x + w - 80, y + 38, "Done", w=66)
+    contact_list(s, x, TOP + 85, 600, H - TOP - STAT - 85, rows=rows, selected=-1)
+    s.l(x + 600, TOP + 85, x + 600, H - STAT)
+    s.t(x + 600 + (w - 600) / 2, 560, "No contact selected", 15, c["dim"], "middle")
+    # the open value list, the same words in the same order as the view
+    s.r(vx, y + 30, 260, 12 + 28 * len(vals), c["bg"], c["line"], rx=6)
+    for i, v in enumerate(vals):
+        yy = y + 36 + i * 28
+        if i == chosen:
+            s.r(vx + 5, yy, 250, 28, c["sel"], rx=4)
+        s.t(vx + 14, yy + 19, v, 13)
+    status(s, f"{found} of 612 contacts", "")
+    s.save(out)
+
+
+# ---------- checking numbers on WhatsApp ----------
+
+NT_NOT_ON = [(initials(n), n, p, "") for n, p in (
+    ("Beatriz Mora", "+506 6000 0104"), ("Jorge Salas", "+506 7000 0121"), ("Mario Lizano", "+506 8300 0130"),
+    ("Nora Pine", "+1 212 555 0136"), ("Víctor Arce", "+506 6000 0123"))]
+
+
+def answer(s, x, y, ans):
+    """Yes and No; neither chosen means not checked."""
+    for lab in ("Yes", "No"):
+        s.btn(x, y, lab, w=50, primary=lab.lower() == ans)
+        x += 52
+    return x
+
+
+def whatsapp_check(out, state="main", small=False):
+    global W, H
+    full = W, H
+    if small:
+        W, H = 860, TB + 440          # the smallest window; the title bar is the system's and comes on top of the 440
+    s = S(LIGHT, W, H)
+    c = s.c
+    done, gone, tel, nocode = state == "done", state == "delete", state == "telegram", state == "country"
+    chrome(s, disabled_tools=True, open_ok=False, dup=0)
+    sidebar(s, books=NT_BOOK, unsaved=False)
+    if gone:
+        sidebar(s, books=NT_BOOK, unsaved=True)
+    x0, x1 = SIDE + (12 if small else 24), W - (12 if small else 24)
+    n, total = (579, 584) if done else (36, 583) if gone else (37, 584)
+    unopen = 24 if nocode else 5
+    country = "Choose a country" if nocode else "Costa Rica (+506)"
+    count = "4 numbers, 2 checked" if gone else "5 numbers, 3 checked"
+    back = "‹ Toolbox" if tel else "‹ Number Types"
+    if small:
+        bx = s.btn(x0, TOP + 8, back)
+        s.t(bx + 12, TOP + 27, "Check on WhatsApp", 16)
+        s.t(x1, TOP + 26, f"{n} of {total} numbers checked", 13, c["text"], "end")
+        s.n(x1 - 198, TOP + 21, 51)
+        s.t(x0, TOP + 54, "No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.", 13, c["dim"])
+        s.n(x1 - 8, TOP + 50, 52)
+        s.l(x0, TOP + 66, x1, TOP + 66)
+        s.t(x0, TOP + 90, "Mario Lizano", 16)
+        s.t(x0 + 108, TOP + 90, count, 12, c["dim"])
+        s.n(x0 + 244, TOP + 85, 53)
+        s.t(x1 - 198, TOP + 90, "No code:", 12, c["dim"], "end")
+        s.btn(x1 - 190, TOP + 72, country, w=190, chev=True)
+        s.n(x1 - 262, TOP + 85, 38)
+        y = TOP + 104
+    else:
+        y = work_area_header(s, "", "Check on WhatsApp", "You open a number in WhatsApp and record what it shows. The app itself asks WhatsApp nothing.", back=back)
+        s.n(SIDE + 12, TOP + 16, 16)
+        s.t(x1, TOP + 36, f"{n} of {total} numbers checked", 13, c["text"], "end")
+        s.r(x1 - 200, TOP + 46, 200, 6, c["btn"], rx=3)
+        s.r(x1 - 200, TOP + 46, 200 * n / total, 6, c["acc"], rx=3)
+        s.t(x1, TOP + 70, f"{unopen} can't be opened", 12, c["dim"], "end")
+        s.n(x1 - 214, TOP + 49, 51)
+        # the limits, always in sight
+        s.t(x0, y + 4, "No is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp.", 13, c["dim"])
+        s.t(x0, y + 24, "Yes shows that the number is in use, not whose it is.", 13, c["dim"])
+        s.n(x0 + 650, y, 52)
+        y += 38
+        s.t(x0, y + 18, "Numbers without a country code are from", 13)
+        bx = x0 + text_w("Numbers without a country code are from") + 22
+        s.btn(bx, y, country, w=210, chev=True)
+        s.n(bx + 224, y + 13, 38)
+        y += 40
+        s.l(x0, y, x1, y)
+        if not done:
+            s.avatar(x0 + 24, y + 34, 22, "ML")
+            s.t(x0 + 58, y + 32, "Mario Lizano", 18)
+            s.t(x0 + 58, y + 52, "Ventas, Ferretería Ejemplo", 12, c["dim"])
+            s.t(x1, y + 32, count, 12, c["dim"], "end")
+            s.n(x0 + 190, y + 26, 53)
+        y += 66
+    fy = H - STAT - (44 if small else 48)
+    bottom = fy - (0 if small else 32)                     # the keys line
+    line_y = bottom - 36                                   # the Deleted line, outside the scrolling rows
+    rows_end = line_y if gone else bottom
+    if done:
+        mid = SIDE + (W - SIDE) / 2
+        s.t(mid, 420, "Nothing left to check", 20, anchor="middle")
+        s.t(mid, 446, "534 on WhatsApp, 45 not, 5 that can't be opened", 13, c["dim"], "middle")
+    else:
+        rows = list(NT_MARIO)
+        cur = 4 if nocode else 3
+        if gone:
+            del rows[1]
+            cur = 2
+        step = 76 if tel else 46
+        if tel:
+            rows_end -= 24
+        # x of the buttons and of what follows them
+        ox, ax0 = (x0 + 196, x0 + 354) if small else (x0 + 290, x0 + 456)
+        for i, (lab, num, typ, sub, ans, date) in enumerate(rows):
+            ry = y + i * step
+            if ry + step > rows_end:
+                break
+            if i == cur:
+                s.r(x0 - 6, ry, x1 - x0 + 12, step - 2, c["sel"], rx=5)
+                s.o[-1] = s.o[-1].replace("/>", ' fill-opacity="0.25"/>')
+                s.r(x0 - 6, ry, 3, step - 2, c["acc"])
+            elif i % 2:
+                s.r(x0 - 6, ry, x1 - x0 + 12, step - 2, c["stripe"], rx=5)
+            why = nocode and not num.startswith("+")
+            if why:
+                sub, typ = "", "unknown type"
+            s.t(x0 + 48, ry + (20 if sub else 27), lab, 13, c["dim"], "end")
+            s.t(x0 + 58, ry + (20 if sub else 27), num, 13)
+            if sub:
+                s.t(x0 + 58, ry + 36, sub, 11, c["dim"])
+            if not small:
+                s.t(x0 + 190, ry + (20 if sub else 27), typ, 12, c["dim"])
+            s.btn(x1 - 26, ry + 9, "−", w=26)
+            if why:
+                s.t(ox, ry + 27, "No country code: choose a country above to open it", 12)
+                s.n(ox + 320, ry + 22, 57)
+                continue
+            for k, svc in enumerate(("WhatsApp", "Telegram")[:2 if tel else 1]):
+                by = ry + 9 + k * 32
+                s.btn(ox, by, f"Open in {svc}", w=150)
+                ax = answer(s, ax0, by, ans if k == 0 else "")
+                s.t(ax + 14, by + 17, date if k == 0 and not small else "", 12, c["dim"])
+        s.n(ox, y + 6, 54)
+        s.n(ax0, y + 6, 55)
+        s.n(x1 - 26, y + 6, 56)
+        if tel or y + len(rows) * step > rows_end:
+            s.r(x1 + 4, y + 4, 4, 60, c["line"], rx=2)
+        if gone:
+            s.l(x0, line_y, x1, line_y)
+            s.t(x0 + (14 if small else 58), line_y + 23, "Deleted +506 2200 0131", 13, c["dim"])
+            s.btn(ox if small else x0 + 290, line_y + 5, "Put Back")
+            s.n((ox if small else x0 + 290) + btn_w("Put Back") + 16, line_y + 18, 56)
+        if tel:
+            s.n(x0 + 274, y + 54, 59)
+            s.t(x0, rows_end + 14, "Sketch only, not decided: a second service takes a second line in each number's row; nothing else moves.", 13, c["note"], italic=True)
+    if not small and not done:
+        kx = x0
+        for k, lab in (("↑ ↓", "number"), ("O", "open"), ("Y", "yes"), ("N", "no"), ("C", "take back"), ("←", "previous"), ("→", "next unchecked")):
+            s.t(kx, fy - 12, k, 12, c["text"], bold=True)
+            kx += text_w(k, 12) + 8
+            s.t(kx, fy - 12, lab, 12, c["dim"])
+            kx += text_w(lab, 12) + 18
+        s.n(x0 + 620, fy - 16, 58)
+    s.l(SIDE, fy, W, fy)
+    by = fy + (9 if small else 11)
+    s.btn(x0, by, "Undo")
+    s.n(x0 + btn_w("Undo") + 14, by + 13, 60)
+    bx = s.btns_right(x1, by, [("Close", {}), ("‹ Previous", {}), ("Next Unchecked ›", {"disabled": done})])
+    s.n(bx - 14, by + 13, 61)
+    status(s, "612 contacts, unsaved changes" if gone else "612 contacts", "Recorded: +506 8300 0132 is on WhatsApp." if state == "main" else "")
+    s.save(out)
+    W, H = full
+
+
 main_window(LIGHT, "main-light.svg")
 main_window(DARK, "main-dark.svg")
 empty_window()
@@ -736,3 +1114,17 @@ wizard_preview()
 wizard_summary()
 editor()
 copy_to()
+number_types("Mobile", NT_MOBILE, "number-types.svg")
+number_types("Business Line", NT_BUSINESS, "number-types-business.svg", tip=0)
+number_types("Mobile", [], "number-types-empty.svg")
+number_details()
+number_filter()
+number_filter("WhatsApp", 1, NT_NOT_ON, 5, 50, "number-types-filter-whatsapp.svg",
+              ("a number on WhatsApp", "a number not on WhatsApp", "a number not checked"))
+whatsapp_check("number-types-check.svg")
+whatsapp_check("number-types-check-country.svg", state="country")
+whatsapp_check("number-types-check-delete.svg", state="delete")
+whatsapp_check("number-types-check-done.svg", state="done")
+whatsapp_check("number-types-check-small.svg", small=True)
+whatsapp_check("number-types-check-small-delete.svg", state="delete", small=True)
+whatsapp_check("number-types-check-telegram.svg", state="telegram")

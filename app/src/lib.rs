@@ -3,9 +3,11 @@
 pub mod accounts;
 pub mod osaccounts;
 pub mod bulk;
+pub mod crash;
 pub mod editor;
 #[cfg(target_os = "linux")]
 pub mod keep_on_top;
+pub mod numbers;
 pub mod theme;
 pub mod toolbox;
 pub mod ui;

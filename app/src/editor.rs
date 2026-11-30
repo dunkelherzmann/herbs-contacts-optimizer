@@ -55,7 +55,7 @@ impl Editor {
         let closed = pane(ui, "editor", |ui| {
             // In the contact's panel: the title with Cancel and Save Contact, then the form, which scrolls.
             ui.horizontal(|ui| {
-                ui.label(RichText::new(if self.index.is_some() { "Edit Contact" } else { "New Contact" }).size(17.0).strong());
+                ui.label(RichText::new(if self.index.is_some() { "Edit Contact" } else { "New Contact" }).size(17.0).variation("wght", 600.0).strong());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     save = crate::toolbox::primary(ui, true, "Save Contact").on_hover_text("Keep these changes in the address book").clicked();
                     cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Drop these changes (Esc)").clicked();
@@ -222,16 +222,21 @@ const KIND_WIDTH: f32 = 96.0;
 
 /// The contact's picture in a circle, or a circle with its initials when it has none.
 fn avatar(ui: &mut egui::Ui, state: &mut AppState, c: &Contact) {
-    let size = egui::vec2(PICTURE, PICTURE);
+    circle(ui, state, c, PICTURE);
+}
+
+/// The contact's round picture, or its initials, this wide.
+pub(crate) fn circle(ui: &mut egui::Ui, state: &AppState, c: &Contact, across: f32) {
+    let size = egui::vec2(across, across);
     if let Some(texture) = c.photo.as_ref().and_then(|photo| state.picture(ui.ctx(), photo)) {
-        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(PICTURE / 2.0).alt_text("The contact's picture"));
+        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(across / 2.0).alt_text("The contact's picture"));
         return;
     }
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "The contact's picture"));
     let palette = crate::theme::of(ui);
-    ui.painter().circle_filled(rect.center(), PICTURE / 2.0, palette.capsule);
-    let font = egui::FontId::proportional(PICTURE * 0.4);
+    ui.painter().circle_filled(rect.center(), across / 2.0, palette.capsule);
+    let font = egui::FontId::proportional(across * 0.4);
     ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, initials(c), font, palette.secondary);
 }
 

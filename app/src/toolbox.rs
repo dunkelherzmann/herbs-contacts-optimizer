@@ -211,7 +211,7 @@ fn reach(c: &Contact) -> String {
     values.join(", ")
 }
 
-fn shown_name(c: &Contact) -> String {
+pub(crate) fn shown_name(c: &Contact) -> String {
     let name = c.name();
     if name.is_empty() {
         "(no name)".to_string()
@@ -544,7 +544,7 @@ impl Step {
                 back = ui.add(Button::new("‹ Toolbox")).on_hover_text("Back to the list of tools").clicked();
                 ui.add_space(4.0);
             }
-            ui.label(RichText::new(self.kind.title()).size(17.0).strong());
+            ui.label(RichText::new(self.kind.title()).size(17.0).variation("wght", 600.0).strong());
             let description = if self.kind == Kind::Merging && self.one_at_a_time {
                 "Ticked contacts of a set become one: the one marked Into keeps its data and gains what the others have."
             } else {
@@ -819,7 +819,7 @@ impl Step {
             footer(ui, |ui| {
                 if ticks {
                     let action = if self.kind.deletes() && self.ready() {
-                    ui.add(Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger).min_size(BUTTON))
+                    ui.add(Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger_fill).min_size(BUTTON))
                 } else {
                     primary(ui, self.ready(), &self.button())
                 };
@@ -1113,7 +1113,7 @@ impl Wizard {
         let closed = pane(ui, "summary", |ui| {
             progress(ui, Some(self.kinds.len()), self.kinds.len());
             ui.add_space(8.0);
-            ui.label(RichText::new("Summary").size(17.0).strong());
+            ui.label(RichText::new("Summary").size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new(format!("{} before, {} now. The file changes only when you save.", count(self.before.len(), "contact"), book.contacts.len())).weak());
             ui.add_space(8.0);
             list(ui, self.results.len().max(1) as f32 * 32.0 + 4.0, |ui| {
@@ -1154,7 +1154,7 @@ pub fn choose_steps(mut steps: Vec<(Kind, bool)>, ui: &mut egui::Ui, state: &mut
     let closed = pane(ui, "wizard", |ui| {
         progress(ui, None, steps.iter().filter(|(_, ticked)| *ticked).count());
         ui.add_space(8.0);
-        ui.label(RichText::new("Optimization Wizard").size(17.0).strong());
+        ui.label(RichText::new("Optimization Wizard").size(17.0).variation("wght", 600.0).strong());
         ui.label(RichText::new("The wizard goes through the steps you tick, one after another. Each step shows what it would change, and you can undo the whole run at the end.").weak());
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -1207,7 +1207,7 @@ pub fn choose_steps(mut steps: Vec<(Kind, bool)>, ui: &mut egui::Ui, state: &mut
 }
 
 /// The height of a row in the Toolbox and in the wizard's list of steps.
-const ROW: f32 = 28.0;
+const ROW: f32 = 26.0;
 
 /// The height of a row in the list of a set to merge, with room for its buttons.
 const SET_ROW: f32 = 32.0;
@@ -1224,9 +1224,9 @@ pub(crate) fn group_header(ui: &mut egui::Ui, title: &str) -> egui::Response {
 }
 
 /// One tool in the Toolbox: its name, a line about it and "›"; the whole row opens it.
-fn tool_row(ui: &mut egui::Ui, kind: Kind, band: bool) -> egui::Response {
+fn tool_row(ui: &mut egui::Ui, title: &str, short: &str, band: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ROW), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, kind.title()));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
     let visuals = ui.visuals();
     if response.hovered() {
         ui.painter().rect_filled(rect, 6.0, visuals.widgets.hovered.weak_bg_fill);
@@ -1237,24 +1237,24 @@ fn tool_row(ui: &mut egui::Ui, kind: Kind, band: bool) -> egui::Response {
     let body = egui::TextStyle::Body.resolve(ui.style());
     let y = rect.center().y;
     // The name in a column of its own, its line beside it, "›" at the right end.
-    ui.painter().text(egui::pos2(rect.left() + 10.0, y), egui::Align2::LEFT_CENTER, kind.title(), body.clone(), text);
-    let line = ui.painter().layout_no_wrap(kind.short().to_string(), body.clone(), weak);
+    ui.painter().text(egui::pos2(rect.left() + 10.0, y), egui::Align2::LEFT_CENTER, title, body.clone(), text);
+    let line = ui.painter().layout_no_wrap(short.to_string(), body.clone(), weak);
     let room = rect.right() - 36.0 - (rect.left() + NAME_COLUMN);
     if line.size().x <= room {
         ui.painter().galley(egui::pos2(rect.left() + NAME_COLUMN, y - line.size().y / 2.0), line, weak);
     }
     ui.painter().text(egui::pos2(rect.right() - 12.0, y), egui::Align2::RIGHT_CENTER, "›", body, weak);
-    response.on_hover_text(kind.short())
+    response.on_hover_text(short)
 }
 
 /// The room a work view's footer takes at the foot of the main area.
-const FOOTER: f32 = 52.0;
+pub(crate) const FOOTER: f32 = 52.0;
 
 /// The size of every button in a work view: the footer's, and the Select All row's above a list.
 pub(crate) const BUTTON: egui::Vec2 = egui::vec2(80.0, 26.0);
 
 /// A button of the standard work-view size.
-fn button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
+pub(crate) fn button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
     ui.add(Button::new(text).min_size(BUTTON))
 }
 
@@ -1276,7 +1276,7 @@ fn delete_button(ui: &mut egui::Ui) -> egui::Response {
 
 /// A work view's footer: a band across the whole main area at its foot, the same height in every
 /// view, with a line along its top and the buttons in a row in its middle (laid out right to left).
-fn footer(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+pub(crate) fn footer(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     // The main area's own edges (the panel's clip), not the margin its content keeps.
     let (area, inner) = (ui.clip_rect(), ui.max_rect());
     let top = inner.bottom() - FOOTER;
@@ -1317,21 +1317,34 @@ fn progress(ui: &mut egui::Ui, at: Option<usize>, total: usize) {
 /// The list of tools; returns the dialog to show next.
 pub fn menu(ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
     let mut picked = None;
+    let mut view = None;
     let mut close = false;
     let closed = pane(ui, "toolbox", |ui| {
-        ui.label(RichText::new("Toolbox").size(17.0).strong());
-        ui.label(RichText::new("Each tool shows what it would change before anything happens.").weak());
+        ui.label(RichText::new("Toolbox").size(17.0).variation("wght", 600.0).strong());
+        ui.label(RichText::new("Each cleaning tool shows what it would change before anything happens.").weak());
         ui.add_space(4.0);
         // The tools fill the main area above the footer; the list scrolls when the window is short.
         list(ui, (ui.available_height() - FOOTER).max(160.0), |ui| {
             // Rows touch, as in a list, so every tool fits in an ordinary window.
             ui.spacing_mut().item_spacing.y = 0.0;
-            for (title, kinds) in GROUPS {
-                ui.add_space(10.0);
+            for (at, (title, kinds)) in GROUPS.into_iter().enumerate() {
+                // What only looks and records stands above what deletes.
+                if at + 1 == GROUPS.len() {
+                    ui.add_space(6.0);
+                    group_header(ui, "OVERVIEW");
+                    ui.add_space(2.0);
+                    if tool_row(ui, "Number Types", "See which numbers are mobile, fixed or business lines", false).clicked() {
+                        view = Some(false);
+                    }
+                    if tool_row(ui, "Check on WhatsApp", "Open each number in WhatsApp and record the answer", true).clicked() {
+                        view = Some(true);
+                    }
+                }
+                ui.add_space(6.0);
                 group_header(ui, title);
                 ui.add_space(2.0);
                 for (n, &kind) in kinds.iter().enumerate() {
-                    if tool_row(ui, kind, n % 2 == 1).clicked() {
+                    if tool_row(ui, kind.title(), kind.short(), n % 2 == 1).clicked() {
                         picked = Some(kind);
                     }
                 }
@@ -1341,6 +1354,11 @@ pub fn menu(ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
             close = button(ui, "Close").on_hover_text("Close the Toolbox (Esc)").clicked();
         });
     });
+    match view {
+        Some(true) => return crate::numbers::CheckView::open(state, crate::numbers::From::Toolbox),
+        Some(false) => return crate::numbers::TypesView::open(state),
+        None => {}
+    }
     match picked {
         Some(Kind::Duplicates) => state.duplicates_dialog(),
         Some(kind) => match state.books.get(state.current) {

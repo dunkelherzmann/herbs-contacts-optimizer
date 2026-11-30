@@ -84,7 +84,7 @@ impl AppState {
             if resting {
                 ui.disable();
             }
-            ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).strong());
+            ui.label(RichText::new(format!("Edit {}", count(ticked, "Contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.label(RichText::new("What you fill in goes to every ticked contact. Fields left empty stay as each contact has them.").weak());
             section(ui, "ORGANIZATION");
             field(ui, "Company", &mut form.company, "Replaces the company of every ticked contact");
@@ -130,14 +130,14 @@ impl AppState {
         let ticked = self.checked.len();
         let (mut delete, mut close) = (false, false);
         close |= modal(ui, "delete-ticked", 400.0, |ui| {
-            ui.label(RichText::new(format!("Delete the {}?", count(ticked, "ticked contact"))).size(17.0).strong());
+            ui.label(RichText::new(format!("Delete the {}?", count(ticked, "ticked contact"))).size(17.0).variation("wght", 600.0).strong());
             ui.add_space(4.0);
             ui.label("They are taken out of this address book. The file changes only when you save.");
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let size = egui::vec2(80.0, 26.0);
                 let label = RichText::new(format!("Delete {}", count(ticked, "Contact"))).color(Color32::WHITE);
-                delete = ui.add(Button::new(label).fill(crate::theme::of(ui).danger).min_size(size)).on_hover_text("Delete the ticked contacts").clicked();
+                delete = ui.add(Button::new(label).fill(crate::theme::of(ui).danger_fill).min_size(size)).on_hover_text("Delete the ticked contacts").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(size)).on_hover_text("Keep them (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
             });

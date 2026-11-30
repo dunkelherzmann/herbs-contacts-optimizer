@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="0" y="0" width="1200" height="28" rx="0" fill="#e4e4e4"/>
+<circle cx="16" cy="14.0" r="6" fill="#ff5f57"/>
+<circle cx="36" cy="14.0" r="6" fill="#febc2e"/>
+<circle cx="56" cy="14.0" r="6" fill="#28c840"/>
+<text x="600.0" y="19" font-size="13" fill="#222" text-anchor="middle" font-weight="600">Herb's Contacts Optimizer</text>
+<circle cx="705.0" cy="14" r="9" fill="#e07b00"/>
+<text x="705.0" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<line x1="0" y1="28" x2="1200" y2="28" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="0" y="28" width="1200" height="52" rx="0" fill="#f3f3f3"/>
+<rect x="12" y="41" width="180" height="26" rx="5" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<text x="20" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="start">Search</text>
+<rect x="200" y="41" width="96" height="26" rx="6" fill="#4a6fa5"/>
+<text x="248.0" y="58.5" font-size="13" fill="#fff" text-anchor="middle">Filter (1)</text>
+<circle cx="296" cy="35" r="9" fill="#e07b00"/>
+<text x="296" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<rect x="525.3" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="554.0999999999999" y="58.5" font-size="13" fill="#222" text-anchor="middle">Open</text>
+<rect x="588.9" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="617.6999999999999" y="58.5" font-size="13" fill="#222" text-anchor="middle">Save</text>
+<rect x="652.5" y="41" width="65.4" height="26" rx="6" fill="#dedede"/>
+<text x="685.2" y="58.5" font-size="13" fill="#222" text-anchor="middle">Export</text>
+<rect x="723.9" y="41" width="120.70000000000002" height="26" rx="6" fill="#dedede"/>
+<text x="784.25" y="58.5" font-size="13" fill="#222" text-anchor="middle">Find Duplicates</text>
+<rect x="850.6" y="41" width="67.39999999999999" height="26" rx="6" fill="#dedede"/>
+<text x="884.3000000000001" y="58.5" font-size="13" fill="#222" text-anchor="middle">Wizard</text>
+<rect x="924.0" y="41" width="75.5" height="26" rx="6" fill="#dedede"/>
+<text x="961.75" y="58.5" font-size="13" fill="#222" text-anchor="middle">Toolbox</text>
+<rect x="1005.5" y="41" width="102.5" height="26" rx="6" fill="#dedede"/>
+<text x="1056.75" y="58.5" font-size="13" fill="#222" text-anchor="middle">New Contact</text>
+<circle cx="525.3" cy="35" r="9" fill="#e07b00"/>
+<text x="525.3" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<circle cx="784.25" cy="35" r="9" fill="#e07b00"/>
+<text x="784.25" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<rect x="1114" y="41" width="34" height="26" rx="6" fill="#dedede"/>
+<circle cx="1131" cy="51" r="4" fill="#222"/>
+<line x1="1131" y1="55" x2="1131" y2="62" stroke="#222" stroke-width="2"/>
+<circle cx="1116" cy="35" r="9" fill="#e07b00"/>
+<text x="1116" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
+<rect x="1154" y="41" width="34" height="26" rx="6" fill="#dedede"/>
+<line x1="1164" y1="49" x2="1178" y2="49" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="54" x2="1178" y2="54" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="59" x2="1178" y2="59" stroke="#222" stroke-width="2"/>
+<circle cx="1184" cy="35" r="9" fill="#e07b00"/>
+<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
+<line x1="0" y1="80" x2="1200" y2="80" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="0" y="80" width="210" height="674" rx="0" fill="#ececec"/>
+<line x1="210" y1="80" x2="210" y2="754" stroke="#c8c8c8" stroke-width="1"/>
+<text x="14" y="104" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">ADDRESS BOOKS</text>
+<circle cx="192" cy="100" r="9" fill="#e07b00"/>
+<text x="192" y="104" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">6</text>
+<rect x="6" y="116" width="198" height="26" rx="5" fill="#9fb6d6"/>
+<text x="18" y="134" font-size="13" fill="#222" text-anchor="start">Phone.vcf</text>
+<text x="194" y="134" font-size="12" fill="#7a7a7a" text-anchor="end">612</text>
+<text x="18" y="166" font-size="13" fill="#4a6fa5" text-anchor="start">Open a file…</text>
+<rect x="12" y="714" width="186" height="26" rx="6" fill="#dedede"/>
+<text x="105.0" y="731.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Merge Address Books</text>
+<rect x="210" y="80" width="990" height="84" rx="0" fill="#f7f7f7"/>
+<line x1="210" y1="164" x2="1200" y2="164" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="224" y="92" width="140" height="26" rx="6" fill="#dedede"/>
+<text x="288.0" y="109.5" font-size="13" fill="#222" text-anchor="middle">Number type</text>
+<text x="351" y="109.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
+<rect x="372" y="92" width="170" height="26" rx="6" fill="#dedede"/>
+<text x="451.0" y="109.5" font-size="13" fill="#222" text-anchor="middle">Has</text>
+<text x="529" y="109.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
+<rect x="550" y="92" width="260" height="26" rx="6" fill="#dedede"/>
+<text x="674.0" y="109.5" font-size="13" fill="#222" text-anchor="middle">a fixed line</text>
+<text x="797" y="109.0" font-size="12" fill="#222" text-anchor="middle">▾</text>
+<rect x="818" y="92" width="30" height="26" rx="6" fill="#dedede"/>
+<text x="833.0" y="109.5" font-size="13" fill="#222" text-anchor="middle">−</text>
+<circle cx="866" cy="105" r="9" fill="#e07b00"/>
+<text x="866" y="109" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">42</text>
+<rect x="224" y="130" width="85.69999999999999" height="26" rx="6" fill="#dedede"/>
+<text x="266.85" y="147.5" font-size="13" fill="#222" text-anchor="middle">Add Filter</text>
+<rect x="317.7" y="130" width="100.5" height="26" rx="6" fill="#dedede"/>
+<text x="367.95" y="147.5" font-size="13" fill="#222" text-anchor="middle">Clear Filters</text>
+<rect x="1120" y="130" width="66" height="26" rx="6" fill="#dedede"/>
+<text x="1153.0" y="147.5" font-size="13" fill="#222" text-anchor="middle">Done</text>
+<rect x="222" y="174" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<text x="284" y="186" font-size="12" fill="#7a7a7a" text-anchor="start">Name ▲</text>
+<text x="494" y="186" font-size="12" fill="#7a7a7a" text-anchor="start">Phone</text>
+<text x="641" y="186" font-size="12" fill="#7a7a7a" text-anchor="start">E-mail</text>
+<circle cx="260" cy="181" r="9" fill="#e07b00"/>
+<text x="260" y="185" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">7</text>
+<line x1="210" y1="197" x2="810" y2="197" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="222" y="209" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="216" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="220.2" font-size="10" fill="#7a7a7a" text-anchor="middle">BC</text>
+<text x="284" y="221" font-size="13" fill="#222" text-anchor="start">Bufete Cedros</text>
+<text x="494" y="221" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0151</text>
+<text x="641" y="221" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="234" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="245" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="252" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="256.2" font-size="10" fill="#7a7a7a" text-anchor="middle">CE</text>
+<text x="284" y="257" font-size="13" fill="#222" text-anchor="start">Clínica Ejemplo</text>
+<text x="494" y="257" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0152</text>
+<text x="641" y="257" font-size="13" fill="#7a7a7a" text-anchor="start">citas@example.org</text>
+<rect x="222" y="281" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="288" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="292.2" font-size="10" fill="#7a7a7a" text-anchor="middle">DS</text>
+<text x="284" y="293" font-size="13" fill="#222" text-anchor="start">Doña Sonia</text>
+<text x="494" y="293" font-size="13" fill="#7a7a7a" text-anchor="start">2200 0153</text>
+<text x="641" y="293" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="306" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="317" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="324" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="328.2" font-size="10" fill="#7a7a7a" text-anchor="middle">EE</text>
+<text x="284" y="329" font-size="13" fill="#222" text-anchor="start">Ebais Ejemplo</text>
+<text x="494" y="329" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0154</text>
+<text x="641" y="329" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="222" y="353" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="360" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="364.2" font-size="10" fill="#7a7a7a" text-anchor="middle">FM</text>
+<text x="284" y="365" font-size="13" fill="#222" text-anchor="start">Familia Mora</text>
+<text x="494" y="365" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0155</text>
+<text x="641" y="365" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="378" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="389" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="396" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="400.2" font-size="10" fill="#7a7a7a" text-anchor="middle">HE</text>
+<text x="284" y="401" font-size="13" fill="#222" text-anchor="start">Hotel Ejemplo</text>
+<text x="494" y="401" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0156</text>
+<text x="641" y="401" font-size="13" fill="#7a7a7a" text-anchor="start">hotel@example.org</text>
+<rect x="222" y="425" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="432" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="436.2" font-size="10" fill="#7a7a7a" text-anchor="middle">LE</text>
+<text x="284" y="437" font-size="13" fill="#222" text-anchor="start">Librería Ejemplo</text>
+<text x="494" y="437" font-size="13" fill="#7a7a7a" text-anchor="start">2200-0157</text>
+<text x="641" y="437" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="450" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="461" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="468" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="472.2" font-size="10" fill="#7a7a7a" text-anchor="middle">ML</text>
+<text x="284" y="473" font-size="13" fill="#222" text-anchor="start">Mario Lizano</text>
+<text x="494" y="473" font-size="13" fill="#7a7a7a" text-anchor="start">+506 8300 0130</text>
+<text x="641" y="473" font-size="13" fill="#7a7a7a" text-anchor="start">mario@example.org</text>
+<rect x="222" y="497" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="504" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="508.2" font-size="10" fill="#7a7a7a" text-anchor="middle">ME</text>
+<text x="284" y="509" font-size="13" fill="#222" text-anchor="start">Mecánica Ejemplo</text>
+<text x="494" y="509" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0158</text>
+<text x="641" y="509" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="522" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="533" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="540" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="544.2" font-size="10" fill="#7a7a7a" text-anchor="middle">ÓE</text>
+<text x="284" y="545" font-size="13" fill="#222" text-anchor="start">Óptica Ejemplo</text>
+<text x="494" y="545" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0159</text>
+<text x="641" y="545" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="222" y="569" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="576" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="580.2" font-size="10" fill="#7a7a7a" text-anchor="middle">PE</text>
+<text x="284" y="581" font-size="13" fill="#222" text-anchor="start">Panadería Ejemplo</text>
+<text x="494" y="581" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0160</text>
+<text x="641" y="581" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="594" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="605" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="612" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="616.2" font-size="10" fill="#7a7a7a" text-anchor="middle">RM</text>
+<text x="284" y="617" font-size="13" fill="#222" text-anchor="start">Rosa Méndez</text>
+<text x="494" y="617" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0161</text>
+<text x="641" y="617" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="222" y="641" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="648" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="652.2" font-size="10" fill="#7a7a7a" text-anchor="middle">SE</text>
+<text x="284" y="653" font-size="13" fill="#222" text-anchor="start">Salón Ejemplo</text>
+<text x="494" y="653" font-size="13" fill="#7a7a7a" text-anchor="start">2200 0162</text>
+<text x="641" y="653" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="666" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="677" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="684" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="688.2" font-size="10" fill="#7a7a7a" text-anchor="middle">TS</text>
+<text x="284" y="689" font-size="13" fill="#222" text-anchor="start">Teresa Soto</text>
+<text x="494" y="689" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0140</text>
+<text x="641" y="689" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="222" y="713" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="720" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="724.2" font-size="10" fill="#7a7a7a" text-anchor="middle">VE</text>
+<text x="284" y="725" font-size="13" fill="#222" text-anchor="start">Veterinaria Ejemplo</text>
+<text x="494" y="725" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0163</text>
+<text x="641" y="725" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="738" width="600" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="749" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="260" cy="756" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="760.2" font-size="10" fill="#7a7a7a" text-anchor="middle">ZE</text>
+<text x="284" y="761" font-size="13" fill="#222" text-anchor="start">Zapatería Ejemplo</text>
+<text x="494" y="761" font-size="13" fill="#7a7a7a" text-anchor="start">+506 2200 0164</text>
+<text x="641" y="761" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<circle cx="410" cy="324" r="9" fill="#e07b00"/>
+<text x="410" y="328" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">8</text>
+<line x1="810" y1="165" x2="810" y2="754" stroke="#c8c8c8" stroke-width="1"/>
+<text x="1005.0" y="560" font-size="15" fill="#7a7a7a" text-anchor="middle">No contact selected</text>
+<rect x="550" y="122" width="260" height="208" rx="6" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<text x="564" y="147" font-size="13" fill="#222" text-anchor="start">a mobile number</text>
+<rect x="555" y="156" width="250" height="28" rx="4" fill="#9fb6d6"/>
+<text x="564" y="175" font-size="13" fill="#222" text-anchor="start">a fixed line</text>
+<text x="564" y="203" font-size="13" fill="#222" text-anchor="start">a fixed or mobile number</text>
+<text x="564" y="231" font-size="13" fill="#222" text-anchor="start">a business line</text>
+<text x="564" y="259" font-size="13" fill="#222" text-anchor="start">an internet number</text>
+<text x="564" y="287" font-size="13" fill="#222" text-anchor="start">another kind of number</text>
+<text x="564" y="315" font-size="13" fill="#222" text-anchor="start">an unknown number</text>
+<rect x="0" y="754" width="1200" height="26" rx="0" fill="#f3f3f3"/>
+<line x1="0" y1="754" x2="1200" y2="754" stroke="#c8c8c8" stroke-width="1"/>
+<text x="14" y="772" font-size="12" fill="#7a7a7a" text-anchor="start">26 of 612 contacts</text>
+<circle cx="145.2" cy="767" r="9" fill="#e07b00"/>
+<text x="145.2" y="771" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">13</text>
+</svg>

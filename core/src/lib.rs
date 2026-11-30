@@ -2,6 +2,7 @@
 //! optimization rules. No window code and no platform code lives here.
 
 pub mod account;
+pub mod answers;
 pub mod carddav;
 pub mod cards;
 pub mod countries;
@@ -13,6 +14,8 @@ pub mod ldif;
 pub mod mock;
 pub mod model;
 pub mod names;
+mod number_data;
+pub mod numbers;
 pub mod optimize;
 pub mod text;
 pub mod vault;

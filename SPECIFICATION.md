@@ -183,8 +183,8 @@ selected ones.
 View → Appearance offers As the System, Light and Dark. The app remembers the choice in its own folder
 (`settings.txt`) and starts with it.
 
-Both appearances use the colours of macOS 27's Finder: its window, sidebar and bar greys, its striped rows,
-its blue selection with white text, its separators and its text colours. Only the colours are Finder's;
+Each system has its own colours in both appearances: macOS 27's Finder on the Mac, GNOME Files on Linux, File Explorer
+on Windows: window, sidebar and bar greys, striped rows, selection, separators and text. Only the colours are theirs;
 the layout and the shapes are the app's own: the toolbar across the top with the Main Menu at its right end, the
 address books below it at the left, rounded-rectangle buttons, and the status bar along the bottom.
 
@@ -304,7 +304,8 @@ Save.
 
 In the contact's panel every phone number ends with "−", which deletes that number alone at once. Under the numbers
 then stands "Deleted …" with Put Back, which brings it back where it was, also after looking at another contact, as long
-as nothing else changed in the contact. While a step is open the numbers rest.
+as nothing else changed in the contact. A work view (the Toolbox, its tools, the wizard) takes the panel's room while it is
+open.
 
 Tidy Business and Job Names (Toolbox, Repairs) lists every business name, department, job title and name with words
 written together ("LikeThis" → "Like This", "BACCredomatic" → "BAC Credomatic", underscores and double spaces too), one
@@ -373,6 +374,27 @@ its trunk prefix (0) is dropped. Emergency and service numbers are left out. In 
 has a code dropdown that shows its country code and puts the chosen country's code in front; a note appears
 while a number has none. Country data comes from libphonenumber and Unicode CLDR (`THIRD-PARTY.md`).
 
+Number Types (Toolbox, Overview) shows every distinct phone number of the address book by its type: Mobile, Fixed Line,
+Fixed or Mobile (the US, Canada and a few more share one range), Business Line (toll-free, shared cost, premium and
+company-wide), Internet, Other and Unknown, each with its count and how many are on WhatsApp, not, or not checked. The type is told
+from the number alone, offline, by libphonenumber's ranges; a business on an ordinary number can't be told apart from a
+person, and the view says so. A dropdown says from which country numbers without a code are; it starts as the country most
+numbers have and is remembered. A row goes to its contact (a shared number asks which). Nothing is changed.
+
+Check on WhatsApp (Toolbox, Overview, and Number Types) goes contact by contact through every number. Open in WhatsApp, pressed
+by you, opens `https://wa.me/` and the number in the browser; Yes or No records what you saw, with the day (UTC). The
+app itself asks WhatsApp nothing. O or Return opens, Y and N record and go on, C takes back, the arrows move, ⌘Z (Ctrl+Z) undoes.
+Yes shows the number is in use, not whose it is; No is no proof that it is dead. A number without a country, or not valid, says why it
+can't be opened. "−" deletes one number, with Put Back; Undo takes back answers and deletions done in the view, the last
+first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
+folder, by full number, never in the contacts file; a file that can't be read is set aside, copies go to the backups folder (ten), and
+Restore Backup's "Also the WhatsApp answers", off at first, brings the newest earlier copy back, keeping
+the present answers as a copy (so doing it again swaps the two). In a low window the
+explanations shorten so the buttons stay.
+
+In the contact's panel each number shows its type (unless its label says it) and its answer; the hover text has the exact kind, the
+country and the day. The filters have Number type and WhatsApp.
+
 ### 6.2 Optimization wizard
 
 Wizard (toolbar, or Main Menu → Tools → Optimization Wizard) opens in the main area beside the sidebar, not as
@@ -404,6 +426,10 @@ an open form, asks first: Cancel, the default, goes back to what was open; Quit 
 
 - Settings, backups and logs are in the app's own folder (`~/Library/Application Support/HerbsContactsOptimizer`
   on macOS, `%APPDATA%\HerbsContactsOptimizer` on Windows, the Flatpak data folder on Linux).
+- The window's size, place and panel widths (`window.ron`), the list's order, the filter bar, Keep on Top and the numbers'
+  country are remembered.
+- A crash writes a report (what happened, the version, the stack) into that folder and the next start says where it is. It
+  stays on the computer and is sent nowhere; the ten newest are kept.
 - Deleting and overwriting ask first, with Cancel as the default.
 - Logging is off unless switched on in Help → Logging.
 
