@@ -754,8 +754,11 @@ impl CheckView {
                 return;
             }
             if low {
-                ui.add(Label::new(RichText::new("No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.").small().weak()).truncate());
-                ui.add(Label::new(RichText::new(TELEGRAM_NO).small().weak()).truncate());
+                ui.scope(|ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.add(Label::new(RichText::new("No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.").small().weak()).truncate());
+                    ui.add(Label::new(RichText::new(TELEGRAM_NO).small().weak()).truncate());
+                });
             } else {
                 for line in ["You open a number in WhatsApp or Telegram and record what it shows. The app itself asks neither of them anything.", "No is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp.", "Yes shows that the number is in use, not whose it is.", TELEGRAM_NO] {
                     ui.label(RichText::new(line).weak());
@@ -816,7 +819,7 @@ impl CheckView {
                             ui.add(name);
                             return;
                         }
-                        crate::editor::circle(ui, state, &c, 40.0);
+                        crate::editor::circle(ui, state, &c, 40.0, "The contact's picture");
                         let work: Vec<&str> = [c.title.as_str(), c.company.as_str()].into_iter().filter(|t| !t.is_empty()).collect();
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;

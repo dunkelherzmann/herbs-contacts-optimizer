@@ -131,7 +131,7 @@ fn duplicates_are_found_and_deleted_only_after_a_yes() {
     let state = harness.state().as_ref().unwrap();
     assert_eq!(state.books[0].contacts.len(), 4);
     assert!(state.books[0].changed);
-    harness.get_by_label("4 contacts");
+    harness.get_by_label("4 contacts, unsaved changes");
     harness.get_by_label("Deleted 2 duplicates.");
 }
 
@@ -600,7 +600,7 @@ fn the_list_sorts_by_name_last_name_phone_and_e_mail() {
     harness.get_by_label("Name").click();
     harness.run();
     assert_eq!(listed(&harness), vec!["Ana García", "Bob Stone", "Chen Wei", "Zed Abel"]);
-    harness.get_by_label("Name ↑").click();
+    harness.get_by_label("Name ▲").click();
     harness.run();
     assert_eq!(listed(&harness), vec!["Zed Abel", "Chen Wei", "Bob Stone", "Ana García"]);
 
@@ -714,7 +714,7 @@ fn several_address_books_are_selected_and_merged_into_one() {
     harness.get_by_label("Three.vcf").click_modifiers(egui::Modifiers::SHIFT);
     harness.run();
     assert_eq!(picked(&harness), vec![1, 2]);
-    assert!(harness.query_by_label("Merge 2 Address Books").is_some());
+    assert!(!harness.get_by_label("Merge Address Books").accesskit_node().is_disabled());
 
     // ⌘A belongs to the sidebar after a click there, and to the list after a click in the list.
     harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
@@ -723,14 +723,14 @@ fn several_address_books_are_selected_and_merged_into_one() {
     assert!(state(&harness).checked.is_empty());
     picture(&mut harness, "books-selected.png");
 
-    harness.get_by_label("Merge 3 Address Books").click();
+    harness.get_by_label("Merge Address Books").click();
     harness.run();
     assert_eq!(state(&harness).books.len(), 4);
     let merged = &state(&harness).books[3];
     assert_eq!(merged.contacts.iter().map(Contact::name).collect::<Vec<_>>(), vec!["Ana", "Bob", "Chen", "Dana"]);
     assert!(merged.changed && merged.path.is_none());
     assert_eq!(picked(&harness), vec![3]);
-    harness.get_by_label("4 contacts");
+    harness.get_by_label("4 contacts, unsaved changes");
 
     harness.get_by_label("Tick Bob").click();
     harness.run();
@@ -1740,7 +1740,7 @@ fn the_menu_is_at_the_right_end_with_keep_on_top_beside_it() {
         harness.set_size(egui::vec2(width, 600.0));
         harness.run();
         // Left to right, nothing over anything.
-        let row: Vec<egui::Rect> = ["Filter", "Open", "Save", "Export", "Find Duplicates", "Wizard", "Toolbox", "New Contact", "Keep on Top", "Main Menu"].iter().map(|label| harness.get_by_role_and_label(egui::Role::Button, label).rect()).collect();
+        let row: Vec<egui::Rect> = ["Filter", "Open", "Save", "Export", if width > 900.0 { "Find Duplicates (2)" } else { "Find Duplicates" }, "Wizard", "Toolbox", "New Contact", "Keep on Top", "Main Menu"].iter().map(|label| harness.get_by_role_and_label(egui::Role::Button, label).rect()).collect();
         assert!(row.windows(2).all(|pair| pair[0].right() < pair[1].left()), "{row:?}");
         assert!(width - row[9].right() < 30.0);
         harness.get_by_role_and_label(egui::Role::Button, "Keep on Top").click();
@@ -2195,7 +2195,8 @@ fn the_panel_and_the_filter_show_types_and_answers() {
     press(&mut harness, "Mario Lizano");
     // The label says mobile already; the rest have their type.
     harness.get_by_label("on WhatsApp");
-    harness.get_by_label("fixed line · not on WhatsApp");
+    harness.get_by_label("fixed line");
+    harness.get_by_label("not on WhatsApp");
     harness.get_by_label("business line");
     picture(&mut harness, "number-panel.png");
     let shown = |harness: &Harness<'_, Option<AppState>>| ["Mario Lizano", "Ana Lizano", "Nadie", "Zoe Smith"].into_iter().filter(|n| harness.query_by_label(&format!("Tick {n}")).is_some()).collect::<Vec<_>>();
@@ -2207,8 +2208,9 @@ fn the_panel_and_the_filter_show_types_and_answers() {
         assert_eq!(shown(&harness), expected);
     }
     picture(&mut harness, "number-filter.png");
-    let panel = harness.get_by_label("Edit").rect().left();
-    assert!(harness.get_by_label("Remove filter 1").rect().right() < panel && harness.get_by_label("WhatsApp: a number not checked").rect().right() < panel);
+    // The bar stands above the list and the panel, its row in one line.
+    let (value, minus) = (harness.get_by_label("WhatsApp: a number not checked").rect(), harness.get_by_label("Remove filter 1").rect());
+    assert!(value.right() < minus.left() && minus.bottom() < harness.get_by_label("Edit").rect().top() && (value.center().y - minus.center().y).abs() < 2.0);
 }
 
 #[test]
@@ -2582,7 +2584,259 @@ fn telegram_is_checked_beside_whatsapp_with_its_own_keys_answers_and_filter() {
         harness.get_by_label("Telegram: a number not found on Telegram");
         assert!(harness.query_by_label("Tick Mario Lizano").is_some() && harness.query_by_label("Tick Zoe Smith").is_none());
         press(&mut harness, "Mario Lizano");
-        assert!(harness.query_by_label("on WhatsApp").is_some() && harness.query_by_label("not found on Telegram").is_some(), "both answers in the panel");
+        assert!(harness.query_all_by_label("on WhatsApp").next().is_some() && harness.query_by_label("not found on Telegram").is_some(), "both answers in the panel");
         picture(&mut harness, &format!("panel-telegram{end}.png"));
     }
+}
+
+fn read_only(name: &str) -> Book {
+    Book { format: Format::CsvOther, ..small(name, &["Olga"]) }
+}
+
+/// Three address books, the first one shown, with two contacts ticked and one selected.
+fn main_window(theme: egui::Theme) -> Harness<'static, Option<AppState>> {
+    let mut harness = window(theme, |state| {
+        let mut book = sample();
+        book.changed = true;
+        book.contacts[2].emails[0].value = "chen.wei.oficina.principal@example.org".into();
+        state.add_book(book);
+        state.add_book(read_only("Old phone.csv"));
+        state.add_book(small("Work.csv", &["Eve"]));
+        state.current = 0;
+        state.picked_books = [0].into();
+        state.selected = Some(0);
+        state.checked = [1, 5].into();
+    });
+    harness.run();
+    harness
+}
+
+fn right_of(harness: &Harness<'_, Option<AppState>>, label: &str) -> egui::Rect {
+    harness.get_by_role_and_label(egui::Role::Button, label).rect()
+}
+
+#[test]
+fn the_main_window_is_as_approved() {
+    for (theme, file) in [(egui::Theme::Light, "main-light.png"), (egui::Theme::Dark, "main-dark.png")] {
+        let mut harness = main_window(theme);
+        harness.get_by_label("6 contacts, 2 ticked, unsaved changes");
+        harness.get_by_label("(read-only)");
+        right_of(&harness, "Find Duplicates (1)");
+        // Edit and Delete end at the panel's right edge, above the picture or initials.
+        let (edit, delete) = (right_of(&harness, "Edit"), right_of(&harness, "Delete"));
+        assert!(edit.right() < delete.left() && delete.right() > 960.0, "{edit:?} {delete:?}");
+        assert_eq!(harness.get_all_by_label_contains(", picture or initials").count(), 6);
+        harness.get_by_label("Picture of Ana García");
+        // Merge stands at the sidebar's foot, grey with one address book chosen.
+        let merge = harness.get_by_label("Merge Address Books");
+        assert!(merge.accesskit_node().is_disabled() && merge.rect().top() > 650.0);
+        picture(&mut harness, file);
+        // With nothing selected the panel says so; with nothing ticked the bar is gone.
+        harness.state_mut().as_mut().unwrap().selected = None;
+        press(&mut harness, "Deselect All");
+        harness.get_by_label("No contact selected");
+        harness.get_by_label("6 contacts, unsaved changes");
+        assert!(harness.query_by_label("Copy To…").is_none());
+        picture(&mut harness, &file.replace("main", "main-none"));
+    }
+}
+
+#[test]
+fn the_main_window_fits_the_smallest_size() {
+    for (theme, file) in [(egui::Theme::Light, "main-small.png"), (egui::Theme::Dark, "main-small-dark.png")] {
+        let mut harness = main_window(theme);
+        harness.set_size(egui::vec2(860.0, 440.0));
+        harness.run();
+        harness.run();
+        // E-mail goes first, whole; the count goes from Find Duplicates.
+        assert!(harness.query_by_label("E-mail").is_none());
+        right_of(&harness, "Find Duplicates");
+        let bar: Vec<egui::Rect> = ["Copy To…", "Move To…", "Edit Ticked…", "Delete the ticked contacts", "Deselect All"].iter().map(|label| right_of(&harness, label)).collect();
+        assert!(bar.windows(2).all(|pair| pair[0].right() < pair[1].left()) && bar[4].right() < 860.0, "{bar:?}");
+        picture(&mut harness, file);
+        // The filter bar too, however many filters there are: the list keeps some room.
+        harness.state_mut().as_mut().unwrap().show_filters = true;
+        for _ in 0..12 {
+            use hco_core::filter::{Filter, Rule};
+            harness.state_mut().as_mut().unwrap().filters.push(Filter { rule: Rule::Text(String::new()), negate: false });
+        }
+        harness.run();
+        picture(&mut harness, &file.replace("main", "filters"));
+        assert!(right_of(&harness, "Done").right() > 800.0 && right_of(&harness, "Done").bottom() < right_of(&harness, "Copy To…").top() - 40.0);
+    }
+}
+
+#[test]
+fn delete_in_the_panel_is_about_its_contact_even_with_others_ticked() {
+    let mut harness = main_window(egui::Theme::Light);
+    press(&mut harness, "Delete");
+    harness.get_by_label("Delete this contact?");
+    press(&mut harness, "Cancel");
+    press(&mut harness, "Delete the ticked contacts");
+    harness.get_by_label("Delete the 2 ticked contacts?");
+    press(&mut harness, "Cancel");
+    press(&mut harness, "Edit Ticked…");
+    harness.get_by_label("Edit 2 Contacts");
+}
+
+fn names(harness: &Harness<'_, Option<AppState>>, book: usize) -> Vec<String> {
+    state(harness).books[book].contacts.iter().map(Contact::name).collect()
+}
+
+#[test]
+fn ticked_contacts_are_copied_and_undo_takes_them_back_in_both() {
+    for (theme, file) in [(egui::Theme::Light, "copy-to.png"), (egui::Theme::Dark, "copy-to-dark.png")] {
+        let mut harness = main_window(theme);
+        press(&mut harness, "Copy To…");
+        harness.get_by_label("Copy 2 Contacts To");
+        assert!(harness.get_by_label("Old phone.csv (read-only)").accesskit_node().is_disabled());
+        picture(&mut harness, file);
+        press(&mut harness, "Cancel");
+        assert_eq!(names(&harness, 2), ["Eve"]);
+        press(&mut harness, "Copy To…");
+        press(&mut harness, "Copy");
+        assert_eq!(names(&harness, 2), ["Eve", "Bob Stone", "Bob Stone"]);
+        assert!(names(&harness, 0).len() == 6 && state(&harness).books[2].changed && state(&harness).current == 0);
+        harness.get_by_label("Copied 2 contacts to Work.csv.");
+        // Undone from either side.
+        for at in [0, 2] {
+            harness.state_mut().as_mut().unwrap().current = at;
+            harness.run();
+            chord(&mut harness, false, egui::Key::Z);
+            assert!(names(&harness, 2) == ["Eve"] && !state(&harness).books[2].changed);
+            chord(&mut harness, true, egui::Key::Z);
+            assert_eq!(names(&harness, 2).len(), 3);
+        }
+    }
+}
+
+#[test]
+fn moving_is_one_step_in_both_address_books() {
+    let mut harness = main_window(egui::Theme::Light);
+    let before = state(&harness).books[0].contacts.clone();
+    press(&mut harness, "Move To…");
+    picture(&mut harness, "move-to.png");
+    press(&mut harness, "Move");
+    let moved = (names(&harness, 0), names(&harness, 2));
+    assert_eq!(moved, (vec!["Ana García".into(), "Chen Wei".into(), "chen  WEI".into(), "Dana Müller".into()], vec!["Eve".into(), "Bob Stone".into(), "Bob Stone".into()]));
+    assert!(state(&harness).checked.is_empty());
+    // Undone from either side, both go back; redone, both go forward.
+    for at in [0, 2] {
+        harness.state_mut().as_mut().unwrap().current = at;
+        harness.run();
+        chord(&mut harness, false, egui::Key::Z);
+        assert!(state(&harness).books[0].contacts == before && names(&harness, 2) == ["Eve"]);
+        chord(&mut harness, true, egui::Key::Z);
+        assert_eq!((names(&harness, 0), names(&harness, 2)), moved);
+    }
+    // Changed there since: nothing is taken back on one side only, so no contact is lost or doubled.
+    harness.state_mut().as_mut().unwrap().selected = Some(0);
+    harness.run();
+    press(&mut harness, "Delete 555 0100");
+    harness.state_mut().as_mut().unwrap().current = 0;
+    harness.run();
+    chord(&mut harness, false, egui::Key::Z);
+    assert_eq!((names(&harness, 0), names(&harness, 2)), moved);
+    harness.get_by_label("Take back what was done since in Work.csv first.");
+    harness.state_mut().as_mut().unwrap().current = 2;
+    harness.run();
+    chord(&mut harness, false, egui::Key::Z);
+    chord(&mut harness, false, egui::Key::Z);
+    assert!(state(&harness).books[0].contacts == before && names(&harness, 2) == ["Eve"]);
+}
+
+#[test]
+fn with_the_other_address_book_closed_undo_never_loses_moved_contacts() {
+    for (closed, kept) in [(2, "source"), (0, "target")] {
+        let mut harness = main_window(egui::Theme::Light);
+        press(&mut harness, "Move To…");
+        press(&mut harness, "Move");
+        let shown = 2 - closed;
+        harness.state_mut().as_mut().unwrap().current = shown;
+        harness.run();
+        harness.state_mut().as_mut().unwrap().books.remove(closed);
+        let at = if closed == 0 { 1 } else { 0 };
+        harness.state_mut().as_mut().unwrap().current = at;
+        harness.state_mut().as_mut().unwrap().picked_books = [at].into();
+        harness.run();
+        chord(&mut harness, false, egui::Key::Z);
+        // Where they came from they return; where they went they stay, as the other file is gone from here.
+        assert_eq!(names(&harness, at).iter().filter(|n| *n == "Bob Stone").count(), 2, "{kept}");
+    }
+}
+
+#[test]
+fn contacts_go_to_a_new_address_book() {
+    let mut harness = main_window(egui::Theme::Light);
+    press(&mut harness, "Move To…");
+    press(&mut harness, "New Address Book");
+    press(&mut harness, "Move");
+    assert_eq!(names(&harness, 3), ["Bob Stone", "Bob Stone"]);
+    assert_eq!(state(&harness).books[3].name, "New Address Book");
+    assert!(state(&harness).books[3].changed && names(&harness, 0).len() == 4);
+    chord(&mut harness, false, egui::Key::Z);
+    assert!(names(&harness, 3).is_empty() && names(&harness, 0).len() == 6 && !state(&harness).books[3].changed);
+}
+
+#[test]
+fn contacts_move_out_of_a_read_only_address_book_too() {
+    let mut harness = main_window(egui::Theme::Light);
+    press(&mut harness, "Old phone.csv");
+    press(&mut harness, "Tick Olga");
+    press(&mut harness, "Copy To…");
+    press(&mut harness, "Copy");
+    assert_eq!(names(&harness, 0).len(), 7);
+}
+
+#[test]
+fn put_back_is_the_same_step_as_undoing_the_deletion() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        state.add_book(sample());
+        state.selected = Some(0);
+    });
+    harness.run();
+    let start = sample().contacts;
+    press(&mut harness, "Delete +34 600 111 222");
+    press(&mut harness, "Put Back");
+    assert!(contacts(&harness) == start.as_slice() && state(&harness).can_go(true).is_none() && !state(&harness).books[0].changed);
+    // Done again, it can be put back again.
+    chord(&mut harness, true, egui::Key::Z);
+    press(&mut harness, "Put Back");
+    assert!(contacts(&harness) == start.as_slice() && state(&harness).can_go(true).is_none());
+    // With another change made since, that change stays the one to undo.
+    press(&mut harness, "Delete +34 600 111 222");
+    harness.state_mut().as_mut().unwrap().selected = Some(4);
+    harness.run();
+    press(&mut harness, "Delete 0170 1234567");
+    harness.state_mut().as_mut().unwrap().selected = Some(0);
+    harness.run();
+    press(&mut harness, "Put Back");
+    assert!(phones_of(&harness)[0].len() == 2 && phones_of(&harness)[4].is_empty());
+    chord(&mut harness, false, egui::Key::Z);
+    assert!(contacts(&harness) == start.as_slice() && state(&harness).can_go(true).is_none() && !state(&harness).books[0].changed);
+    // Deleted in the panel, put back in the check: the same step too.
+    press(&mut harness, "Delete +34 600 111 222");
+    press(&mut harness, "Toolbox");
+    harness.get_by_role_and_label(egui::Role::Button, "Number Types").click();
+    harness.run();
+    press(&mut harness, "Check Numbers");
+    press(&mut harness, "Put Back");
+    press(&mut harness, "Close");
+    while harness.query_by_label("Close").is_some() {
+        press(&mut harness, "Close");
+    }
+    assert!(contacts(&harness) == start.as_slice() && state(&harness).can_go(true).is_none());
+}
+
+#[test]
+fn the_check_shows_three_rows_in_the_smallest_window() {
+    let dir = scratch("check-three");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    // The test's frame takes 8 points on each side of the real window's 860 by 440.
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    let third = harness.get_by_label("Yes, 8300 0132 on Telegram").rect();
+    let line = harness.get_by_label("Close").rect().top();
+    assert!(third.bottom() < line - 8.0, "{third:?} {line}");
+    picture(&mut harness, "check-small.png");
 }
