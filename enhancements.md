@@ -135,7 +135,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
 - [ ] 2026-11-28 (Mac): **VoiceOver on the Mac app.** VoiceOver has not been tried. (From `pending.md`.)
   - [ ] Mac
-- [ ] 2026-11-28 (Linux): **Click through the real window on Linux.** Editor, Wizard, Toolbox, Export, bulk edit, CardDAV accounts, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the installed Flatpak. (From `linux/pending.md`.)
+- [ ] 2026-11-28 (Linux): **Click through the real window on Linux.** Editor, Wizard, Toolbox, Export, bulk edit, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the installed Flatpak. (From `linux/pending.md`.)
   - [ ] Linux
 - [ ] 2026-11-28 (Linux): **Linux: screen reader and accessibility.** Assistive tools did not find the window's controls in the Flatpak; try Orca. (From `linux/pending.md`.)
   - [ ] Linux
@@ -145,7 +145,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Linux
 - [ ] 2026-11-28 (Linux): **Linux: aarch64 build.** There is no aarch64 build. (From `linux/pending.md`.)
   - [ ] Linux
-- [ ] 2026-11-28 (Windows): **Click through the real window on Windows.** Editor, Wizard, Toolbox, Export, bulk edit, CardDAV accounts, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the `.exe`. (From `windows/pending.md`.)
+- [ ] 2026-11-28 (Windows): **Click through the real window on Windows.** Editor, Wizard, Toolbox, Export, bulk edit, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the `.exe`. (From `windows/pending.md`.)
   - [ ] Windows
 - [ ] 2026-11-28 (Windows): **Windows: look at where the backup lands.** Where the backup of a saved file lands (`%APPDATA%\HerbsContactsOptimizer`) was not looked at. (From `windows/pending.md`.)
   - [ ] Windows
