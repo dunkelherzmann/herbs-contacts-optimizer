@@ -6,7 +6,7 @@ Ideas only: no other app's icons, text, colours, branding or control shapes.
 
 | # | Element | From | Why it's proven | Finding | Decision |
 |---|---|---|---|---|---|
-| 1 | Smallest native title bar with the app's name only; each system keeps its own, separate title bar and buttons | asked by Herbert | his convention 1; project rule (CLAUDE.md): the toolbar never runs into the title bar, which overrides the general toolbar-in-title-bar rule here | - | Take. |
+| 1 | Title bar: A, the system's own, smallest, the toolbar under it; or B, the toolbar inside it | asked by Herbert, both ways: A in his sketch (2026-11-30) and the project's note of 2026-11-11 ("don't run the toolbar up into the Mac's title bar again"); B in his shared rule (2026-11-27); Finder, GNOME Files and File Explorer put theirs inside | his convention 1; stock apps do B, with toolkits that draw it for them | - | Awaiting Herbert: both drawn (`titlebar-compare`). |
 | 2 | Toolbar across the top, the same on all three systems: Search, Filter at the left; Open, Save, Export, Find Duplicates, Wizard, Toolbox, New Contact, Keep on Top, ☰ ending at the right edge | asked by Herbert (his sketch, 2026-11-30, built in #37); GNOME Contacts and Thunderbird put add/search in the list's header | his own layout request; both ship | fnd_1, fnd_6 | Take, as his sketch. |
 | 3 | Duplicate count on Find Duplicates, "Find Duplicates (3)"; a press asks "Delete 3 exact duplicates?" (Cancel default); the full Duplicates step stays in the Toolbox | macOS Contacts (Look for Duplicates, one Merge), ContactsMate (Fix All for exact ones), reference app (one-touch removal) | the stock app and the niche's apps agree | fnd_11, fnd_12, fnd_15 | Change: the count on the button, the same way Filter shows "(2)"; no second button. |
 | 4 | Keep on Top (pin) in the toolbar | asked by Herbert | his convention 9 | - | Take; new to this app. |
@@ -51,26 +51,31 @@ Ideas only: no other app's icons, text, colours, branding or control shapes.
 | 43 | Toolbox group OVERVIEW with the row Number Types, above Mass Delete | asked by Herbert | his request | - | Ours to design: it repairs and deletes nothing, so it gets a group of its own and Mass Delete stays last. |
 | 44 | One line under the type's heading saying what it means | Twilio's and libphonenumber's one-line explanations [a, b] | both document every type | - | Change: our own words, one line. |
 | 45 | Carrier, whether it takes text messages, look-ups online | Twilio Lookup [b] | ships | - | Leave: needs a paid service and sends his numbers out; a kept number's carrier can't be told from it either [d]. |
-| 46 | Check on WhatsApp, a work view opened from Number Types and from the Toolbox's OVERVIEW group | asked by Herbert ("I press, app records") | his request | - | Ours to design: no app surveyed lets a person check and record by hand, they look numbers up themselves. |
-| 47 | Yes, No and Not Checked counted per type, in the TYPES list | asked by Herbert ("show them by type"); per-type counts of 37; the table of 27 | his request | - | Take: three columns, so every type is in sight at once. |
+| 46 | Check Numbers (built as Check on WhatsApp; renamed to fit both services), a work view opened from Number Types and from the Toolbox's OVERVIEW group | asked by Herbert ("I press, app records") | his request | - | Ours to design: no app surveyed lets a person check and record by hand, they look numbers up themselves. |
+| 47 | Yes, No and Not Checked counted per type, in the TYPES list, under a dropdown choosing the service | asked by Herbert ("show them by type"); per-type counts of 37; the table of 27 | his request | - | Take: three columns, so every type is in sight at once; one service at a time (six columns would not fit). |
 | 48 | "Any answer" dropdown over the numbers; the answer in grey in each row, nothing when not checked | asked by Herbert; Woosender's filter [c] | ships | - | Take. |
-| 49 | Details pane: "on WhatsApp" or "not on WhatsApp" after the type; date and limit in the hover text | asked by Herbert; the quiet type of 41 | his request; convention 8 | - | Take: nothing while unchecked. |
-| 50 | Filter "WhatsApp" | asked by Herbert; Woosender [c] | ships | - | Take, in the filter row of 14. |
-| 51 | "37 of 584 numbers checked" with a bar | asked by Herbert; the wizard's strip (21) | his words | - | Take; numbers, not contacts. |
+| 49 | Details pane: "on WhatsApp" or "not on WhatsApp" after the type, Telegram's on a second small line; date and limit in the hover text | asked by Herbert; the quiet type of 41 | his request; convention 8 | - | Take: nothing while unchecked. |
+| 50 | Filters "WhatsApp" and "Telegram" | asked by Herbert; Woosender [c] | ships | - | Take, in the filter row of 14. |
+| 51 | "WhatsApp 37 of 584", "Telegram 12 of 584", each with a bar | asked by Herbert; the wizard's strip (21) | his words | - | Take; numbers, not contacts. |
 | 52 | The limits of both answers, always in sight | asked by Herbert; WhatsApp doesn't publish who is on it, Telegram answers "not occupied" only to a signed-in client [h] | what an answer can tell | - | Take: lines of the view, as in 40. |
 | 53 | One contact at a time, all its numbers | asked by Herbert; Merge Contacts, One at a Time (approved here) | his request | - | Take. |
 | 54 | Open in WhatsApp: a wa.me link with the full international number, digits only, no text | asked by Herbert; WhatsApp's own click to chat [g] | documented by WhatsApp for numbers not saved as contacts | - | Take: one press, one number, never by itself. |
 | 55 | Yes and No beside it, the date in grey after; neither chosen is not checked | asked by Herbert; sales diallers' outcome buttons [i] | ships: agents record outcomes all day that way | - | Take; pressing the chosen one again, or C, takes it back. |
 | 56 | "−" at the row's end deletes the number at once; "Deleted …" with Put Back under the rows | asked by Herbert; the details pane's (63) | his request | - | Take: the same in both places, never automatic, no key of its own. |
 | 57 | In place of the buttons, why a number can't be opened | asked by Herbert; WhatsApp requires the country code [g] | without it, the link can't be made | - | Ours to design. |
-| 58 | Keys, listed in one line above the footer; an answer moves on to the next unchecked number | asked by Herbert; diallers' one-key outcomes and shown key list [i] | ships | - | Take. |
-| 59 | Telegram as a second line in the row (t.me/+number) | asked by Herbert ("is it possible?"); Telegram's phone links [h] | Telegram documents the link; privacy settings can hide a number from it | - | Room left only; not decided. A No means less there. |
+| 58 | Keys, listed in one line above the footer, the same keys with ⇧ for Telegram; an answer moves on to the next unchecked number | asked by Herbert; diallers' one-key outcomes and shown key list [i] | ships | - | Take. |
+| 59 | Telegram as the second line of each row: Open in Telegram (t.me/+number), Yes, No, date | asked by Herbert ("add telegram check"); Telegram's phone links [h], which work only where the person's privacy settings let others find them by number [j] | Telegram documents the link and its limit | - | Take: his press only; the No's limit is in sight (52). Replaces the sketch. |
 | 60 | Undo takes back whatever was done last in the view, answers and deletions | his convention: a way back for each change | his request | - | Take: one way back; Put Back is the same step for the latest deletion. |
 | 61 | Close, Previous, Next Unchecked | asked by Herbert; Merge Contacts' Previous, Next Found | his request | - | Take: Previous steps back to any contact, so an answer can be corrected. |
 | 62 | Bulk look-ups, "opens the next one by itself", messages filled in | number checking services | ship | - | Leave: the app never asks WhatsApp anything; each opening is his press. |
-| 63 | Details pane: "−" at the end of each phone row, with Put Back under PHONES | asked by Herbert | his request, being built | - | Take, drawn as place only. |
+| 63 | Details pane: "−" at the end of each phone row, with Put Back under PHONES | asked by Herbert | his request, built in #39 | - | Take, as built. |
+| 64 | "Next:" WhatsApp, Telegram or Both, beside Undo | - | with two services "unchecked" has three meanings; without it 584 checked numbers would count as unchecked again | - | Ours to design: starts as WhatsApp, so nothing approved changes. |
+| 65 | Undo and Redo as ☰ Edit's first two items, naming what they take back | asked by Herbert; macOS and GNOME text editors and file managers | stock order and keys | - | Take; no toolbar buttons, his sketch has none. |
+| 66 | Icon 1: white address book with a person, on amber brown | `app-icons/squircle-flat` (white glyph, one flat tile); today's icon's colour | his references | - | Awaiting Herbert. |
+| 67 | Icon 2: a person with a tick, on teal | same; a tick for "put right" | his references | - | Awaiting Herbert. |
+| 68 | Icon 3: two contact cards becoming one, amber on a dark tile | `app-icons/hyper-dark`, `ipeach-black` (colour glyph, dark tile) | his references; says merging | - | Awaiting Herbert; on a dark desktop the tile's edge nearly vanishes, as in his references. |
 
-Rows 37 to 63 come from public pages read 2026-11-30 (no Craft findings): a
+Rows 37 to 64 come from public pages read 2026-11-30 (no Craft findings): a
 [libphonenumber's types](https://github.com/google/libphonenumber/blob/master/java/libphonenumber/src/com/google/i18n/phonenumbers/PhoneNumberUtil.java),
 b [Twilio line types](https://www.twilio.com/docs/lookup/v2-api/line-type-intelligence),
 c [Woosender's number-type filter](https://help.woosender.com/en/articles/8809823-contact-filter-update-filter-by-number-type),
@@ -79,6 +84,7 @@ e [Android's Phone data](https://developer.android.com/reference/android/provide
 f [Genesys list filters](https://docs.genesys.com/Documentation/CXC/latest/CXCHelp/ListFilters) (search extract only),
 g [WhatsApp click to chat](https://faq.whatsapp.com/5913398998672934) (search extract only),
 h Telegram [phone links](https://core.telegram.org/api/links) and [contacts.resolvePhone](https://core.telegram.org/method/contacts.resolvePhone),
+j [Telegram's FAQ](https://telegram.org/faq) (read 2026-11-30),
 i [SalesHive dialer](https://saleshive.com/help/dialer), [Convoso](https://help.convoso.com/hc/en-us/articles/43258158224283), [Parrot](https://www.evs7.com/parrot-agent-knowledge-base/use-hot-keys) (search extracts only).
 
 Every group in the editor (phones, e-mails, addresses, websites, dates, groups) follows the pattern of 30 to 32:
