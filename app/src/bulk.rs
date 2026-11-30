@@ -137,7 +137,7 @@ impl AppState {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let size = egui::vec2(80.0, 26.0);
                 let label = RichText::new(format!("Delete {}", count(ticked, "Contact"))).color(Color32::WHITE);
-                delete = ui.add(Button::new(label).fill(crate::theme::of(ui).danger).min_size(size)).on_hover_text("Delete the ticked contacts").clicked();
+                delete = ui.add(Button::new(label).fill(crate::theme::of(ui).danger_fill).min_size(size)).on_hover_text("Delete the ticked contacts").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(size)).on_hover_text("Keep them (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
             });

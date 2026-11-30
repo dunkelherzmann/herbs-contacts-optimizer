@@ -819,7 +819,7 @@ impl Step {
             footer(ui, |ui| {
                 if ticks {
                     let action = if self.kind.deletes() && self.ready() {
-                    ui.add(Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger).min_size(BUTTON))
+                    ui.add(Button::new(RichText::new(self.button()).color(Color32::WHITE)).fill(crate::theme::of(ui).danger_fill).min_size(BUTTON))
                 } else {
                     primary(ui, self.ready(), &self.button())
                 };

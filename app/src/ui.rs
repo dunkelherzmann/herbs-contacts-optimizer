@@ -1576,7 +1576,7 @@ impl AppState {
             ui.checkbox(&mut answers, "Also the WhatsApp answers").on_hover_text("Bring the newest earlier copy of your recorded answers back too");
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let danger = Button::new(RichText::new("Restore").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(80.0, 26.0));
+                let danger = Button::new(RichText::new("Restore").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(80.0, 26.0));
                 restore = ui.add(danger).on_hover_text("Put the backup back over the file").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Leave the file as it is (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
@@ -1621,7 +1621,7 @@ impl AppState {
             }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let danger = Button::new(RichText::new("Quit Without Saving").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(80.0, 26.0));
+                let danger = Button::new(RichText::new("Quit Without Saving").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(80.0, 26.0));
                 quit = ui.add(danger).on_hover_text("Close the app and lose the changes").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Go back to the app (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
@@ -1647,7 +1647,7 @@ impl AppState {
             ui.label(format!("{} will be taken out of this address book. The file changes only when you save.", if name.is_empty() { "The contact" } else { &name }));
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let danger = Button::new(RichText::new("Delete Contact").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(80.0, 26.0));
+                let danger = Button::new(RichText::new("Delete Contact").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(80.0, 26.0));
                 delete = ui.add(danger).on_hover_text("Delete the contact").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Keep the contact (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
@@ -1697,7 +1697,7 @@ impl AppState {
             });
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let danger = Button::new(RichText::new("Delete Duplicates").color(Color32::WHITE)).fill(theme::of(ui).danger).min_size(egui::vec2(0.0, 26.0));
+                let danger = Button::new(RichText::new("Delete Duplicates").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(0.0, 26.0));
                 delete = ui.add(danger).on_hover_text("Delete the extra copies from this address book. The file changes only when you save.").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(egui::vec2(80.0, 26.0))).on_hover_text("Keep everything as it is (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));

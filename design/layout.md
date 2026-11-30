@@ -109,6 +109,9 @@ to undo. Types are worked out when shown and never saved in a file.
 
 The answers on WhatsApp are kept apart (below).
 
+**The smallest window** (860 x 440): the title goes beside the back button, the three lines become one ("Told from the number alone. A No is no
+proof that it is dead, a Yes doesn't show whose it is."), and in a narrow list the answer, then the name's end, give way before the number.
+
 **Details pane** (`number-types-details.svg`, 41): the type in small grey type at the right of a number's row, before its "−",
 left out where the saved label already says it (mobile on a mobile number). The label stays the file's own. Hover
 on the number: exact kind, country and reason, shown for every number, also where the word is left out.

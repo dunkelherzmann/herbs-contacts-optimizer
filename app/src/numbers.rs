@@ -348,7 +348,7 @@ impl TypesView {
                 return;
             }
             if low {
-                ui.add(Label::new(RichText::new("Told from the number alone; not on WhatsApp is no proof that it is dead.").small().weak()).truncate());
+                ui.add(Label::new(RichText::new("Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is.").small().weak()).truncate());
             }
             for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."].into_iter().filter(|_| !low) {
                 ui.label(RichText::new(line).weak());
@@ -474,7 +474,8 @@ impl TypesView {
                                     ui.add(Label::new(RichText::new(if yes { "on WhatsApp" } else { "not on WhatsApp" }).small().weak()).selectable(false));
                                 }
                                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                                    let half = inner.width() * if inner.width() > 300.0 { 0.42 } else { 0.5 };
+                                    // The number is what the list is for: the name ends in "…" before it does.
+                                    let half = if inner.width() > 300.0 { inner.width() * 0.42 } else { (ui.available_width() - 136.0).max(40.0) };
                                     ui.allocate_ui_with_layout(egui::vec2(half, 28.0), Layout::left_to_right(Align::Center), |ui| {
                                         ui.set_width(half);
                                         ui.add(Label::new(who.as_str()).selectable(false).truncate());

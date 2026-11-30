@@ -2483,6 +2483,11 @@ fn the_new_dialogs_and_views_are_drawn_in_both_appearances() {
         for label in ["Mario Lizano, +506 8300 0130", "Mario Lizano and 1 other, 8300 0132"] {
             assert!(harness.get_by_label(label).rect().bottom() <= close.top(), "{label}");
         }
+        let mut harness = window(theme, |state| state.add_book(sample()));
+        harness.run();
+        press(&mut harness, "Ana García");
+        press(&mut harness, "Delete");
+        picture(&mut harness, &format!("delete-contact{end}.png"));
         let mut harness = window(theme, |state| {
             state.add_book(sample());
             state.say("The app closed by mistake last time".into(), "What happened is in /data/crash-1-shown.txt. It stays on this computer and is sent nowhere.".into());

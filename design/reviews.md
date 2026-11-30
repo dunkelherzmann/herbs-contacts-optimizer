@@ -26,3 +26,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · mockups of Check on WhatsApp (design/number-types-check*.png) · Designer PASS, 0 high · round 2 · @ 7bff6b1+changes · 8 low; not yet approved by Herbert
 - 2026-11-30 · delete one number and Put Back; Tidy Business and Job Names (target/pictures; Mac off screen) · Designer PASS, 0 high · round 1 · @ da0b3db+changes · judged at da0b3db; only text rules and tests changed after; lows in bugs.md
 - 2026-11-30 · mockups of Number Types and Check on WhatsApp (design/number-types*.png) · Herbert APPROVED · @ 3881512 · "Yes, build both"; Telegram not included
+- 2026-11-30 · Number Types, Check on WhatsApp and look changes as built (.build/pictures; Mac off screen) · Designer FAIL, 7 high · round 1 · @ c2a9c65 · finished state, headings, picture, whole button, low window fixed; Linux and Windows pictures and the two dialogs drawn

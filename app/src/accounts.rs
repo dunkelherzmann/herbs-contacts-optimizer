@@ -418,7 +418,7 @@ impl AppState {
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let label = RichText::new("Send").color(Color32::WHITE);
-                send = ui.add(Button::new(label).fill(crate::theme::of(ui).danger).min_size(SIZE)).on_hover_text("Send the changes to the account").clicked();
+                send = ui.add(Button::new(label).fill(crate::theme::of(ui).danger_fill).min_size(SIZE)).on_hover_text("Send the changes to the account").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(SIZE)).on_hover_text("Send nothing (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
             });
@@ -442,7 +442,7 @@ impl AppState {
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let label = RichText::new("Remove Account").color(Color32::WHITE);
-                remove = ui.add(Button::new(label).fill(crate::theme::of(ui).danger).min_size(SIZE)).on_hover_text("Take the account out of the app").clicked();
+                remove = ui.add(Button::new(label).fill(crate::theme::of(ui).danger_fill).min_size(SIZE)).on_hover_text("Take the account out of the app").clicked();
                 let cancel = ui.add(Button::new("Cancel").min_size(SIZE)).on_hover_text("Keep the account (Esc or Return)");
                 close = cancel.clicked() || ui.input(|i| i.key_pressed(Key::Enter));
             });
