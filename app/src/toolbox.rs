@@ -5,6 +5,7 @@ use crate::editor::Editor;
 use crate::ui::{count, list, pane, AppState, Dialog};
 use egui::{Align, Button, Checkbox, Color32, Label, Layout, RichText, TextEdit};
 use hco_core::countries::{self, COUNTRIES};
+use hco_core::names;
 use hco_core::optimize::{self, DataType};
 use hco_core::Contact;
 
@@ -19,6 +20,7 @@ pub enum Kind {
     Missing,
     FillNames,
     TidyNames,
+    TidyBusiness,
     Capitalization,
     CountryCodes,
     SimplifyNumbers,
@@ -29,7 +31,7 @@ pub enum Kind {
 
 const GROUPS: [(&str, &[Kind]); 3] = [
     ("DUPLICATES AND MERGING", &[Kind::Duplicates, Kind::InnerDuplicates, Kind::Similar, Kind::Merging, Kind::ManualMerging]),
-    ("REPAIRS", &[Kind::Invalid, Kind::Missing, Kind::FillNames, Kind::TidyNames, Kind::Capitalization, Kind::CountryCodes, Kind::SimplifyNumbers, Kind::SearchReplace]),
+    ("REPAIRS", &[Kind::Invalid, Kind::Missing, Kind::FillNames, Kind::TidyNames, Kind::TidyBusiness, Kind::Capitalization, Kind::CountryCodes, Kind::SimplifyNumbers, Kind::SearchReplace]),
     ("MASS DELETE", &[Kind::MassDelete, Kind::MassDeleteData]),
 ];
 
@@ -45,6 +47,7 @@ impl Kind {
             Kind::Missing => "Missing Information",
             Kind::FillNames => "Fill In Empty Names",
             Kind::TidyNames => "Tidy Names",
+            Kind::TidyBusiness => "Tidy Business and Job Names",
             Kind::Capitalization => "Capitalization",
             Kind::CountryCodes => "Country Codes",
             Kind::SimplifyNumbers => "Simplify Numbers",
@@ -65,6 +68,7 @@ impl Kind {
             Kind::Invalid => "Find contacts that look wrong",
             Kind::Missing => "Find contacts without a name or a way to reach them",
             Kind::FillNames => "Name contacts that have none",
+            Kind::TidyBusiness => "Put spaces between words written together, LikeThis",
             Kind::TidyNames => "Join every name into the Name field, or split it into parts",
             Kind::Capitalization => "Fix names in all capitals or all small letters",
             Kind::CountryCodes => "Put a country code in front of numbers that have none",
@@ -85,6 +89,7 @@ impl Kind {
             Kind::Invalid => "These contacts have no name and no data, a phone number without digits, or an e-mail address without @. Tick the ones to delete.",
             Kind::Missing => "These contacts have no name, or neither a phone number nor an e-mail address. Edit them to fill in what is missing.",
             Kind::FillNames => "These contacts have no name. Ticked ones are named after their company, e-mail address or phone number.",
+            Kind::TidyBusiness => "Business names, departments, job titles and names with words written together, LikeThis. Ticked ones get their spaces. Where a word begins is a guess from the capitals, so look them over: nothing comes ticked.",
             Kind::TidyNames => "Every contact whose name the fix would change. Joining puts the whole name in the Name field and empties the middle and last; splitting puts it in first, middle and last. Names that repeat the middle and last in the Name field (a leftover from merging) come ticked.",
             Kind::Capitalization => "These names are in all capitals or all small letters. Ticked ones are fixed.",
             Kind::CountryCodes => "These numbers have no country code. Choose the country for all of them, then change it line by line where it differs: pick a country or type a code. Ticked numbers get their code.",
@@ -187,6 +192,8 @@ pub struct Step {
     /// Tidy Names: how to fix a redundant name — false joins the whole name into the Name field
     /// (and empties the parts), true splits the Name field into first, middle and last.
     pub split_names: bool,
+    /// Tidy Business and Job Names: fix the capitals too.
+    pub capitals: bool,
     /// Shows one line at a time, at this place, when set.
     pub one_at_a_time: bool,
     pub at: usize,
@@ -215,7 +222,7 @@ fn shown_name(c: &Contact) -> String {
 
 impl Step {
     pub fn new(kind: Kind, contacts: &[Contact]) -> Self {
-        let mut step = Step { kind, proposals: Vec::new(), pattern: String::new(), replacement: String::new(), data: DataType::Note, country: None, code: String::new(), split_names: false, one_at_a_time: false, at: 0, target: None, preview: None, wizard: None };
+        let mut step = Step { kind, proposals: Vec::new(), pattern: String::new(), replacement: String::new(), data: DataType::Note, country: None, code: String::new(), split_names: false, capitals: false, one_at_a_time: false, at: 0, target: None, preview: None, wizard: None };
         step.refresh(contacts);
         step
     }
@@ -302,6 +309,7 @@ impl Step {
         let each = |change: &dyn Fn(&Contact) -> Option<String>| -> Vec<Proposal> {
             contacts.iter().enumerate().filter_map(|(index, c)| change(c).map(|detail| one(index, detail))).collect()
         };
+        let capitals = self.capitals;
         self.proposals = match self.kind {
             Kind::Duplicates => optimize::duplicate_groups(contacts)
                 .into_iter()
@@ -334,6 +342,12 @@ impl Step {
                 let mut named = c.clone();
                 optimize::fill_empty_name(&mut named).then(|| format!("→ {}", named.display_name))
             }),
+            Kind::TidyBusiness => contacts
+                .iter()
+                .enumerate()
+                .flat_map(|(index, c)| names::Label::ALL.into_iter().enumerate().filter_map(move |(field, label)| label.tidy(&mut c.clone(), capitals).map(|texts| (index, field, label, texts))))
+                .map(|(index, field, label, (before, after))| Proposal { contacts: vec![index], phone: field, title: before, detail: format!("→ {after} ({})", label.word()), ..Proposal::default() })
+                .collect(),
             Kind::TidyNames => {
                 let split = self.split_names;
                 contacts
@@ -434,6 +448,7 @@ impl Step {
             Kind::Merging | Kind::ManualMerging => "Merge".to_string(),
             Kind::SearchReplace => "Replace".to_string(),
             Kind::CountryCodes => format!("Add {}", count(self.proposals.iter().filter(|p| p.ticked && !p.code.trim_start_matches('+').is_empty()).count(), "Code")),
+            Kind::TidyBusiness => format!("Fix {}", count(n, "Text")),
             _ => format!("Fix {}", count(n, "Contact")),
         }
     }
@@ -494,6 +509,7 @@ impl Step {
                     match self.kind {
                         Kind::InnerDuplicates => drop(optimize::remove_inner_duplicates(c)),
                         Kind::FillNames => drop(optimize::fill_empty_name(c)),
+                        Kind::TidyBusiness => drop(names::Label::ALL[proposal.phone].tidy(c, self.capitals)),
                         Kind::TidyNames => drop(c.tidy_name(self.split_names)),
                         Kind::Capitalization => drop(optimize::capitalize_contact(c)),
                         Kind::SimplifyNumbers => drop(optimize::simplify_numbers(c)),
@@ -502,7 +518,7 @@ impl Step {
                         _ => {}
                     }
                 }
-                format!("Changed {}.", count(changed, "contact"))
+                format!("Changed {}.", count(changed, if self.kind == Kind::TidyBusiness { "text" } else { "contact" }))
             }
         };
         doomed.sort_unstable();
@@ -557,6 +573,20 @@ impl Step {
                     combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Data to delete: {}", self.data.label())));
                     combo.response.on_hover_text("The kind of data to take out of the ticked contacts");
                     again |= before != self.data;
+                });
+            }
+            if self.kind == Kind::TidyBusiness {
+                ui.horizontal(|ui| {
+                    ui.label("Fix");
+                    let before = self.capitals;
+                    let label = |capitals: bool| if capitals { "Spaces and capitals" } else { "Spaces between words" };
+                    let combo = egui::ComboBox::from_id_salt("tidy business").selected_text(label(self.capitals)).width(220.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.capitals, false, label(false));
+                        ui.selectable_value(&mut self.capitals, true, label(true));
+                    });
+                    combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Fix: {}", label(self.capitals))));
+                    combo.response.on_hover_text("Also turn business, department and job names in all capitals or all small letters into ordinary ones");
+                    again |= before != self.capitals;
                 });
             }
             if self.kind == Kind::TidyNames {
