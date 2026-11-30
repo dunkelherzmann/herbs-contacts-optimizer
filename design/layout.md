@@ -242,8 +242,6 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 - **Help:** About Herb's Contacts Optimizer
 - **Last:** Quit Herb's Contacts Optimizer (⌘Q) on the Mac, Quit (Ctrl+Q) on Linux, Exit (Ctrl+Q) on Windows
 
-No Accounts menu (accounts removed 2026-11-28).
-
 ## Closing the window
 
 Closing or quitting with unsaved changes, or with something typed in an open form, asks first: Cancel (default) goes back,

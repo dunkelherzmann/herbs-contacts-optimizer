@@ -1,7 +1,7 @@
 # Herb's Contacts Optimizer
 
 A desktop app for cleaning up address books. It finds duplicates, merges and repairs contacts, and moves them
-between files and accounts. It runs on macOS, Linux and Windows and is written in Rust.
+between files. It runs on macOS, Linux and Windows and is written in Rust.
 
 I build it for my own use and share it as it is. It is a testing app: there is no support, no promise of
 fixes, and parts of it are unfinished. `enhancements.md` says which.
@@ -15,12 +15,13 @@ fixes, and parts of it are unfinished. `enhancements.md` says which.
 - Shows every proposed change as a tick list first. Nothing is written until you save.
 - A wizard walks through the clean-up steps in order; the Toolbox runs any one of them alone.
 - Edits contacts one by one or many at once, pictures included.
-- Connects to iCloud and other CardDAV servers. Sign-ins stay in the app's own encrypted store.
+- Works on contact files and the export files of other services (download, clean, upload again). It connects
+  to no account and sends nothing anywhere.
 
 ## Before you trust it with real contacts
 
-Saving to an account has only been tried against a test server, never against a real iCloud, Fastmail or
-Nextcloud account. Export a backup of your contacts first. Google and Microsoft accounts are not built yet.
+Export a backup of your contacts first. Saving never overwrites the file you opened (the changes go to a copy
+beside it), and the app keeps the earlier version as a backup.
 
 ## Getting it
 
