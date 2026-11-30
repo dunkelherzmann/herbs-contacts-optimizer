@@ -105,9 +105,7 @@ fn main() -> eframe::Result {
             if let Some(report) = herbs_contacts_optimizer::crash::last(&state.data_dir) {
                 state.say("The app closed by mistake last time".into(), format!("What happened is in {}. It stays on this computer and is sent nowhere.", report.display()));
             }
-            for path in std::env::args_os().skip(1).filter(|arg| !arg.to_string_lossy().starts_with("--")) {
-                state.open_path(path.into());
-            }
+            state.take_files(std::env::args_os().skip(1).filter(|arg| !arg.to_string_lossy().starts_with("--")).map(Into::into).collect());
             Ok(Box::new(Window {
                 state,
                 on_top: None,

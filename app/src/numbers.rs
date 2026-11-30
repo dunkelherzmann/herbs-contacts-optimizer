@@ -362,8 +362,11 @@ impl TypesView {
                 let line = if self.service == Service::Telegram { "Told from the number alone. Not found on Telegram may only mean hidden; a Yes doesn't show whose it is." } else { "Told from the number alone. A No is no proof that it is dead, a Yes doesn't show whose it is." };
                 ui.add(Label::new(RichText::new(line).small().weak()).truncate());
             }
-            for line in ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."].into_iter().filter(|_| !low) {
-                ui.label(RichText::new(line).weak());
+            let lines = ["The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here.", "A shop or office on an ordinary mobile or fixed number can't be told apart from a person.", "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is."];
+            // All of them smaller where one would not fit its line.
+            let too_wide = lines.iter().any(|line| ui.fonts_mut(|fonts| fonts.layout_no_wrap(line.to_string(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE).size().x) > ui.available_width());
+            for line in lines.into_iter().filter(|_| !low) {
+                ui.label(if too_wide { RichText::new(line).small().weak() } else { RichText::new(line).weak() });
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
@@ -726,8 +729,12 @@ impl CheckView {
                         let words = figures.iter().map(|(each, done, ..)| format!("{} {done}", each.name())).collect::<Vec<_>>().join(", ");
                         ui.label(RichText::new(format!("{words} of {total}")).small().weak()).on_hover_text(&unopened);
                     } else if total > 0 {
-                        ui.allocate_ui_with_layout(egui::vec2(236.0, 52.0), Layout::top_down(Align::Max), |ui| {
-                            ui.set_width(236.0);
+                        // In a column of its own, beside the title too, which keeps its place under the way back.
+                        let corner = ui.available_rect_before_wrap();
+                        let column = egui::Rect::from_min_size(egui::pos2(corner.right() - 250.0, corner.top() - 12.0), egui::vec2(250.0, 60.0));
+                        let mut side = ui.new_child(egui::UiBuilder::new().max_rect(column).layout(Layout::top_down(Align::Max)));
+                        side.allocate_ui_with_layout(egui::vec2(250.0, 52.0), Layout::top_down(Align::Max), |ui| {
+                            ui.set_width(250.0);
                             ui.spacing_mut().item_spacing.y = 0.0;
                             ui.spacing_mut().interact_size.y = 16.0;
                             for (each, done, ..) in &figures {

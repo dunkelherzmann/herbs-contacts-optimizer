@@ -109,6 +109,11 @@ impl AppState {
             });
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                // Under the quit question, which stands over them, the buttons are out of the way.
+                if resting {
+                    ui.add_space(26.0);
+                    return;
+                }
                 let size = egui::vec2(80.0, 26.0);
                 apply = crate::toolbox::primary(ui, !form.is_empty(), &format!("Change {}", count(ticked, "Contact"))).on_hover_text("Put the filled-in fields into the ticked contacts. The file changes only when you save.").clicked();
                 cancel = ui.add(Button::new("Cancel").min_size(size)).on_hover_text("Change nothing (Esc)").clicked();

@@ -2949,9 +2949,13 @@ fn edit_ticked_contacts_fits_the_smallest_window_and_stays_readable_under_the_qu
         let rect = harness.get_by_label(label).rect();
         assert!(rect.top() > 0.0 && rect.bottom() < 448.0, "{label}: {rect:?}");
     }
+    type_into(&mut harness, "Company", "Apex");
+    assert!(close_window(&mut harness));
+    harness.run();
+    picture(&mut harness, "quit-over-edit-small-dark.png");
+    press(&mut harness, "Cancel");
     harness.set_size(egui::vec2(1000.0, 780.0));
     harness.run();
-    type_into(&mut harness, "Company", "Apex");
     assert!(close_window(&mut harness));
     harness.run();
     picture(&mut harness, "quit-over-edit-dark.png");
@@ -3028,4 +3032,60 @@ fn everything_is_drawn_in_light_and_dark() {
         harness.run_steps(60);
         picture(&mut harness, &format!("all-hover-{end}.png"));
     }
+}
+
+#[test]
+fn the_menu_rests_under_a_form_and_a_waiting_file_is_asked_about() {
+    let dir = scratch("waiting");
+    let good = dir.join("Good.vcf");
+    std::fs::write(&good, Format::VCard3.write(&[person("Olga", "555 0900", "")]).unwrap()).unwrap();
+    let mut harness = main_window(egui::Theme::Light);
+    harness.state_mut().as_mut().unwrap().books[0].changed = false;
+    press(&mut harness, "Delete");
+    let menu = harness.get_by_role_and_label(egui::Role::Button, "Main Menu").rect().center();
+    harness.hover_at(menu);
+    harness.drag_at(menu);
+    harness.drop_at(menu);
+    harness.run();
+    assert!(harness.query_by_label("Restore Backup…").is_none());
+    if state(&harness).no_dialog() {
+        press(&mut harness, "Delete");
+    }
+    drop_file(&mut harness, &good);
+    // Quitting now would lose the file without a word: it asks.
+    assert!(close_window(&mut harness));
+    harness.get_by_label("1 file is still waiting to be opened.");
+    press(&mut harness, "Cancel");
+    harness.get_by_label("Delete this contact?");
+    press(&mut harness, "Cancel");
+    harness.run();
+    assert_eq!(state(&harness).books.last().unwrap().name, "Good.vcf");
+    // Several at once: each that can't be opened says so, and the others open.
+    harness.state_mut().as_mut().unwrap().take_files(vec![dir.join("One.vcf"), dir.join("Two.vcf"), good]);
+    harness.run();
+    let before = state(&harness).books.len();
+    for name in ["One.vcf", "Two.vcf"] {
+        harness.get_by_label_contains(&format!("“{name}” could not be opened"));
+        press(&mut harness, "OK");
+        harness.run();
+    }
+    assert_eq!(state(&harness).books.len(), before + 1);
+}
+
+#[test]
+fn hover_texts_and_the_small_form_are_drawn() {
+    use herbs_contacts_optimizer::toolbox::Kind;
+    for (kind, name) in [(Kind::ManualMerging, "hover-merge-by-hand.png"), (Kind::Similar, "hover-similar.png")] {
+        let mut harness = step(kind);
+        harness.get_all_by_label("555 0100").next().unwrap().hover();
+        harness.run_steps(60);
+        harness.get_by_label("555 0100, bob@example.org");
+        picture(&mut harness, name);
+    }
+    let mut harness = main_window(egui::Theme::Light);
+    harness.set_size(egui::vec2(876.0, 456.0));
+    harness.run();
+    press(&mut harness, "Edit Ticked…");
+    harness.run();
+    picture(&mut harness, "bulk-edit-small-light.png");
 }

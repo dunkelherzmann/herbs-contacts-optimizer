@@ -554,7 +554,7 @@ impl AppState {
 
     /// True while quitting would lose something, unless Quit Without Saving was pressed.
     pub fn unsaved(&self) -> bool {
-        !self.quitting && (self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
+        !self.quitting && (!self.waiting.is_empty() || self.books.iter().any(|book| book.changed) || self.dialog.typed() || matches!(self.dialog, Dialog::ConfirmQuit(_)))
     }
 
     /// Whether nothing is open over or in the window.
@@ -657,9 +657,7 @@ impl AppState {
                     .add_filter("Contacts", &["vcf", "vcard", "csv", "tsv", "txt", "ldif", "ldi", "json", "xml", "xlsx"])
                     .add_filter("All files", &["*"])
                     .pick_files();
-                for path in picked.unwrap_or_default() {
-                    self.open_path(path);
-                }
+                self.take_files(picked.unwrap_or_default());
             }
             Command::Save => self.save(),
             Command::Restore => self.restore_backup(),
@@ -990,7 +988,7 @@ impl AppState {
     fn main_menu(&mut self, ui: &mut egui::Ui, command: &mut Option<Command>) {
         let has_book = !self.books.is_empty();
         // While a work view is open, only View and Help work: the rest would change what it shows.
-        let free = !self.working();
+        let free = !self.working() && self.no_dialog();
         let key = |ui: &egui::Ui, shortcut: &KeyboardShortcut| ui.ctx().format_shortcut(shortcut);
         let (menu, _) = egui::containers::menu::MenuButton::from_button(Button::new("     ").min_size(egui::vec2(34.0, 26.0))).ui(ui, |ui| {
             ui.set_min_width(230.0);
@@ -1017,7 +1015,7 @@ impl AppState {
                     ui.disable();
                 }
                 let selected = self.selected.is_some();
-                for (back, label, value, shortcut, nothing) in [(true, "Undo", Command::Undo, &UNDO, "Nothing to take back"), (false, "Redo", Command::Redo, &REDO, "Nothing to do again")] {
+                for (back, label, value, shortcut, nothing) in [(true, "Undo", Command::Undo, &UNDO, "Nothing to take back"), (false, "Redo", Command::Redo, if cfg!(target_os = "macos") { &REDO } else { &REDO_Y }, "Nothing to do again")] {
                     let what = self.can_go(back).map(str::to_string);
                     let hover = what.as_ref().map_or(nothing.to_string(), |what| format!("{label}: {what}"));
                     // Named by what it takes back, as far as it fits; the hover text has it whole.
@@ -1127,6 +1125,7 @@ impl AppState {
                 Some(path) => path.display().to_string(),
                 None => book.name.clone(),
             };
+            let hover = if book.read_only() { format!("{hover} (read-only)") } else { hover };
             let row = row.on_hover_text(format!("{hover}\n{}-click, Shift-click or drag to select several", if cfg!(target_os = "macos") { "Command" } else { "Ctrl" }));
             if row.clicked() {
                 picked = Some(index);
@@ -1806,6 +1805,9 @@ impl AppState {
             if typed {
                 ui.label("What you typed in the open form is not kept yet. It is lost if you quit now.");
             }
+            if !self.waiting.is_empty() {
+                ui.label(format!("{} still waiting to be opened.", if self.waiting.len() == 1 { "1 file is".to_string() } else { format!("{} files are", self.waiting.len()) }));
+            }
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let danger = Button::new(RichText::new("Quit Without Saving").color(Color32::WHITE)).fill(theme::of(ui).danger_fill).min_size(egui::vec2(80.0, 26.0));
@@ -2188,6 +2190,11 @@ pub(crate) fn radio(ui: &mut egui::Ui, on: bool, label: &str) -> egui::Response 
     response
 }
 
+/// How wide these words are.
+fn wide_of(ui: &egui::Ui, words: &str, font: egui::FontId) -> f32 {
+    ui.fonts_mut(|fonts| fonts.layout_no_wrap(words.to_string(), font, Color32::WHITE).size().x)
+}
+
 /// An address book's row in the sidebar: filled with the selection's colour when it is shown or chosen.
 fn book_row(ui: &mut egui::Ui, label: &str, book: &Book, on: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 24.0), Sense::click_and_drag());
@@ -2208,7 +2215,20 @@ fn book_row(ui: &mut egui::Ui, label: &str, book: &Book, on: bool) -> egui::Resp
         let text = |text: RichText, color: Color32| Label::new(text.color(color)).selectable(false).truncate();
         ui.add(text(RichText::new(book.contacts.len().to_string()), quiet));
         if book.read_only() {
-            ui.add(text(RichText::new("(read-only)").small(), quiet));
+            let font = |style: egui::TextStyle| style.resolve(ui.style());
+            let (body, small) = (font(egui::TextStyle::Body), font(egui::TextStyle::Small));
+            let (needed, words) = (wide_of(ui, label, body), wide_of(ui, "(read-only)", small));
+            if needed + words + 4.0 <= ui.available_width() {
+                ui.add(text(RichText::new("(read-only)").small(), quiet));
+            } else {
+                // The name comes first: a small lock says the same.
+                let (place, lock) = ui.allocate_exact_size(egui::vec2(10.0, 14.0), Sense::hover());
+                lock.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, "(read-only)"));
+                let c = place.center();
+                ui.painter().rect_filled(egui::Rect::from_min_max(c + egui::vec2(-4.0, -1.0), c + egui::vec2(4.0, 5.0)), 1.5, quiet);
+                let arc: Vec<egui::Pos2> = [(-2.5, -1.0), (-2.5, -3.5), (-1.5, -5.0), (1.5, -5.0), (2.5, -3.5), (2.5, -1.0)].into_iter().map(|(x, y)| c + egui::vec2(x, y)).collect();
+                ui.painter().line(arc, egui::Stroke::new(1.2, quiet));
+            }
         }
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             // For the eye only: the row itself has the name for screen readers.

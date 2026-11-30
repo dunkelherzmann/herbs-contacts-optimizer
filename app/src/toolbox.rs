@@ -568,8 +568,12 @@ impl Step {
             } else {
                 self.kind.description()
             };
-            ui.label(RichText::new(description).weak());
-            ui.add_space(6.0);
+            if small {
+                ui.add(Label::new(RichText::new(description).small().weak()).truncate());
+            } else {
+                ui.label(RichText::new(description).weak());
+                ui.add_space(6.0);
+            }
 
             let mut again = false;
             if self.kind == Kind::SearchReplace {
@@ -707,7 +711,9 @@ impl Step {
                     if !low {
                         ui.add_space(4.0);
                     }
-                    group_header(ui, &format!("CONTACT {} OF {total}", at + 1));
+                    if !low {
+                        group_header(ui, &format!("CONTACT {} OF {total}", at + 1));
+                    }
                     if set.is_none() {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(shown_name(c)).size(16.0).strong());
@@ -731,7 +737,7 @@ impl Step {
                         ui.label(RichText::new("Nothing for this step in this contact.").weak());
                     }
                     if let Some(line) = set {
-                        let room = body - ui.min_rect().height() - NAVIGATION - if self.preview == Some(line) && self.preview_set(&book.contacts).is_some() { PREVIEW_HEIGHT + 40.0 } else { 0.0 };
+                        let room = body - ui.min_rect().height() - if low { 40.0 } else { NAVIGATION } - if !low && self.preview == Some(line) && self.preview_set(&book.contacts).is_some() { PREVIEW_HEIGHT + 40.0 } else { 0.0 };
                         let mut on = self.preview == Some(line);
                         let only = low && on;
                         set_list(ui, &mut self.proposals[line], &book.contacts, at, room, &mut edit, &mut delete, &mut on, only);
@@ -762,6 +768,9 @@ impl Step {
                         }
                         if ui.add_enabled(found_after.is_some(), Button::new("Next Found")).on_hover_text("Skip to the next contact the step found something in").clicked() {
                             go = found_after.map_or(0, |i| (i - at) as i64);
+                        }
+                        if low {
+                            ui.label(RichText::new(format!("Contact {} of {total}", at + 1)).small().weak());
                         }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ticks && !lines.is_empty() {
@@ -844,7 +853,7 @@ impl Step {
                 }
                 if let Some(set) = self.preview_set(&book.contacts) {
                     // Down to the footer, so a long one shows as much as there is room for.
-                    let height = (body - (ui.cursor().top() - ui.min_rect().top()) - 46.0).max(if low { 60.0 } else { PREVIEW_HEIGHT });
+                    let height = (body - (ui.cursor().top() - ui.min_rect().top()) - 60.0).max(if low { 60.0 } else { PREVIEW_HEIGHT });
                     merged_preview(ui, &book.contacts, &set, height, &pictures);
                 }
             });
@@ -1007,7 +1016,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
     if only_header {
         return;
     }
-    let rows = ((room - BUTTON.y - 12.0) / SET_ROW).floor().max(1.0).min(members.len() as f32);
+    let rows = ((room - BUTTON.y - if room < 260.0 { 8.0 } else { 12.0 }) / SET_ROW).floor().max(1.0).min(members.len() as f32);
     let height = rows * SET_ROW;
     list(ui, height, |ui| {
         // Rows touch, every other one on a faint band, as in the Toolbox.
@@ -1024,7 +1033,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
             if n % 2 == 1 {
                 ui.painter().rect_filled(rect, 6.0, ui.visuals().faint_bg_color);
             }
-            let row = egui::UiBuilder::new().id_salt(("entry", index)).max_rect(rect.shrink2(egui::vec2(10.0, 0.0))).layout(Layout::right_to_left(Align::Center));
+            let row = egui::UiBuilder::new().id_salt(("entry", index)).max_rect(rect).layout(Layout::right_to_left(Align::Center));
             ui.scope_builder(row, |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 let remove = delete_button(ui).on_hover_text("Delete this contact, after asking, then come back here");
@@ -1072,7 +1081,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
 /// finds its country. Laid out for a right-to-left row when `salt` is "line".
 pub fn country_picker(ui: &mut egui::Ui, salt: &str, country: &mut Option<usize>, code: &mut String) {
     let field = |ui: &mut egui::Ui, country: &mut Option<usize>, code: &mut String| {
-        let edit = ui.add(TextEdit::singleline(code).hint_text("+code").desired_width(52.0)).on_hover_text("The country code, typed by hand: +34, +1…");
+        let edit = ui.add(TextEdit::singleline(code).hint_text("+code").desired_width(66.0)).on_hover_text("The country code, typed by hand: +34, +1…");
         edit.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Country code"));
         if edit.changed() {
             *country = countries::by_code(code).and_then(|found| COUNTRIES.iter().position(|c| c.iso == found.iso));
