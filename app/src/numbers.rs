@@ -109,11 +109,6 @@ impl Numbers {
         (word != label && !(word == "mobile" && label == "cell")).then_some(word)
     }
 
-    pub fn answer_words(&self, number: &str) -> Option<String> {
-        let words: Vec<&str> = Service::ALL.into_iter().filter_map(|service| self.on(service, number).map(|yes| service.words(yes))).collect();
-        (!words.is_empty()).then(|| words.join(" · "))
-    }
-
     /// A number's exact kind, country and answer, for its hover text.
     pub fn hover(&self, number: &str) -> String {
         let mut lines = match self.read(number) {
@@ -499,7 +494,7 @@ impl TypesView {
                                 }
                                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                                     // The number is what the list is for: the name ends in "…" before it does.
-                                    let half = if inner.width() > 300.0 { inner.width() * 0.42 } else { (ui.available_width() - 136.0).max(40.0) };
+                                    let half = if inner.width() > 300.0 { (inner.width() * 0.42).min((ui.available_width() - 136.0).max(40.0)) } else { (ui.available_width() - 136.0).max(40.0) };
                                     ui.allocate_ui_with_layout(egui::vec2(half, 28.0), Layout::left_to_right(Align::Center), |ui| {
                                         ui.set_width(half);
                                         ui.add(Label::new(who.as_str()).selectable(false).truncate());
@@ -730,12 +725,15 @@ impl CheckView {
                         let words = figures.iter().map(|(each, done, ..)| format!("{} {done}", each.name())).collect::<Vec<_>>().join(", ");
                         ui.label(RichText::new(format!("{words} of {total}")).small().weak()).on_hover_text(&unopened);
                     } else if total > 0 {
-                        ui.vertical(|ui| {
-                            ui.spacing_mut().item_spacing.y = 1.0;
+                        ui.allocate_ui_with_layout(egui::vec2(236.0, 36.0), Layout::top_down(Align::Max), |ui| {
+                            ui.set_width(236.0);
+                            ui.spacing_mut().item_spacing.y = 0.0;
+                            ui.spacing_mut().interact_size.y = 16.0;
                             for (each, done, ..) in &figures {
-                                ui.horizontal(|ui| {
-                                    ui.label(RichText::new(format!("{} {done} of {total}", each.name())).small());
+                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                    ui.set_height(16.0);
                                     let (track, _) = ui.allocate_exact_size(egui::vec2(110.0, 5.0), Sense::hover());
+                                    ui.label(RichText::new(format!("{} {done} of {total}", each.name())).small());
                                     let part = egui::Rect::from_min_size(track.min, egui::vec2(track.width() * *done as f32 / total as f32, track.height()));
                                     ui.painter().rect_filled(track, 2.5, ui.visuals().widgets.inactive.weak_bg_fill);
                                     ui.painter().rect_filled(part, 2.5, ui.visuals().selection.bg_fill);
@@ -865,6 +863,7 @@ impl CheckView {
                                 ui.allocate_ui_with_layout(egui::vec2(width, CHECK_ROW), Layout::top_down(Align::Min), |ui| {
                                     ui.set_width(width);
                                     ui.spacing_mut().item_spacing.y = 2.0;
+                                    ui.spacing_mut().interact_size.y = 24.0;
                                     ui.add_space(4.0);
                                     for service in Service::ALL {
                                         let recorded = state.numbers.answer(service, number).cloned();
@@ -1152,7 +1151,7 @@ fn country_row_low(ui: &mut egui::Ui, state: &mut AppState) {
 }
 
 /// The height of a number's row in Check Numbers.
-const CHECK_ROW: f32 = 54.0;
+const CHECK_ROW: f32 = 58.0;
 
 /// What Next Unchecked looks for.
 fn seek_list(ui: &mut egui::Ui, seek: &mut Seek) {

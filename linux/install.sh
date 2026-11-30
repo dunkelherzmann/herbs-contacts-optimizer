@@ -8,6 +8,6 @@ cargo build --release -p herbs-contacts-optimizer
 install -Dm755 target/release/herbs-contacts-optimizer "$PREFIX/bin/herbs-contacts-optimizer"
 install -Dm644 "linux/data/$ID.desktop" "$PREFIX/share/applications/$ID.desktop"
 install -Dm644 "linux/data/$ID.metainfo.xml" "$PREFIX/share/metainfo/$ID.metainfo.xml"
-for size in 256x256 512x512; do
+for size in 16x16 32x32 256x256 512x512; do
     install -Dm644 "linux/icons/hicolor/$size/apps/$ID.png" "$PREFIX/share/icons/hicolor/$size/apps/$ID.png"
 done

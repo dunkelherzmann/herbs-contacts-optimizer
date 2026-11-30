@@ -1344,14 +1344,28 @@ impl AppState {
                         // The type and the answer, as far as there is room beside the number.
                         let needed = ui.fonts_mut(|fonts| fonts.layout_no_wrap(phone.value.clone(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) + 8.0;
                         let type_word = self.numbers.word_beside(&phone.value, &phone.kind);
-                        let answer = self.numbers.answer_words(&phone.value);
-                        let told = type_word.map(str::to_string);
-                        for words in [vec![told, answer.clone()], vec![answer]] {
-                            let text = words.into_iter().flatten().collect::<Vec<_>>().join(" · ");
-                            let width = ui.fonts_mut(|fonts| fonts.layout_no_wrap(text.clone(), egui::TextStyle::Small.resolve(ui.style()), Color32::WHITE).size().x);
-                            if !text.is_empty() && needed + width + 8.0 <= ui.available_width() {
-                                ui.label(RichText::new(text).small().weak());
-                                break;
+                        // One small line for each: the type with the WhatsApp answer, then Telegram's. The type gives way first.
+                        let answers: Vec<&str> = Service::ALL.into_iter().filter_map(|service| self.numbers.on(service, &phone.value).map(|yes| service.words(yes))).collect();
+                        let mut lines: Vec<String> = answers.iter().map(|words| words.to_string()).collect();
+                        let small = egui::TextStyle::Small.resolve(ui.style());
+                        let wide = |ui: &egui::Ui, text: &str| ui.fonts_mut(|fonts| fonts.layout_no_wrap(text.to_string(), small.clone(), Color32::WHITE).size().x);
+                        if let Some(word) = type_word {
+                            let first = lines.first().map_or(word.to_string(), |line| format!("{word} · {line}"));
+                            if needed + wide(ui, &first) + 8.0 <= ui.available_width() {
+                                if lines.is_empty() {
+                                    lines.push(first);
+                                } else {
+                                    lines[0] = first;
+                                }
+                            }
+                        }
+                        let width = lines.iter().map(|line| wide(ui, line)).fold(0.0, f32::max);
+                        if !lines.is_empty() && needed + width + 8.0 <= ui.available_width() {
+                            let height = if lines.len() > 1 { 28.0 } else { 16.0 };
+                            let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), Sense::hover());
+                            for (at, line) in lines.iter().enumerate() {
+                                let place = egui::Rect::from_min_size(egui::pos2(rect.left(), rect.top() + at as f32 * 14.0), egui::vec2(width, 14.0));
+                                ui.put(place, Label::new(RichText::new(line).small().weak()).halign(Align::RIGHT));
                             }
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {

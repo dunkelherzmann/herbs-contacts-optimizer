@@ -2582,6 +2582,7 @@ fn telegram_is_checked_beside_whatsapp_with_its_own_keys_answers_and_filter() {
         harness.get_by_label("Telegram: a number not found on Telegram");
         assert!(harness.query_by_label("Tick Mario Lizano").is_some() && harness.query_by_label("Tick Zoe Smith").is_none());
         press(&mut harness, "Mario Lizano");
+        assert!(harness.query_by_label("on WhatsApp").is_some() && harness.query_by_label("not found on Telegram").is_some(), "both answers in the panel");
         picture(&mut harness, &format!("panel-telegram{end}.png"));
     }
 }
