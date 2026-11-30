@@ -1400,17 +1400,18 @@ impl AppState {
         }
     }
 
-    pub(crate) fn delete_number(&mut self, index: usize, at: usize) {
-        let Some(book) = self.books.get_mut(self.current) else { return };
+    pub(crate) fn delete_number(&mut self, index: usize, at: usize) -> bool {
+        let Some(book) = self.books.get_mut(self.current) else { return false };
         let of = book.contacts.len();
-        let Some(c) = book.contacts.get_mut(index) else { return };
+        let Some(c) = book.contacts.get_mut(index) else { return false };
         if at >= c.phones.len() {
-            return;
+            return false;
         }
         let number = c.phones.remove(at);
         self.status = format!("Deleted the number {}.", number.value);
         self.deleted_numbers.push(DeletedNumber { book: book.name.clone(), path: book.path.clone(), index, of, after: c.clone(), at, number });
         book.changed = true;
+        true
     }
 
     /// The last number deleted from the selected contact, as long as nothing else changed in it.

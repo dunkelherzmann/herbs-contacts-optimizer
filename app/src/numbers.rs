@@ -21,7 +21,7 @@ pub struct Numbers {
     /// The country for numbers without a code, as chosen, and else as most numbers here have it.
     chosen: Option<&'static str>,
     guess: Option<&'static str>,
-    guessed_for: Option<(String, usize)>,
+    guessed_for: Option<String>,
     seen: RefCell<HashMap<String, Result<Read, Reason>>>,
     pub answers: Answers,
     /// The answers' file could not be read or set aside: it is never written over.
@@ -66,8 +66,8 @@ impl Numbers {
 
     /// The country most of this address book's numbers have, for those without a code.
     pub fn guess_from(&mut self, book: &str, contacts: &[Contact]) {
-        let key = (book.to_string(), contacts.len());
-        if self.guessed_for.as_ref() == Some(&key) {
+        // Once for an address book: an answer recorded under the guess must not lose its number when a contact goes.
+        if self.guessed_for.as_deref() == Some(book) {
             return;
         }
         let mut counts: BTreeMap<&'static str, usize> = BTreeMap::new();
@@ -76,7 +76,7 @@ impl Numbers {
         }
         counts.remove("001");
         self.guess = counts.into_iter().max_by_key(|&(_, n)| n).map(|(iso, _)| iso);
-        self.guessed_for = Some(key);
+        self.guessed_for = Some(book.to_string());
         self.seen.borrow_mut().clear();
     }
 
@@ -598,9 +598,12 @@ impl CheckView {
                     self.done.push(Done::Answer { full, before, index, row, what });
                 }
             }
-            Some(Done::Deleted { index, row, .. }) => {
-                state.put_number_back(index);
-                (self.at, self.row) = (index, row);
+            Some(Done::Deleted { index, row, what }) => {
+                if state.put_number_back(index).is_some() {
+                    (self.at, self.row) = (index, row);
+                } else {
+                    state.status = format!("This can't be put back, because the contact changed since: {what}.");
+                }
             }
             None => {}
         }
@@ -664,7 +667,10 @@ impl CheckView {
                 ui.horizontal(|ui| country_row(ui, state, "Numbers without a country code are from"));
             }
             ui.separator();
-            let Some(c) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() else { return };
+            let Some(c) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() else {
+                footer(ui, |ui| close = button(ui, "Close").on_hover_text("Close Check on WhatsApp (Esc)").clicked());
+                return;
+            };
             self.row = self.row.min(c.phones.len().saturating_sub(1));
             let here = c.phones.iter().filter(|p| state.numbers.answer(&p.value).is_some()).count();
             let mine = format!("{}, {here} checked", count(c.phones.len(), "number"));
@@ -809,6 +815,13 @@ impl CheckView {
                     undo = ui.add_enabled(!self.done.is_empty(), Button::new("Undo").min_size(crate::toolbox::BUTTON)).on_hover_text(&hover).on_disabled_hover_text(hover).clicked();
                 });
             });
+            // A press with the mouse leaves no keyboard focus behind: Return is for opening, and on a focused Yes
+            // it would take the answer back.
+            if ui.input(|input| input.pointer.any_released()) && !ui.ctx().text_edit_focused() {
+                if let Some(id) = ui.ctx().memory(|m| m.focused()) {
+                    ui.ctx().memory_mut(|m| m.surrender_focus(id));
+                }
+            }
             // The keys work while no list or question is open.
             if was_unfocused {
                 let rows = c.phones.len();
@@ -869,8 +882,9 @@ impl CheckView {
         }
         if let Some(row) = delete {
             let what = number_at(state, self.at, row).unwrap_or_default();
-            state.delete_number(self.at, row);
-            self.done.push(Done::Deleted { index: self.at, row, what: format!("{what}, deleted") });
+            if state.delete_number(self.at, row) {
+                self.done.push(Done::Deleted { index: self.at, row, what: format!("{what}, deleted") });
+            }
         }
         if put_back {
             if let Some(row) = state.put_number_back(self.at) {

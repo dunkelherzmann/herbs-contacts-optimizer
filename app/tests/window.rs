@@ -2412,3 +2412,52 @@ fn a_file_that_is_gone_is_explained_in_words() {
     harness.get_by_label_contains("The file isn't there any more.");
     assert!(harness.query_by_label_contains("os error").is_none());
 }
+
+#[test]
+fn return_after_a_mouse_click_opens_and_never_takes_an_answer_back() {
+    let dir = scratch("check-return");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    press(&mut harness, "Yes, +506 2200 0131");
+    key_down(&mut harness, egui::Key::ArrowUp);
+    harness.run();
+    key_down(&mut harness, egui::Key::Enter);
+    assert_eq!(opened(&harness).len(), 1, "it opens");
+    harness.run();
+    assert_eq!(state(&harness).numbers.on_whatsapp("+506 2200 0131"), Some(true));
+}
+
+#[test]
+fn the_guessed_country_stays_while_contacts_go_and_come() {
+    let dir = scratch("check-guess");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    press(&mut harness, "Yes, 8300 0132");
+    // Most of what is left is American: the number keeps the country it was recorded under.
+    let state_now = harness.state_mut().as_mut().unwrap();
+    state_now.books[0].contacts.truncate(1);
+    state_now.books[0].contacts[0].phones.retain(|p| p.value == "8300 0132");
+    for n in 0..3 {
+        state_now.books[0].contacts.push(person("Zed", &format!("+1 212 555 014{n}"), "z@example.org"));
+    }
+    harness.run();
+    assert_eq!((state(&harness).numbers.country(), state(&harness).numbers.on_whatsapp("8300 0132")), (Some("CR"), Some(true)));
+}
+
+#[test]
+fn the_answer_keys_do_nothing_under_a_question_or_in_an_emptied_book() {
+    let dir = scratch("check-question");
+    let mut harness = check_view(egui::Theme::Light, &dir);
+    press(&mut harness, "Delete 8300");
+    assert!(close_window(&mut harness));
+    for key in [egui::Key::Y, egui::Key::N, egui::Key::O, egui::Key::ArrowRight] {
+        key_down(&mut harness, key);
+        assert!(opened(&harness).is_empty());
+        harness.run();
+    }
+    assert!(answers_in(&dir).is_empty());
+    press(&mut harness, "Cancel");
+    harness.get_by_label("Mario Lizano");
+    harness.state_mut().as_mut().unwrap().books[0].contacts.clear();
+    harness.run();
+    press(&mut harness, "Close");
+    press(&mut harness, "Toolbox");
+}

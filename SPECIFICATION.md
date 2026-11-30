@@ -388,7 +388,8 @@ Yes shows the number is in use, not whose it is; No is no proof that it is dead.
 can't be opened. "−" deletes one number, with Put Back; Undo takes back answers and deletions done in the view, the last
 first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
 folder, by full number, never in the contacts file; a file that can't be read is set aside, copies go to the backups folder (ten), and
-Restore Backup's "Also the WhatsApp answers", off at first, brings the newest earlier copy back. In a low window the
+Restore Backup's "Also the WhatsApp answers", off at first, brings the newest earlier copy back, keeping
+the present answers as a copy (so doing it again swaps the two). In a low window the
 explanations shorten so the buttons stay.
 
 In the contact's panel each number shows its type (unless its label says it) and its answer; the hover text has the exact kind, the
