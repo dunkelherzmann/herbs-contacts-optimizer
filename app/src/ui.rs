@@ -854,7 +854,7 @@ impl AppState {
                 .show(ui, |ui| self.work_view(ui));
         } else if listing {
             egui::Panel::right("details")
-                .default_size((room * 0.475).clamp(356.0, 480.0))
+                .default_size((room * 0.44).clamp(368.0, 480.0))
                 .min_size(240.0)
                 .max_size((room - 290.0).max(240.0))
                 .frame(frame(palette.content).inner_margin(egui::Margin::same(12)))
@@ -1484,7 +1484,7 @@ impl AppState {
                             }
                         }
                         let width = lines.iter().map(|line| wide(ui, line)).fold(0.0, f32::max);
-                        if !lines.is_empty() && needed + width + 8.0 <= ui.available_width() {
+                        if !lines.is_empty() && needed + width <= ui.available_width() {
                             let height = if lines.len() > 1 { 28.0 } else { 16.0 };
                             let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), Sense::hover());
                             for (at, line) in lines.iter().enumerate() {
@@ -1982,7 +1982,7 @@ pub(crate) fn heading(title: &str) -> RichText {
 
 /// The word before a value, ending where every other one ends.
 pub(crate) fn kind_label(ui: &mut egui::Ui, kind: &str, height: f32) {
-    const WIDTH: f32 = 64.0;
+    const WIDTH: f32 = 58.0;
     ui.allocate_ui_with_layout(egui::vec2(WIDTH, height), Layout::right_to_left(Align::Center), |ui| {
         ui.set_min_size(egui::vec2(WIDTH, height));
         let wide = ui.fonts_mut(|fonts| fonts.layout_no_wrap(kind.to_string(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x);
