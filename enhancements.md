@@ -223,19 +223,19 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (drawn in every size)
   - [x] Linux (drawn in every size)
   - [x] Windows (drawn in every size)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Delete the whole contact in Check Numbers.** "This stage should allow me to delete the contact outright if I want to." Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Delete the whole contact in Check Numbers.** "This stage should allow me to delete the contact outright if I want to." Done in #43.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Edit the contact in Check Numbers.** "It should also allow me to edit that particular contact further, such as changing a number type from mobile to work, home, etc." Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Edit the contact in Check Numbers.** "It should also allow me to edit that particular contact further, such as changing a number type from mobile to work, home, etc." Done in #43.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; his choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too. Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; his choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too. Done in #43.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **How the answers stand in the note.** Two empty lines after what the note had, then "Checked on DD/MM/YYYY", "WhatsApp: number yes, number no, …" and "Telegram: …" ("Or, instead of yes / no you can use ✅ and ❎ if they make more sense": yes / no, as the app's fonts have neither sign and ❎ is green; "let's drop the :" between number and answer). Done in #PR.
+- [x] 2026-11-30 (Mac, Linux, Windows): **How the answers stand in the note.** Two empty lines after what the note had, then "Checked on DD/MM/YYYY", "WhatsApp: number yes, number no, …" and "Telegram: …" ("Or, instead of yes / no you can use ✅ and ❎ if they make more sense": yes / no, as the app's fonts have neither sign and ❎ is green; "let's drop the :" between number and answer). Done in #43.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
