@@ -2,12 +2,12 @@
 
 Rough arrangement only: no final spacing, colours or icons. Numbers point to the rows of `references.md`.
 The same layout on macOS, Linux and Windows; only the title bar and its window buttons are each system's own.
-Title bar: A or B, **Awaiting Herbert** (below); every picture but `titlebar-b-*` shows A, as built.
+Title bar: A, chosen by Herbert 2026-11-30; every picture but `titlebar-b-*` shows A, as built.
 
-## Main window (`main-light.svg`, `main-dark.svg`, `main-small.svg`, `main-menu.svg`, `main-menu-small.svg`): Awaiting Herbert
+## Main window (`main-light.svg`, `main-dark.svg`, `main-small.svg`, `main-menu.svg`, `main-menu-small.svg`): approved by Herbert 2026-11-30
 
 Approved and built before, unchanged here: the toolbar and its order (his sketch, #37), Keep on Top and ☰ (#37), the numbers' types, answers,
-"−" and Put Back in the panel (#39, #40), "Open a file…" (#36), Quit (#36). Awaiting his approval: everything else below.
+"−" and Put Back in the panel (#39, #40), "Open a file…" (#36), Quit (#36). Everything else below: approved 2026-11-30.
 
 1. Title bar (1): A or B, below.
 2. Toolbar, at the left: Search, Filter (count); at the right, ending at the edge: Open, Save, Export, Find Duplicates (count), Wizard,
@@ -75,7 +75,7 @@ can't. Put Back of a number is the same step as Undo of its deletion: neither do
 
 **Accounts:** nowhere: no menu, dialog, link or word.
 
-## Title bar, A or B (`titlebar-compare.svg`; whole windows: `titlebar-a-*.svg`, `titlebar-b-*.svg`): Awaiting Herbert
+## Title bar, A or B (`titlebar-compare.svg`; whole windows: `titlebar-a-*.svg`, `titlebar-b-*.svg`): A, chosen by Herbert 2026-11-30
 
 - **A**: the system's own title bar with the app's name, the toolbar under it. As built, and as in his sketch of 2026-11-30.
 - **B**: the toolbar inside the title bar, one row, each system's window buttons on their own side: the shared rule of 2026-11-27
@@ -90,7 +90,7 @@ can't. Put Back of a number is the same step as Undo of its deletion: neither do
 
 Not tried on the machines: B's costs are from how such windows are made, not from a build.
 
-## App icon (`icons.svg`; each `icon-N.svg`, `icon-N-32.svg`, `icon-N-16.svg`): Awaiting Herbert
+## App icon (`icons.svg`; each `icon-N.svg`, `icon-N-32.svg`, `icon-N-16.svg`): 3, chosen by Herbert 2026-11-30
 
 1 Address book (white book, person on it, amber brown, the colour of today's icon); 2 Checked contact (person and tick, teal); 3 Two cards into one
 (amber on a dark tile). One flat glyph on one tile, nothing cut by the edge; 32 and 16 px are drawings of their own, on whole pixels (66-68).
@@ -119,15 +119,14 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   Each organization (31) holds company, department and title on its row; its own address opens under the row.
   Addresses, Websites, Dates (birthday, anniversary), Groups and Note follow the same pattern as the groups drawn.
 
-## Number Types (asked and approved by Herbert 2026-11-30; its Telegram parts Awaiting Herbert)
+## Number Types (asked and approved by Herbert 2026-11-30, its Telegram parts too)
 
 Work view, read-only (`number-types.svg`, `number-types-telegram.svg`, `number-types-business.svg`, `number-types-empty.svg`), opened from the
 Toolbox's OVERVIEW group (43). No wizard step; this view sends nothing anywhere. The toolbar and sidebar rest, as in every step.
 
 Parts, in order:
 
-1. "‹ Toolbox" (16), title, and three lines always shown: "The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here." "A shop or office on an ordinary mobile or fixed number can't be told apart from a person." (40) and "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is." (52). A fourth, new (Awaiting
-   Herbert): "The same for Telegram, where not found may also mean that the person hides from being found by number.".
+1. "‹ Toolbox" (16), title, and three lines always shown: "The type is told from the number alone; whether it is on WhatsApp is the answer you recorded. Nothing is changed here." "A shop or office on an ordinary mobile or fixed number can't be told apart from a person." (40) and "Not on WhatsApp is no proof that a number is dead, least of all in the USA; on WhatsApp doesn't show whose it is." (52). A fourth, new: "The same for Telegram, where not found may also mean that the person hides from being found by number.".
 2. "Numbers without a country code are from" and the country dropdown (38), the same countries as in Country Codes.
    It only says how to read such numbers; putting the code into them stays Country Codes' work.
    At the right end of that row, Check Numbers (46): opens the view below.
@@ -186,7 +185,7 @@ to undo. Types are worked out when shown and never saved in a file.
 The answers on WhatsApp are kept apart (below).
 
 **The smallest window** (860 x 440): the title goes beside the back button, the three lines become one ("Told from the number alone. A No is no
-proof that it is dead, a Yes doesn't show whose it is.") with a second, new (Awaiting Herbert), "In Telegram, not found may also mean that the person
+proof that it is dead, a Yes doesn't show whose it is.") with a second, "In Telegram, not found may also mean that the person
 hides from being found by number." (`number-types-small.svg`), and in a narrow list the answer, then the name's end, give way before the number.
 
 **Details pane** (`number-types-details.svg`, 41): the type in small grey type at the right of a number's row, before its "−",
@@ -195,7 +194,7 @@ on the number: exact kind, country and reason, shown for every number, also wher
 After the type comes the answer (49): "mobile · on WhatsApp", "fixed line · not on WhatsApp", nothing when not checked. Its hover lines:
 "Not on WhatsApp, recorded 2026-11-30", "That is no proof that the number is dead"; for a Yes, "This shows it is in use, not whose it is".
 A Telegram answer stands on a second small line under the first ("on Telegram", "not found on Telegram"), only where one is recorded; the row gets no
-taller. Its No adds the hover line "the person may only hide from being found by number" (Awaiting Herbert).
+taller. Its No adds the hover line "the person may only hide from being found by number".
 In a narrow pane the type gives way first, then the answer, before the number does. The contact list and the editor show no types.
 
 Each number's row ends with a small "−" (63, asked by Herbert, being built): it deletes that number at once, and a line under PHONES says
@@ -205,15 +204,14 @@ Each number's row ends with a small "−" (63, asked by Herbert, being built): i
 Has: at least one of the contact's numbers is of that type. Lacks: none is, so a contact without numbers counts too.
 "a mobile number" doesn't include fixed or mobile ones. Hover on the value: "The kind of number, told from the number alone".
 A second filter (50, `number-types-filter-whatsapp.svg`): Filter by "WhatsApp", Has or Lacks, "a number on WhatsApp", "a number not on
-WhatsApp" or "a number not checked". Numbers that can't be opened count as not checked. A third, "Telegram" (`number-types-filter-telegram.svg`), has "a number on Telegram", "a number not found on Telegram" and "a number not checked" (Awaiting
-Herbert); its value dropdown has the hover "The person may only hide from being found by number". Filters look at the contact, so a type and an
+WhatsApp" or "a number not checked". Numbers that can't be opened count as not checked. A third, "Telegram" (`number-types-filter-telegram.svg`), has "a number on Telegram", "a number not found on Telegram" and "a number not checked"; its value dropdown has the hover "The person may only hide from being found by number". Filters look at the contact, so a type and an
 answer may come from two of its numbers; for one number's type and answer together, use the Number Types view.
 The first dropdown is wide enough for "Number type", in every row.
 
 **☰ and commands:** no new menu item (the Toolbox's tools have none of their own) and no command-line command.
 **Same on every system:** no words or keys differ.
 
-## Check Numbers (Check on WhatsApp approved by Herbert and built 2026-11-30; with Telegram: Awaiting Herbert)
+## Check Numbers (Check on WhatsApp approved by Herbert 2026-11-30, with Telegram too)
 
 The approved and built view, renamed to fit both services, with Telegram added ("add telegram check"). What Telegram changes: the name, the second
 service in every row (59), its keys (58), progress (51), the line about its No (52), and Next (64). The rest is as approved.
@@ -227,7 +225,7 @@ Parts, in order:
 1. "‹ Number Types" or "‹ Toolbox" (16); at the right "WhatsApp 37 of 584" and "Telegram 12 of 584", each with a bar, "5 can't be opened" (51).
 2. Title, and the three approved lines, unchanged and always shown: "You open a number in WhatsApp and record what it shows. The app itself asks WhatsApp nothing.", "No
    is no proof that a number is dead, least of all in the USA, where many people don't use WhatsApp." and "Yes shows that the number is
-   in use, not whose it is." (52). A fourth, new (Awaiting Herbert): "The same for Telegram, where No may also mean that the person hides from
+   in use, not whose it is." (52). A fourth: "The same for Telegram, where No may also mean that the person hides from
    being found by number."
 3. The country of numbers without a code (38): the same setting as in Number Types.
 4. The contact (53): picture, name, title and company; at the right "5 numbers: WhatsApp 3, Telegram 2" (how many are checked).
@@ -241,7 +239,7 @@ Parts, in order:
    button.
 
 **The smallest window** (860 x 440, beside WhatsApp): all the numbers' buttons stay whole and at least two rows stay in sight; three as drawn,
-also with the Deleted line. **It was four without Deleted before Telegram: the second line of buttons costs one row (Awaiting Herbert).** What gives way, in this order. In a low window: the keys line (the hover texts still name the keys), the picture and company, the
+also with the Deleted line. **It was four without Deleted before Telegram: the second line of buttons costs one row.** What gives way, in this order. In a low window: the keys line (the hover texts still name the keys), the picture and company, the
 first line under the title, the bar and "can't be opened" (both in the progress's hover text); then the title goes beside the back button, the
 two limits become the approved line, "No is no proof that a number is dead, least of all in the USA; Yes doesn't show whose it is.", with a second,
 new one, "In Telegram, No may also mean that the person hides from being found by number."; progress is "WhatsApp 37, Telegram 12 of 584"; and the country moves to the contact's
@@ -325,7 +323,7 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 ## ☰ Main Menu
 
 - **File:** Open… (⌘O), Save (⌘S), Export… (⇧⌘E), Merge Address Books, Close Address Book, Restore Backup…
-- **Edit:** Undo (⌘Z), Redo (⇧⌘Z; Ctrl+Y on Linux and Windows) (65, Awaiting Herbert), Edit Contact, New Contact (⌘N), Edit Ticked Contacts…, Copy To…, Move To… (also in the ticked-contacts bar),
+- **Edit:** Undo (⌘Z), Redo (⇧⌘Z; Ctrl+Y on Linux and Windows) (65), Edit Contact, New Contact (⌘N), Edit Ticked Contacts…, Copy To…, Move To… (also in the ticked-contacts bar),
   Delete (⌫), Select All (⌘A), Deselect All (Esc)
 - **View:** Show Filters (⇧⌘F), Clear Filters, Sort By ▸ (Name, Last Name, Phone, E-mail, File Order),
   Appearance ▸ (As the System, Light, Dark), Keep on Top

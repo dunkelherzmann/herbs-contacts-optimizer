@@ -105,10 +105,18 @@ One window. From left to right: the sidebar with address books, the contact list
 - **Keep on Top** (the pin left of ☰, and View → Keep on Top; ⌃⌘T on the Mac, Ctrl+Alt+T on Windows, Ctrl+Shift+T on
   Linux) keeps the window above other apps' windows, on the Mac also above full-screen ones, and is remembered. GNOME
   lets no app do that itself, so on Linux the app installs a small GNOME helper and says once to log out and back in.
-- **Sidebar**: address books with contact counts; read-only ones are marked; Open a file… under them.
-- **Contact list**: name and main phone or e-mail, tick boxes for mass actions, sort and filter.
-- **Details**: the full contact; Edit switches to the editor (1.1, Contact editor).
-- **Status bar**: contacts shown, selected, and unsaved changes.
+  Find Duplicates shows how many exact duplicates there are, as "Find Duplicates (2)"; in a narrow window only its hover text does.
+- **Sidebar**: address books with contact counts, read-only ones (a layout that can be read but not written) marked, a dot
+  on those with unsaved changes; the shown or chosen ones are filled with the selection's colour. Open a file… under them;
+  Merge Address Books at the foot, grey until two or more are chosen.
+- **Contact list**: tick box, picture or initials, name, phone and e-mail. A value that doesn't fit ends in "…"; in a narrow
+  list E-mail goes first, whole.
+- **Ticked-contacts bar**, under the list and the details while any contact is ticked: how many, Copy To…, Move To…, Edit
+  Ticked…, Delete (3.2); Deselect All at the right end.
+- **Details**: picture or initials beside the name; Edit and Delete at the top right, for this contact whatever is ticked;
+  Edit switches to the editor (1.1, Contact editor). "No contact selected" while none is.
+- **Status bar**: contacts shown, ticked, "unsaved changes"; the last message at the right.
+- **Icon**: two contact cards becoming one, amber on a dark tile; 32 and 16 pixels have drawings of their own.
 - Every control has a hover text that says what it does and its shortcut, and a label for screen readers.
 
 | Command | Shortcut (macOS; Ctrl on Linux and Windows) |
@@ -150,7 +158,10 @@ Export writes the ticked contacts, or all of them when none is ticked.
 
 Edit → Edit Ticked Contacts changes all ticked contacts at once: company, department, title, city, state,
 country, add to a group, remove from a group, and a line added to the note. Only the fields filled in are
-applied. Delete (⌫) is about the ticked contacts when there are any, else about the selected one; it asks
+applied. Copy To and Move To (the bar, or Main Menu → Edit) ask for another open address book or a new one; a read-only one
+can only be where contacts come from. Undo takes a copy or a move back in both address books at once; when the other one was changed
+since, it says so and changes nothing, and it never takes moved contacts away once the address book they came from is
+closed. Delete (⌫) is about the ticked contacts when there are any, else about the selected one; it asks
 first, with Cancel as the default.
 
 Filters narrow the list down further than the search. Filter in the toolbar (or View → Show Filters, ⇧⌘F)
@@ -162,7 +173,7 @@ opens a bar above the list with one row per filter, and a contact is shown only 
 | Data | Has, Lacks | a name, a phone number, an e-mail address, an address, a company, a website, a birthday, a note, a group, a picture; a blank value counts as lacking |
 | Group | In group, Not in group | a group the contacts of this address book are in |
 
-Add Filter adds a row, Remove takes one away, Clear Filters (also View → Clear Filters) removes them all, and
+Add Filter adds a row, "−" at its end takes it away, Clear Filters (also View → Clear Filters) removes them all, and
 Done hides the bar while the filters keep working. A text or group filter with nothing in it yet hides
 nothing. The toolbar button shows how many filters are at work, as "Filter (2)", and the status bar shows
 "5 of 6 contacts". The filters stay as they are when another address book is chosen. Select All ticks the
@@ -334,24 +345,27 @@ while a number has none. Country data comes from libphonenumber and Unicode CLDR
 
 Number Types (Toolbox, Overview) shows every distinct phone number of the address book by its type: Mobile, Fixed Line,
 Fixed or Mobile (the US, Canada and a few more share one range), Business Line (toll-free, shared cost, premium and
-company-wide), Internet, Other and Unknown, each with its count and how many are on WhatsApp, not, or not checked. The type is told
+company-wide), Internet, Other and Unknown, each with its count and how many are on WhatsApp (or, by a dropdown, on Telegram), not, or not checked. The type is told
 from the number alone, offline, by libphonenumber's ranges; a business on an ordinary number can't be told apart from a
 person, and the view says so. A dropdown says from which country numbers without a code are; it starts as the country most
 numbers have and is remembered. A row goes to its contact (a shared number asks which). Nothing is changed.
 
-Check on WhatsApp (Toolbox, Overview, and Number Types) goes contact by contact through every number. Open in WhatsApp, pressed
-by you, opens `https://wa.me/` and the number in the browser; Yes or No records what you saw, with the day (UTC). The
-app itself asks WhatsApp nothing. O or Return opens, Y and N record and go on, C takes back, the arrows move, ⌘Z (Ctrl+Z) undoes.
-Yes shows the number is in use, not whose it is; No is no proof that it is dead. A number without a country, or not valid, says why it
+Check Numbers (Toolbox, Overview, and Number Types) goes contact by contact through every number, with a line for WhatsApp and
+one for Telegram. Open in WhatsApp, pressed by you, opens `https://wa.me/` and the number in the browser, Open in Telegram
+`https://t.me/+` and the number; Yes or No records what you saw, with the day (UTC). The app itself asks neither of them anything.
+O or Return opens, Y and N record, C takes back, with ⇧ for Telegram; the arrows move, ⌘Z (Ctrl+Z) undoes. "Next:" (WhatsApp, Telegram
+or Both) says what counts as unchecked; an answer goes on once nothing it looks for is missing.
+Yes shows the number is in use, not whose it is; No is no proof that it is dead, and in Telegram the person may only hide
+from being found by number. A number without a country, or not valid, says why it
 can't be opened. "−" deletes one number, with Put Back; Undo takes back answers and deletions done in the view, the last
 first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
 folder, by full number, never in the contacts file; a file that can't be read is set aside, copies go to the backups folder (ten), and
-Restore Backup's "Also the WhatsApp answers", off at first, brings the newest earlier copy back, keeping
+Restore Backup's "Also the recorded answers", off at first, brings the newest earlier copy back, keeping
 the present answers as a copy (so doing it again swaps the two). In a low window the
 explanations shorten so the buttons stay.
 
 In the contact's panel each number shows its type (unless its label says it) and its answer; the hover text has the exact kind, the
-country and the day. The filters have Number type and WhatsApp.
+country and the day. In a narrow panel the type takes a line of its own, or gives way. The filters have Number type, WhatsApp and Telegram.
 
 ### 6.2 Optimization wizard
 
@@ -367,9 +381,10 @@ the changes.
 ### 6.2.1 Undo and Redo
 
 Undo and Redo (☰ → Edit; ⌘Z and ⇧⌘Z, Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y on Linux and Windows) take back and do again every change to the
-contacts, whatever made it, up to fifty for each address book, until it is closed. The menu's hover text says what. What a tool, the wizard or Check on
-WhatsApp did while open is one change. Going back to the contacts as opened or saved, nothing is unsaved any more. A text
-field keeps the keys for its own text, and an open view or dialog keeps them for itself. Recorded WhatsApp answers are not
+contacts, whatever made it, up to fifty for each address book, until it is closed. The menu's hover text says what. What a tool, the wizard or Check
+Numbers did while open is one change. A number's Put Back is the same step as undoing its deletion: it takes that deletion off the list,
+wherever it stands there. A copy or move is one step of both address books (3.2). Going back to the contacts as opened or saved, nothing is unsaved any more. A text
+field keeps the keys for its own text, and an open view or dialog keeps them for itself. Recorded answers are not
 contacts: the check has its own Undo for them.
 
 ### 6.3 Saving
