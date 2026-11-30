@@ -70,15 +70,6 @@ pub struct Contact {
     pub extra: Vec<String>,
     /// The contact's picture, as the file had it.
     pub photo: Option<Photo>,
-    /// Where the contact lives in an account, when it came from one.
-    pub remote: Option<Remote>,
-}
-
-/// A contact's place on a server: its address and the version mark the server gave it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Remote {
-    pub href: String,
-    pub etag: String,
 }
 
 impl Contact {

@@ -5,6 +5,53 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
 pub const WHATSAPP: &str = "whatsapp";
+pub const TELEGRAM: &str = "telegram";
+
+/// A messaging service numbers are checked in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Service {
+    #[default]
+    WhatsApp,
+    Telegram,
+}
+
+impl Service {
+    pub const ALL: [Service; 2] = [Service::WhatsApp, Service::Telegram];
+
+    /// As the answers' file has it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Service::WhatsApp => WHATSAPP,
+            Service::Telegram => TELEGRAM,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Service::WhatsApp => "WhatsApp",
+            Service::Telegram => "Telegram",
+        }
+    }
+
+    /// An answer in words. In Telegram people can hide from being found by number, so a No says no more than that.
+    pub fn words(self, yes: bool) -> &'static str {
+        match (self, yes) {
+            (Service::WhatsApp, true) => "on WhatsApp",
+            (Service::WhatsApp, false) => "not on WhatsApp",
+            (Service::Telegram, true) => "on Telegram",
+            (Service::Telegram, false) => "not found on Telegram",
+        }
+    }
+
+    /// The link that opens a number ("+50683000101") in it, without any text.
+    pub fn link(self, full: &str) -> String {
+        let digits = full.trim_start_matches('+');
+        match self {
+            Service::WhatsApp => format!("https://wa.me/{digits}"),
+            Service::Telegram => format!("https://t.me/+{digits}"),
+        }
+    }
+}
 
 /// One answer: whether the service has the number, and the day it was recorded ("2026-11-30").
 #[derive(Clone, Debug, PartialEq, Eq)]

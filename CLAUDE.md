@@ -6,7 +6,7 @@ Changes go through a branch and a pull request. The name is tentative.
 
 ## What it is
 
-A desktop contacts cleaner (duplicates, merging, repairs, moving contacts between files and accounts) for
+A desktop contacts cleaner (duplicates, merging, repairs, moving contacts between files) for
 macOS first, then Linux and Windows, in Rust.
 
 - Layout: Cargo workspace: `core/` (`hco-core`: contact model, formats, optimization rules; no window
@@ -37,17 +37,14 @@ macOS first, then Linux and Windows, in Rust.
 - `core/src`: `lib.rs` (`Format`: recognising, naming and writing every format; a new one goes in there and
   into `Format::WRITABLE`), `vcard.rs`, `csv.rs` (Google and Outlook layouts), `xlsx.rs`, `ldif.rs`,
   `cards.rs` (jCard and xCard, both by way of vCard lines), `optimize.rs` (the rules), `countries.rs`
-  (+ `countries_data.rs`, made by `scripts/countries.py`; sources in `THIRD-PARTY.md`), `carddav.rs`,
-  `vault.rs` (the sealed store), `mock.rs` (pretend CardDAV server for tests, feature `mock`).
+  (+ `countries_data.rs`, made by `scripts/countries.py`; sources in `THIRD-PARTY.md`).
+  The app works on contact files only: no accounts, servers or network code.
 - `app/src`: `theme.rs` (Finder's colours for both appearances, and nothing else of Finder: the layout
   and the shapes are the app's own; take colours from `theme::of(ui)`, never hard-code them), `ui.rs` (window, list, sidebar, dialogs), `toolbox.rs` (steps and wizard), `editor.rs`,
-  `bulk.rs`, `accounts.rs` (helper thread plus a "working" dialog), `osaccounts.rs` (the computer's own accounts: one
-  backend per system behind `ContactStore`; `--read-os-accounts [--out FILE]` lists them without the window).
+  `bulk.rs`.
 - The Toolbox, its steps, the wizard and the editor are work views, not dialogs: `work_view` draws them in the
   main area and `editor_view` in the contact's panel, each through `ui::pane` (Esc leaves); `working()` rests the
   toolbar, the address books and the list meanwhile. Confirmations and the rest stay `ui::modal` dialogs.
-- A dialog handler returns the next `Dialog`; one that starts a job returns
-  `std::mem::replace(&mut self.dialog, Dialog::None)` so the "working" dialog it set survives.
 - `scripts/mark-done.py "text" "note"` adds a platform note to one line of `enhancements.md`.
 
 - The toolbar is identical on all three systems: Search and Filter at the left; Open to New Contact at the right,
@@ -64,8 +61,6 @@ macOS first, then Linux and Windows, in Rust.
 - Starting the Windows `.exe` through `mctl exec` fails on the spaces in its name: use the `master-control`
   MCP `exec` with `argv`. On Windows the window's controls can be pressed by name; in the Linux Flatpak they
   are not exposed, so click by position there.
-- An Evolution Data Server address book opened over D-Bus lives only as long as the connection that opened
-  it: open, read and write on one connection (`busctl` calls each make their own).
 
 - egui 0.37 differs from older examples: `eframe::App::ui(&mut self, ui, frame)`, `egui::Panel::top/left/…`
   with `.show(ui, …)`, `egui::Id::unique`, `egui::Role`. Read the crate source in `~/.cargo/registry` before
@@ -79,10 +74,6 @@ macOS first, then Linux and Windows, in Rust.
 - `get_by_label` panics when a label appears twice (two "Nothing found." rows in the wizard summary): count
   repeats with `get_all_by_label(label).count()`. A new Toolbox `Kind` in `WIZARD_STEPS` also needs the
   `[Kind; N]` array length and the wizard test's "STEP x OF N" line bumped.
-- macOS Contacts and Calendar permission: running the app's inner program straight from a shell makes the terminal
-  the responsible process, so no prompt shows and access is denied. Launch the bundle with `open -W -n APP --args …`
-  (it needs `NSContactsUsageDescription` in its `Info.plist`), and pass results back through `--out FILE`, since
-  `open` detaches stdout.
 - On Windows an instant synthetic click (Master Control `click`) is lost on an item in an egui popup (a
   combo box's list, a menu): use `drag` from the point to one pixel beside it, which holds the button long
   enough. Ordinary buttons take the instant click. A button made with `.selected(…)` is a toggle for

@@ -222,18 +222,18 @@ const KIND_WIDTH: f32 = 96.0;
 
 /// The contact's picture in a circle, or a circle with its initials when it has none.
 fn avatar(ui: &mut egui::Ui, state: &mut AppState, c: &Contact) {
-    circle(ui, state, c, PICTURE);
+    circle(ui, state, c, PICTURE, "The contact's picture");
 }
 
 /// The contact's round picture, or its initials, this wide.
-pub(crate) fn circle(ui: &mut egui::Ui, state: &AppState, c: &Contact, across: f32) {
+pub(crate) fn circle(ui: &mut egui::Ui, state: &AppState, c: &Contact, across: f32, label: &str) {
     let size = egui::vec2(across, across);
     if let Some(texture) = c.photo.as_ref().and_then(|photo| state.picture(ui.ctx(), photo)) {
-        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(across / 2.0).alt_text("The contact's picture"));
+        ui.add(egui::Image::new(&texture).fit_to_exact_size(size).corner_radius(across / 2.0).alt_text(label));
         return;
     }
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "The contact's picture"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, label));
     let palette = crate::theme::of(ui);
     ui.painter().circle_filled(rect.center(), across / 2.0, palette.capsule);
     let font = egui::FontId::proportional(across * 0.4);
@@ -269,7 +269,7 @@ fn add_link(ui: &mut egui::Ui, noun: &str, add: impl FnOnce()) {
 /// The "−" at the end of a row; true when it was pressed. Screen readers hear what it removes.
 fn remove_button(ui: &mut egui::Ui, noun: &str, n: usize) -> bool {
     let name = format!("Remove {} {}", noun.to_lowercase(), n + 1);
-    let response = ui.add(Button::new("−").min_size(egui::vec2(28.0, 0.0)));
+    let response = crate::ui::minus_button(ui, true, ui.visuals().text_color());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name.as_str()));
     response.on_hover_text(format!("Remove this {}", noun.to_lowercase())).clicked()
 }

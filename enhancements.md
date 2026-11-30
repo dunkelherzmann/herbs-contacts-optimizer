@@ -39,11 +39,10 @@ Requests in the order received. `- [x]` once shipped, with the version.
 - [x] 2026-11-11 (all platforms): A country code on every contact: pick it by country from a dropdown, or type it. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
 - [x] 2026-11-11 (all platforms): Edit common fields in bulk for the ticked contacts. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
 - [x] 2026-11-11 (all platforms): ⌘A / Ctrl+A selects all. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
-- [ ] 2026-11-11 (all platforms): Common keyboard shortcuts for moving around and editing. (List navigation keys: Mac in 0.1, Linux and Windows in 0.2 with the ports; undo is still open.)
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
-  - Next (plan 2026-11-28): Undo and Redo (⌘Z / ⇧⌘Z, Ctrl+Z / Ctrl+Y) for changes to contacts, test-first, one PR.
+- [x] 2026-11-11 (all platforms): Common keyboard shortcuts for moving around and editing. (List navigation keys: Mac in 0.1, Linux and Windows in 0.2 with the ports.) Undo and Redo done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
 - [x] 2026-11-11 (all platforms): Choose which of the similar contacts to merge into. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
 - [x] 2026-11-11 (all platforms): Go through the wizard or the list one contact at a time. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
 - [x] 2026-11-11 (all platforms): Wizard/Toolbox: show every number without a country code and pick the code (country and code dropdown, or typed) contact by contact. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
@@ -94,11 +93,10 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
   - Next (plan 2026-11-28, done first): a panic hook in the core that writes the report to the app's data folder, and a dialog at the next start; tested by a forced crash on each system.
-- [ ] 2026-11-28 (all platforms): Work with contact files and contact export files only, with no account connections (they are easy to download and upload again). Remove Accounts from the app: CardDAV accounts, the locked store for sign-ins and its password (unless something else uses it), Add This Computer's Accounts and the pretend server; then from the spec, the README, the docs and the trackers. This replaces three requests of 2026-11-11 and 2026-11-12: connecting to Outlook, Google and iCloud accounts, CardDAV and Google/Microsoft accounts, and the computer's own contacts store.
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
-  - Next (plan 2026-11-28): one PR that subtracts the account code and its tests, the Accounts menu and dialogs, and every mention of them; the window tests and pictures show no Accounts left; built and installed on all three computers.
+- [x] 2026-11-28 (all platforms): Work with contact files and contact export files only, with no account connections (they are easy to download and upload again). Remove Accounts from the app: CardDAV accounts, the locked store for sign-ins and its password (unless something else uses it), Add This Computer's Accounts and the pretend server; then from the spec, the README, the docs and the trackers. This replaces three requests of 2026-11-11 and 2026-11-12: connecting to Outlook, Google and iCloud accounts, CardDAV and Google/Microsoft accounts, and the computer's own contacts store. Done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
 - [ ] 2026-11-28 (Mac, Linux, Windows): **Wizard preview and older backups.** The Wizard's final preview with changed contacts marked, and Restore choosing among older backups. (From `pending.md`.)
   - [ ] Mac
   - [ ] Linux
@@ -161,14 +159,14 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac
   - [x] Linux
   - [x] Windows
-- [ ] 2026-11-28 (Mac, Linux, Windows): **Copy and move ticked contacts to another address book.** The reference app's mass copy and mass move between accounts, for open address books: Copy To and Move To for the ticked contacts, read-only ones included as a source (spec 1.1, Accounts; 2). Merge Address Books already covers "move all contacts". (Found in the Prime Directive inspect against the reference app.)
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
-- [ ] 2026-11-28 (Mac, Linux, Windows): **Duplicate count and one-press Delete Duplicates.** The count of exact duplicates in the address book, shown where Find Duplicates is, and deleting them all in one step after asking, with Cancel as the default (spec 1.1, Start screen). (Found in the Prime Directive inspect against the reference app.)
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
+- [x] 2026-11-28 (Mac, Linux, Windows): **Copy and move ticked contacts to another address book.** The reference app's mass copy and mass move between accounts, for open address books: Copy To and Move To for the ticked contacts, read-only ones included as a source (spec 1.1, Accounts; 2). Merge Address Books already covers "move all contacts". (Found in the Prime Directive inspect against the reference app.) Done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-28 (Mac, Linux, Windows): **Duplicate count and one-press Delete Duplicates.** The count of exact duplicates in the address book, shown where Find Duplicates is, and deleting them all in one step after asking, with Cancel as the default (spec 1.1, Start screen). (Found in the Prime Directive inspect against the reference app.) Done in #41: the count stands on Find Duplicates, whose press asks before deleting them all.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
 - [ ] 2026-11-28 (Mac, Linux, Windows): **Editor: instant messaging, relatives, more organizations.** Instant-messaging names, relatives, and as many organizations as needed, each with department, title and its own address, in the model, the editor and every format that holds them; now they are only kept unchanged in vCard (spec 1.1, Contact editor). (Found in the Prime Directive inspect against the reference app.)
   - [ ] Mac
   - [ ] Linux
@@ -205,10 +203,10 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [ ] 2026-11-30 (Mac, Linux, Windows): **The same check with Telegram.** Is it possible?
-  - [ ] Mac
-  - [ ] Linux
-  - [ ] Windows
+- [x] 2026-11-30 (Mac, Linux, Windows): **The same check with Telegram.** Is it possible? Done in #41; what the real Telegram link shows was not tried.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
 - [x] 2026-11-30 (Mac, Linux, Windows): **Delete a single number.** A button that deletes one number inside a contact card without having to modify the whole card. Done in #39.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
@@ -221,3 +219,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **A new app icon.** Chosen from three drawings ("Icon 3"): two contact cards becoming one. Done in #41.
+  - [x] Mac (drawn in every size)
+  - [x] Linux (drawn in every size)
+  - [x] Windows (drawn in every size)

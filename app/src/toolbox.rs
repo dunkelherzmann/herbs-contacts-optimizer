@@ -3,7 +3,7 @@
 
 use crate::editor::Editor;
 use crate::ui::{count, list, pane, AppState, Dialog};
-use egui::{Align, Button, Checkbox, Color32, Label, Layout, RichText, TextEdit};
+use egui::{Align, Button, Color32, Label, Layout, RichText, TextEdit};
 use hco_core::countries::{self, COUNTRIES};
 use hco_core::names;
 use hco_core::optimize::{self, DataType};
@@ -720,7 +720,7 @@ impl Step {
                         ui.push_id(line, |ui| {
                             ui.horizontal(|ui| {
                                 if ticks {
-                                    ui.checkbox(&mut proposal.ticked, proposal.title.as_str());
+                                    crate::ui::checkbox(ui, &mut proposal.ticked, proposal.title.as_str(), false);
                                 } else {
                                     ui.label(proposal.title.as_str());
                                 }
@@ -789,7 +789,7 @@ impl Step {
                                     if ticks {
                                         let mut tick = proposal.ticked;
                                         let part = proposal.ticked && !proposal.left_out.is_empty();
-                                        if ui.add(Checkbox::new(&mut tick, proposal.title.as_str()).indeterminate(part)).clicked() {
+                                        if crate::ui::checkbox(ui, &mut tick, proposal.title.as_str(), part).clicked() {
                                             proposal.tick(tick, kind);
                                             if kind == Kind::Merging {
                                                 proposal.describe_set(&book.contacts);
@@ -1000,7 +1000,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
                 }
                 let mut on = proposal.ticked && !proposal.left_out.contains(&index);
                 let target = on && proposal.merge_set().first() == Some(&index);
-                let into = ui.add_enabled(on, egui::RadioButton::new(target, "Into"));
+                let into = ui.add_enabled_ui(on, |ui| crate::ui::radio(ui, target, "Into")).inner;
                 into.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, on, target, format!("Merge into {who}")));
                 if into.on_hover_text("The ticked contact that keeps its data and gains what the others have").clicked() {
                     proposal.merge_into(index);
@@ -1013,7 +1013,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
                         if index == at {
                             name = name.variation("wght", 600.0);
                         }
-                        let tick = ui.checkbox(&mut on, name);
+                        let tick = crate::ui::checkbox(ui, &mut on, name, false);
                         tick.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, format!("Merge {who}")));
                         if tick.on_hover_text("Ticked contacts of the set become one; the others stay as they are").clicked() {
                             proposal.tick_contact(index, on);
@@ -1181,7 +1181,7 @@ pub fn choose_steps(mut steps: Vec<(Kind, bool)>, ui: &mut egui::Ui, state: &mut
                 // The name in a column of its own, its line beside it, as in the Toolbox.
                 ui.allocate_ui_with_layout(egui::vec2(NAME_COLUMN - 10.0, ROW), Layout::left_to_right(Align::Center), |ui| {
                     ui.set_width(NAME_COLUMN - 10.0);
-                    ui.checkbox(ticked, kind.title());
+                    crate::ui::checkbox(ui, ticked, kind.title(), false);
                 });
                 ui.add(Label::new(RichText::new(kind.short()).weak()).truncate());
             });
@@ -1268,10 +1268,9 @@ pub(crate) fn primary(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui::Res
     ui.add_enabled(enabled, button.min_size(BUTTON))
 }
 
-/// A row's button that deletes: its word in red, so a list of them doesn't shout.
+/// A row's button that deletes: its word and outline in red, so a list of them doesn't shout.
 fn delete_button(ui: &mut egui::Ui) -> egui::Response {
-    let red = crate::theme::of(ui).danger;
-    button(ui, RichText::new("Delete").color(red))
+    ui.add(crate::ui::danger_button(ui, "Delete").min_size(BUTTON))
 }
 
 /// A work view's footer: a band across the whole main area at its foot, the same height in every
@@ -1336,7 +1335,7 @@ pub fn menu(ui: &mut egui::Ui, state: &mut AppState) -> Dialog {
                     if tool_row(ui, "Number Types", "See which numbers are mobile, fixed or business lines", false).clicked() {
                         view = Some(false);
                     }
-                    if tool_row(ui, "Check on WhatsApp", "Open each number in WhatsApp and record the answer", true).clicked() {
+                    if tool_row(ui, "Check Numbers", "Open each number in WhatsApp or Telegram and record the answer", true).clicked() {
                         view = Some(true);
                     }
                 }
@@ -1394,13 +1393,14 @@ fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize]) {
     let value = |text: &str, added: bool| if added { RichText::new(format!("+ {text}")).color(accent) } else { RichText::new(text) };
     let row = |ui: &mut egui::Ui, kind: &str, text: RichText| {
         ui.horizontal_top(|ui| {
-            ui.add_sized([72.0, 0.0], Label::new(RichText::new(if kind.is_empty() { "other" } else { kind }).weak()).halign(Align::RIGHT).truncate());
+            let height = ui.text_style_height(&egui::TextStyle::Body);
+            crate::ui::kind_label(ui, if kind.is_empty() { "other" } else { kind }, height);
             ui.add(Label::new(text).wrap());
         });
     };
     let heading = |ui: &mut egui::Ui, title: &str| {
         ui.add_space(6.0);
-        ui.label(RichText::new(title).small().weak());
+        ui.label(crate::ui::heading(title));
     };
     let typed = |ui: &mut egui::Ui, title: &str, values: &[hco_core::Typed], before: &[hco_core::Typed]| {
         if values.is_empty() {

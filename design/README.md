@@ -3,14 +3,11 @@
 Rough mockups of every main window: arrangement and proportions only, neutral greys instead of the Finder
 colours, placeholder icons. Each SVG has a PNG beside it. Orange numbers point to the rows of
 `references.md` (where each idea comes from); `layout.md` lists each window's parts and the ☰ menu.
-`mockups.py` draws them all (`python3 design/mockups.py design`). The `-small` pictures are 860 x 468 (the title bar on top of 440); the loop takes each picture's size from its SVG. The PNGs are screenshots of the SVGs by headless Microsoft Edge at twice the size (ImageMagick has no font for the text here), from `design/`:
+`sh design/render.sh` draws everything (`mockups.py`, `icons.py`) and renders the PNGs with headless Microsoft Edge, the mockups at twice the size.
+The `-small` pictures are 860 x 468 (the title bar on top of 440).
 
-```sh
-for f in *.svg; do size=$(sed -n '1s/.* width="\([0-9]*\)" height="\([0-9]*\)".*/\1,\2/p' "$f"); "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless --disable-gpu --user-data-dir="$TMPDIR/edge-mockups" --hide-scrollbars --force-device-scale-factor=2 --window-size=$size --screenshot="$PWD/${f%.svg}.png" "file://$PWD/$f"; done
-```
-
-Settled: Search and Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (his sketch,
-2026-11-30); each system keeps its own separate title bar; Copy To / Move To are in both the
+Settled, all approved 2026-11-30: the main window, title bar A, icon 3, Check Numbers with Telegram; Search and Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (his sketch,
+2026-11-30); Copy To / Move To are in both the
 ticked-contacts bar and ☰ Edit; the wizard's final preview comes before the summary.
 
 **Approved by Herbert (2026-11-28):** the Toolbox, its steps, the wizard and the editor open in the main area beside
@@ -29,11 +26,11 @@ the sidebar instead of as dialogs over a dimmed window (`toolbox`, `toolbox-step
 | `wizard-preview.png` | reference app's final screen before overwriting | new (queued request), after the last step and before the summary: All · Changed · Deleted, one mark per row, the contact after the run with the details pane's picture-and-name header |
 | `wizard-summary.png` | reference app's statistics screen | before, after, modified as three figures; a table per step: Found, Deleted, Merged, Repaired, Added |
 | `editor.png` | Thunderbird's edit form (picture beside the name, a group per kind with its own Add); GNOME's Cancel/Done in the pane header | approved: in the details pane instead of a dialog; names in two columns; new groups: Instant Messaging, Organizations (several, each with its address), Relatives; Delete Contact at the end |
-| `number-types.png`, `number-types-business.png`, `number-types-empty.png` | libphonenumber's and Twilio's types, Woosender's number-type filter | new (asked 2026-11-30), not yet approved: types with counts beside the numbers; `toolbox.png` gained the row that opens it |
-| `number-types-details.png` | Android keeps label and number apart | new, not yet approved: a small grey type on a number's row |
-| `number-types-filter.png` | Woosender's number-type filter | new, not yet approved: Filter by Number type |
-| `number-types-check*.png` | diallers' outcome buttons and keys; WhatsApp's click to chat | new, not yet approved: Check on WhatsApp, normal, no country, after a deletion, finished, and the smallest window (`-small`, `-small-delete`); `-telegram` is a sketch only |
-| `number-types-filter-whatsapp.png` | Woosender's filter | new, not yet approved: Filter by WhatsApp; the answers are also in `number-types.png` and `number-types-details.png` |
+| `number-types.png`, `number-types-business.png`, `number-types-empty.png` | libphonenumber's and Twilio's types, Woosender's number-type filter | new (asked 2026-11-30), approved 2026-11-30: types with counts beside the numbers; `toolbox.png` gained the row that opens it |
+| `number-types-details.png` | Android keeps label and number apart | approved 2026-11-30: a small grey type on a number's row |
+| `number-types-filter.png` | Woosender's number-type filter | approved 2026-11-30: Filter by Number type |
+| `number-types-check*.png`, `number-types-telegram.png`, `number-types-filter-telegram.png` | diallers' outcome buttons and keys; WhatsApp's and Telegram's number links | approved and built for WhatsApp; Telegram and the name Check Numbers await him |
+| `number-types-filter-whatsapp.png` | Woosender's filter | approved 2026-11-30: Filter by WhatsApp; the answers are also in `number-types.png` and `number-types-details.png` |
 
 The wizard pictures share one worked example (5 before, 3 after, 3 modified), set out in `layout.md`.
 

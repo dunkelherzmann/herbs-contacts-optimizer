@@ -1,28 +1,23 @@
 //! The shared core of Herb's Contacts Optimizer: the contact model, the file formats and the
 //! optimization rules. No window code and no platform code lives here.
 
-pub mod account;
 pub mod answers;
-pub mod carddav;
 pub mod cards;
 pub mod countries;
 mod countries_data;
 pub mod csv;
 pub mod filter;
 pub mod ldif;
-#[cfg(any(test, feature = "mock"))]
-pub mod mock;
 pub mod model;
 pub mod names;
 mod number_data;
 pub mod numbers;
 pub mod optimize;
 pub mod text;
-pub mod vault;
 pub mod vcard;
 pub mod xlsx;
 
-pub use model::{Address, Contact, Photo, Remote, Typed};
+pub use model::{Address, Contact, Photo, Typed};
 
 /// Where the changes to a contact file are saved: a copy beside it named `<name> - optimized.<extension>`,
 /// so the original stays as it was. A file that already is such a copy is saved in place.

@@ -1,12 +1,11 @@
 //! The window of Herb's Contacts Optimizer. `ui` draws it; `main.rs` only opens it.
 
-pub mod accounts;
-pub mod osaccounts;
 pub mod bulk;
 pub mod crash;
 pub mod editor;
 #[cfg(target_os = "linux")]
 pub mod keep_on_top;
+pub mod history;
 pub mod numbers;
 pub mod theme;
 pub mod toolbox;
