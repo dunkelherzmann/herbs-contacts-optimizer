@@ -1101,12 +1101,17 @@ impl CheckView {
                                 ui.horizontal(|ui| {
                                     // Menus draw plain words: the field and its button are drawn as in the window.
                                     crate::ui::outline_fields(ui);
+                                    let palette = crate::theme::of(ui);
+                                    let widgets = &mut ui.visuals_mut().widgets;
+                                    widgets.inactive.weak_bg_fill = palette.capsule;
+                                    widgets.hovered.weak_bg_fill = palette.capsule_on;
+                                    widgets.active.weak_bg_fill = palette.capsule_on;
                                     let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(170.0).align(egui::Align2::LEFT_CENTER));
                                     field.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Label of your own"));
                                     let entered = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                                     field.on_hover_text("Any words. vCard, jCard, xCard, Google CSV and Excel files keep them; Outlook CSV and LDIF have no place for them");
                                     let typed = self.own.trim();
-                                    let keep = ui.add_enabled(!typed.is_empty(), Button::new("Use").frame(true).fill(ui.visuals().widgets.inactive.weak_bg_fill).stroke(egui::Stroke::new(1.0, crate::theme::of(ui).separator))).on_hover_text("Give the number this label (Return)").on_disabled_hover_text("Type a label first");
+                                    let keep = ui.add_enabled(!typed.is_empty(), Button::new("Use").frame(true)).on_hover_text("Give the number this label (Return)").on_disabled_hover_text("Type a label first");
                                     keep.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, !typed.is_empty(), "Use Label"));
                                     if (keep.clicked() || entered) && !typed.is_empty() {
                                         relabel = Some((row, typed.to_string()));
