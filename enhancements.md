@@ -185,3 +185,15 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (window tests pass; installed in /Applications)
   - [x] Linux (tests pass; Flatpak installed, self-check passed)
   - [x] Windows (tests pass; `.exe` on the Desktop, self-check passed)
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Classify numbers: fixed line, mobile, business.** Evaluate whether a number's type can be told from the number itself, with a WhatsApp API or whatever existing method there is.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Sets to merge shown as a list, one by one.** When a set of several entries is viewed individually, show its entries as a list: tick or untick the ones to merge, delete irrelevant ones by hand, and merge what is ticked.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows

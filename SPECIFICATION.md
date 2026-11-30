@@ -333,6 +333,15 @@ boxes, or "Nothing for this step in this contact". Previous goes back, Next Foun
 step found something in, Leave and Select untick or tick the contact's lines and go on, and Next goes on from a
 contact with nothing. After the last contact the list is back for a look and the step's button.
 
+In Merge Contacts, One at a Time shows the contact's set as a list of its entries, in the address book's order:
+"N similar contacts" with the count ticked and Preview, then a row per entry with its tick box and name, its first
+phone number or e-mail address (the rest in the hover text), "Into", Edit and Delete. Merge joins only the ticked
+entries; the others stay as they are. "Into" marks the ticked entry that keeps its data; when that one is unticked
+the next ticked one takes its place. A set needs two ticked entries to count as selected. A set with entries left
+out shows a dash in the list's tick box and "(N left out)". Select and Select All leave such a choice as it is;
+Leave and Deselect All untick every entry. Deleting an entry stays on its set. Next Found goes to the next set. An
+entry that an Edit brings into a set waits for its own tick.
+
 Edit and Delete keep the ticks: back in the step, every line still there keeps its tick and its choices (the
 contact to merge into, a line's country code), and in the contact list the ticked contacts stay ticked. Every
 tick list has Select All and Deselect All: each step, the wizard's list of steps, and the contact list (its
