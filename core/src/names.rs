@@ -110,6 +110,106 @@ impl Contact {
     }
 }
 
+/// Puts spaces between words written together: "LikeThis" → "Like This", "BACCredomatic" → "BAC
+/// Credomatic". Underscores become spaces and runs of spaces one. A new word begins at a capital
+/// after a small letter, and at the last capital of a run before a small letter. Left alone: web and
+/// e-mail addresses ("AbanicosCostaRica.com"), "McDonald" and "MacDonald", and a single small letter
+/// before a capital ("iPhone", "eBay"). Words all in capitals or all small have no seam to find.
+pub fn spaced(text: &str) -> String {
+    let fix = |word: &str| -> String {
+        let address = word.contains(['@', '/', ':']);
+        let chars: Vec<char> = word.chars().collect();
+        let dotted = chars.windows(3).any(|w| w[1] == '.' && w[0].is_alphanumeric() && w[2].is_lowercase());
+        if dotted || address {
+            return word.to_string();
+        }
+        let chars: Vec<char> = word.replace('_', " ").chars().collect();
+        let (mut out, mut start) = (String::new(), 0);
+        for (i, &c) in chars.iter().enumerate() {
+            let before: String = chars[start..i].iter().collect();
+            let seam = i > 0 && c.is_uppercase() && (chars[i - 1].is_lowercase() || (chars[i - 1].is_uppercase() && chars.get(i + 1).is_some_and(|next| next.is_lowercase())));
+            // "IBMs": a run of capitals with only a plural s after it is one word.
+            let plural = chars.get(i + 1) == Some(&'s') && chars.get(i + 2).is_none_or(|c| !c.is_lowercase()) && i > 0 && chars[i - 1].is_uppercase();
+            if seam && !plural && !matches!(before.as_str(), "Mc" | "Mac" | "Ph") && !(before.chars().count() == 1 && before.chars().all(char::is_lowercase)) {
+                out.push(' ');
+                start = i;
+            }
+            if c == ' ' {
+                start = i + 1;
+            }
+            out.push(c);
+        }
+        out
+    };
+    let fixed = text.split_whitespace().map(fix).collect::<Vec<_>>().join(" ");
+    fixed.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A business or job name in ordinary capitals: "FERRETERIA EL ÁNGEL" → "Ferreteria El Ángel", "jefe de
+/// ventas" → "Jefe de Ventas". In a text all in capitals the little words ("EL", "DE", "Y") change too; other
+/// words of up to four capitals ("BAC", "ICE", "S.A.") and words that mix both stay as they are.
+fn in_capitals(text: &str) -> String {
+    const LITTLE: [&str; 20] = ["el", "la", "los", "las", "un", "una", "de", "del", "y", "e", "en", "con", "para", "por", "al", "a", "the", "of", "and", "for"];
+    let shouted = !text.chars().any(char::is_lowercase);
+    let word = |word: &str| {
+        if shouted && LITTLE.contains(&word.to_lowercase().as_str()) {
+            let low = word.to_lowercase();
+            return if matches!(low.as_str(), "de" | "del" | "y" | "e" | "of" | "and") { low } else { crate::optimize::capitalize(&low) };
+        }
+        let letters = word.chars().filter(|c| c.is_alphabetic()).count();
+        let abbreviation = (letters <= 4 || word.contains('.')) && !word.chars().any(char::is_lowercase);
+        if abbreviation { word.to_string() } else { crate::optimize::capitalize(word) }
+    };
+    text.split(' ').map(word).collect::<Vec<_>>().join(" ")
+}
+
+/// A text of a contact that Tidy Business and Job Names looks at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Label {
+    Business,
+    Department,
+    JobTitle,
+    /// The name fields, where a business without a person often stands.
+    Name,
+}
+
+impl Label {
+    pub const ALL: [Label; 4] = [Label::Business, Label::Department, Label::JobTitle, Label::Name];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            Label::Business => "business",
+            Label::Department => "department",
+            Label::JobTitle => "job title",
+            Label::Name => "name",
+        }
+    }
+
+    /// Tidies this text; with `capitals` the case too, except of names (Capitalization does those).
+    /// Returns the text before and after, or None when nothing changed.
+    pub fn tidy(self, c: &mut Contact, capitals: bool) -> Option<(String, String)> {
+        let fix = |text: &str| {
+            let fixed = spaced(text);
+            if capitals && self != Label::Name { in_capitals(&fixed) } else { fixed }
+        };
+        let mut texts: Vec<&mut String> = match self {
+            Label::Business => vec![&mut c.company],
+            Label::Department => vec![&mut c.department],
+            Label::JobTitle => vec![&mut c.title],
+            Label::Name => vec![&mut c.display_name, &mut c.first, &mut c.middle, &mut c.last],
+        };
+        let mut shown = None;
+        for text in &mut texts {
+            let fixed = fix(text);
+            if fixed != text.trim() {
+                let before = std::mem::replace(*text, fixed.clone());
+                shown.get_or_insert((before, fixed));
+            }
+        }
+        shown
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -226,5 +326,31 @@ mod tests {
         assert!(artefact.has_redundant_name());
         let healthy = Contact { first: "Allan".into(), last: "Turing".into(), display_name: "Allan Turing".into(), ..Contact::default() };
         assert!(!healthy.has_redundant_name());
+    }
+
+    #[test]
+    fn joined_words_get_their_spaces() {
+        for (joined, apart) in [("LikeThis", "Like This"), ("FerreteríaElÁngel", "Ferretería El Ángel"), ("BACCredomatic", "BAC Credomatic"), ("Like_This", "Like This"), ("  Like   This ", "Like This"), ("LaCasaDeLuis S.A.", "La Casa De Luis S.A."), ("JefeVentas", "Jefe Ventas"), ("ñandúÑandú", "ñandú Ñandú"), ("El_Rey", "El Rey"), ("_ElRey_", "El Rey"), ("S.A.DeCV", "S.A.De CV"), ("Pérez-GómezHnos", "Pérez-Gómez Hnos"), ("O'BrienHnos", "O'Brien Hnos"), ("Like\nThis", "Like This")] {
+            assert_eq!(spaced(joined), apart);
+            assert_eq!(spaced(apart), apart, "done once, it stays");
+        }
+        for whole in ["Like This", "McDonald", "MacDonald", "iPhone", "eBay", "AbanicosCostaRica.com", "ventas@LikeThis.com", "LIKETHIS", "likethis", "IBMs", "S.A.", "", "ICE", "PhD", "juan_perez@x.com", "mi_sitio.com", "https://mi_sitio.com/LikeThis", "4x4", "3M", "Peña", "De la O"] {
+            assert_eq!(spaced(whole), whole);
+        }
+    }
+
+    #[test]
+    fn business_and_job_names_are_tidied_one_by_one() {
+        let c = Contact { first: "JuanPérez".into(), display_name: "JuanPérez".into(), company: "FERRETERIA EL ÁNGEL".into(), title: "jefe de ventasExternas".into(), department: "Ventas".into(), ..Contact::default() };
+        let tidy = |label: Label, capitals: bool| label.tidy(&mut c.clone(), capitals).map(|(_, after)| after);
+        assert_eq!(tidy(Label::Business, false), None);
+        assert_eq!(tidy(Label::Business, true).unwrap(), "Ferreteria El Ángel");
+        assert_eq!(tidy(Label::JobTitle, false).unwrap(), "jefe de ventas Externas");
+        assert_eq!(tidy(Label::JobTitle, true).unwrap(), "Jefe de Ventas Externas");
+        assert_eq!(tidy(Label::Department, true), None);
+        let mut both = c.clone();
+        Label::Name.tidy(&mut both, true).unwrap();
+        assert_eq!((both.first.as_str(), both.display_name.as_str()), ("Juan Pérez", "Juan Pérez"));
+        assert_eq!(both.company, c.company, "only the text asked for");
     }
 }

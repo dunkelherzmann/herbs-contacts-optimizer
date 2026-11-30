@@ -136,6 +136,9 @@ enum Command {
     NewContact,
     EditContact,
     DeleteContact,
+    /// A number of the selected contact, by its place.
+    DeleteNumber(usize),
+    PutNumberBack,
     About,
 }
 
@@ -167,6 +170,14 @@ pub enum Dialog {
     /// Groups of identical contacts in the current book, waiting for a yes or no.
     Duplicates(Vec<Vec<usize>>),
     Message { title: String, text: String },
+}
+
+/// A number deleted on its own: where it stood, and the contact as it is without it.
+struct DeletedNumber {
+    book: String,
+    after: Contact,
+    at: usize,
+    number: Typed,
 }
 
 impl Dialog {
@@ -208,6 +219,8 @@ pub struct AppState {
     appearance_changed: bool,
     /// Keep on Top, remembered between launches.
     pub keep_on_top: bool,
+    /// Numbers deleted on their own, for Put Back.
+    deleted_numbers: Vec<DeletedNumber>,
     pub(crate) accounts: Accounts,
     /// Pictures already turned into textures, by a mark made from their bytes.
     pictures: std::cell::RefCell<std::collections::HashMap<u64, Option<egui::TextureHandle>>>,
@@ -243,6 +256,7 @@ impl AppState {
             appearance: Appearance::System,
             appearance_changed: false,
             keep_on_top: false,
+            deleted_numbers: Vec::new(),
             accounts: Accounts::default(),
             pictures: Default::default(),
             dialog: Dialog::None,
@@ -609,6 +623,8 @@ impl AppState {
             Command::NewContact => self.edit_contact(true),
             Command::EditContact => self.edit_contact(false),
             Command::DeleteContact => self.ask_to_delete(),
+            Command::DeleteNumber(at) => self.delete_number(at),
+            Command::PutNumberBack => self.put_number_back(),
             Command::About => self.show_about(),
             Command::Quit => {}
             Command::KeepOnTop => {
@@ -1249,7 +1265,7 @@ impl AppState {
             if !work.is_empty() && work.join(", ") != c.name() {
                 ui.label(RichText::new(work.join(", ")).weak());
             }
-            typed_section(ui, "PHONES", &c.phones);
+            self.numbers(ui, c, command);
             typed_section(ui, "E-MAILS", &c.emails);
             if !c.addresses.is_empty() {
                 section(ui, "ADDRESSES");
@@ -1275,6 +1291,76 @@ impl AppState {
                 ui.label(&c.note);
             }
         });
+    }
+
+    /// The contact's numbers, each with a button that deletes it alone, and the way back.
+    fn numbers(&self, ui: &mut egui::Ui, c: &Contact, command: &mut Option<Command>) {
+        let back = self.number_to_put_back();
+        if c.phones.is_empty() && back.is_none() {
+            return;
+        }
+        section(ui, "PHONES");
+        // A step works with the contacts as they are: while one is open the numbers rest.
+        let free = !self.working();
+        for (at, phone) in c.phones.iter().enumerate() {
+            ui.push_id(("number", at), |ui| {
+                ui.horizontal(|ui| {
+                    ui.set_min_height(24.0);
+                    ui.add_sized([72.0, 24.0], Label::new(RichText::new(if phone.kind.is_empty() { "other" } else { &phone.kind }).weak()).halign(Align::RIGHT).truncate());
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let delete = ui.add_enabled(free, Button::new("   ").min_size(egui::vec2(26.0, 22.0)));
+                        // The minus is drawn, so it is sharp at any size.
+                        let (middle, color) = (delete.rect.center(), theme::of(ui).danger);
+                        ui.painter().hline(middle.x - 5.0..=middle.x + 5.0, middle.y, egui::Stroke::new(1.6, if free { color } else { color.gamma_multiply(0.5) }));
+                        delete.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, free, format!("Delete {}", phone.value)));
+                        if delete.on_hover_text("Delete this number only; Put Back brings it back").clicked() {
+                            *command = Some(Command::DeleteNumber(at));
+                        }
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| ui.add(Label::new(&phone.value).wrap()));
+                    });
+                });
+            });
+        }
+        if let Some(number) = back {
+            ui.horizontal(|ui| {
+                ui.add(Label::new(RichText::new(format!("Deleted {}", number.value)).weak()).truncate());
+                if ui.add_enabled(free, Button::new("Put Back")).on_hover_text("Bring the deleted number back, where it was").clicked() {
+                    *command = Some(Command::PutNumberBack);
+                }
+            });
+        }
+    }
+
+    fn delete_number(&mut self, at: usize) {
+        let Some(book) = self.books.get_mut(self.current) else { return };
+        let Some(c) = self.selected.and_then(|index| book.contacts.get_mut(index)) else { return };
+        if at >= c.phones.len() {
+            return;
+        }
+        let number = c.phones.remove(at);
+        self.status = format!("Deleted the number {}.", number.value);
+        self.deleted_numbers.push(DeletedNumber { book: book.name.clone(), after: c.clone(), at, number });
+        book.changed = true;
+    }
+
+    /// The last number deleted from the selected contact, as long as nothing else changed in it.
+    fn last_deleted(&self) -> Option<usize> {
+        let (c, book) = (self.selected_contact()?, self.books.get(self.current)?);
+        self.deleted_numbers.iter().rposition(|deleted| deleted.book == book.name && deleted.after == *c)
+    }
+
+    fn number_to_put_back(&self) -> Option<&Typed> {
+        self.last_deleted().map(|at| &self.deleted_numbers[at].number)
+    }
+
+    fn put_number_back(&mut self) {
+        let Some(last) = self.last_deleted() else { return };
+        let deleted = self.deleted_numbers.remove(last);
+        let Some(book) = self.books.get_mut(self.current) else { return };
+        let Some(c) = self.selected.and_then(|index| book.contacts.get_mut(index)) else { return };
+        self.status = format!("Put the number {} back.", deleted.number.value);
+        c.phones.insert(deleted.at.min(c.phones.len()), deleted.number);
+        book.changed = true;
     }
 
     fn status_bar(&self, ui: &mut egui::Ui) {
