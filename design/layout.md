@@ -235,7 +235,7 @@ Parts, in order:
    where the saved label already says it, as in the details pane. A small second line says "opens +506 8300 0135" when the code comes from
    the country above, or "also in Ana Lizano" when others have it too. The current row is marked.
 6. The keys, in one quiet line (58).
-   At the right end of the contact's line (53): Edit, then Delete Contact (red; "Delete" in a low window), asked by Herbert 2026-11-30: Edit opens the editor and comes back; Delete asks first; Undo takes both back. A number's label is a small menu.
+   At the right end of the contact's line (53): Edit, then Delete Contact (red; "Delete" in a low window), asked by Herbert 2026-11-30: Edit opens the editor and comes back; Delete asks first; Undo takes both back. A number's label is a small menu, with a field at its foot for a label of your own (asked by Herbert 2026-11-30).
    As built, in a low window the contact's counts shorten to "5 numbers", and Number Types has one explaining line, Telegram's own when Telegram is chosen. In Merge Contacts' low window
    Preview takes the place of the set's rows. The quit question over Edit Ticked Contacts stands low, so the form's title and values stay in sight.
 7. Footer: Undo (60) and "Next:" WhatsApp, Telegram or Both (64) at the left; Close, ‹ Previous, Next Unchecked › (61) at the right, all grey: Return opens a number, so none is the main

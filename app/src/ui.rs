@@ -2103,7 +2103,10 @@ pub(crate) fn kind_label(ui: &mut egui::Ui, kind: &str, height: f32) {
         ui.set_min_size(egui::vec2(WIDTH, height));
         let wide = ui.fonts_mut(|fonts| fonts.layout_no_wrap(kind.to_string(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x);
         let text = RichText::new(kind).weak();
-        ui.add(Label::new(if wide > WIDTH { text.small() } else { text }).truncate());
+        let label = ui.add(Label::new(if wide > WIDTH { text.small() } else { text }).truncate());
+        if wide > WIDTH {
+            label.on_hover_text(kind);
+        }
     });
 }
 

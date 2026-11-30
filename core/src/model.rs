@@ -10,7 +10,7 @@ pub struct Typed {
 
 impl Typed {
     pub fn new(kind: &str, value: &str) -> Self {
-        Typed { kind: kind.to_lowercase(), value: value.trim().to_string() }
+        Typed { kind: crate::vcard::usual_label(kind), value: value.trim().to_string() }
     }
 }
 

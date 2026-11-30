@@ -620,6 +620,8 @@ pub struct CheckView {
     gone_last: bool,
     /// Where to go on when the contact asked about is deleted.
     then: Option<usize>,
+    /// What is typed in the label menu's own field.
+    own: String,
 }
 
 impl CheckView {
@@ -629,7 +631,7 @@ impl CheckView {
         let order = Self::order(state);
         let remembered = state.numbers.check_at.filter(|(id, at)| Some(*id) == book && order.contains(at)).map(|(_, at)| at);
         let selected = state.selected.filter(|at| order.contains(at));
-        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false, gone_last: false, then: None };
+        let mut view = CheckView { from, at: order.first().copied().unwrap_or(0), row: 0, done: Vec::new(), finished: false, gone_last: false, then: None, own: String::new() };
         match selected.or(remembered) {
             Some(at) => view.at = at,
             None => {
@@ -732,7 +734,11 @@ impl CheckView {
         let Some(book) = state.books.get_mut(state.current) else { return };
         let Some(c) = book.contacts.get_mut(self.at).filter(|c| c.phones.get(row).is_some_and(|p| p.kind != kind)) else { return };
         let before = Box::new(c.clone());
-        c.phones[row].kind = kind.to_string();
+        let kind = &hco_core::Typed::new(kind, "").kind;
+        if c.phones[row].kind == *kind {
+            return;
+        }
+        c.phones[row].kind = kind.clone();
         book.changed = true;
         let what = format!("{}, {kind}", c.phones[row].value);
         state.status = format!("{} is now {kind}.", c.phones[row].value);
@@ -1073,18 +1079,38 @@ impl CheckView {
                             let (tip, ink) = (egui::pos2(label.rect.right() - 12.0, label.rect.center().y + 2.5), ui.visuals().text_color());
                             ui.painter().add(egui::Shape::convex_polygon(vec![tip + egui::vec2(-4.0, -5.0), tip + egui::vec2(4.0, -5.0), tip], ink, egui::Stroke::NONE));
                             label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), format!("Label of {number}: {word}")));
-                            let label = label.on_hover_text("What this number is: choose another label. A label of your own is in Edit");
+                            let label = label.on_hover_text(format!("{word}: choose another label, or type one of your own"));
                             if label.clicked() {
                                 self.row = row;
+                                let usual = crate::editor::kinds("Phone").contains(&word);
+                                self.own = if usual { String::new() } else { word.to_string() };
                             }
-                            egui::Popup::menu(&label).show(|ui| {
+                            // The usual labels, then those of your own this address book has, then a field for a new one.
+                            egui::Popup::menu(&label).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                                 ui.spacing_mut().button_padding.x = 8.0;
-                                for &usual in crate::editor::kinds("Phone") {
+                                let usual = crate::editor::kinds("Phone");
+                                let used: std::collections::BTreeSet<&str> = state.books.get(state.current).into_iter().flat_map(|b| &b.contacts).flat_map(|c| &c.phones).map(|p| p.kind.as_str()).filter(|k| !k.trim().is_empty() && !usual.contains(k)).collect();
+                                let most = (ui.ctx().content_rect().height() - 120.0).clamp(80.0, 320.0);
+                                egui::ScrollArea::vertical().max_height(most).min_scrolled_height(80.0).show(ui, |ui| for usual in usual.iter().copied().chain(used) {
                                     if ui.add(Button::new(usual).selected(usual == phone.kind)).clicked() {
-                                        relabel = Some((row, usual));
+                                        relabel = Some((row, usual.to_string()));
                                         ui.close();
                                     }
-                                }
+                                });
+                                ui.separator();
+                                ui.horizontal(|ui| {
+                                    let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(130.0).align(egui::Align2::LEFT_CENTER));
+                                    field.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Label of your own"));
+                                    let entered = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                                    field.on_hover_text("Any words. vCard, jCard, xCard, Google CSV and Excel files keep them; Outlook CSV and LDIF have no place for them");
+                                    let typed = self.own.trim();
+                                    let keep = ui.add_enabled(!typed.is_empty(), Button::new("Use")).on_hover_text("Give the number this label (Return)");
+                                    keep.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, !typed.is_empty(), "Use Label"));
+                                    if (keep.clicked() || entered) && !typed.is_empty() {
+                                        relabel = Some((row, typed.to_string()));
+                                        ui.close();
+                                    }
+                                });
                             });
                             ui.vertical(|ui| {
                                 let mut notes = Vec::new();
@@ -1251,7 +1277,7 @@ impl CheckView {
             self.finished = false;
         }
         if let Some((row, kind)) = relabel {
-            self.relabel(state, row, kind);
+            self.relabel(state, row, &kind);
         }
         if edit_contact {
             if let Some(contact) = state.books.get(state.current).and_then(|b| b.contacts.get(self.at)).cloned() {
