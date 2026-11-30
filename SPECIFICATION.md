@@ -364,6 +364,14 @@ nothing is passed over. Cancel Wizard stops and puts every contact back as it wa
 Summary shows the contacts before and now and what each step did; Undo All puts everything back, Done keeps
 the changes.
 
+### 6.2.1 Undo and Redo
+
+Undo and Redo (☰ → Edit; ⌘Z and ⇧⌘Z, Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y on Linux and Windows) take back and do again every change to the
+contacts, whatever made it, up to fifty for each address book, until it is closed. The menu's hover text says what. What a tool, the wizard or Check on
+WhatsApp did while open is one change. Going back to the contacts as opened or saved, nothing is unsaved any more. A text
+field keeps the keys for its own text, and an open view or dialog keeps them for itself. Recorded WhatsApp answers are not
+contacts: the check has its own Undo for them.
+
 ### 6.3 Saving
 
 Save (⌘S) never changes the file that was opened: it writes a copy beside it, `<name> - optimized.<extension>`
