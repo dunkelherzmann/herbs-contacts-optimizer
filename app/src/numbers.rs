@@ -1090,7 +1090,7 @@ impl CheckView {
                                 ui.spacing_mut().button_padding.x = 8.0;
                                 let usual = crate::editor::kinds("Phone");
                                 let used: std::collections::BTreeSet<&str> = state.books.get(state.current).into_iter().flat_map(|b| &b.contacts).flat_map(|c| &c.phones).map(|p| p.kind.as_str()).filter(|k| !k.trim().is_empty() && !usual.contains(k)).collect();
-                                let most = (ui.ctx().content_rect().height() - 120.0).clamp(80.0, 320.0);
+                                let most = (ui.ctx().content_rect().height() - 140.0).clamp(80.0, 320.0);
                                 egui::ScrollArea::vertical().max_height(most).min_scrolled_height(80.0).show(ui, |ui| for usual in usual.iter().copied().chain(used) {
                                     if ui.add(Button::new(usual).selected(usual == phone.kind)).clicked() {
                                         relabel = Some((row, usual.to_string()));
@@ -1099,12 +1099,14 @@ impl CheckView {
                                 });
                                 ui.separator();
                                 ui.horizontal(|ui| {
-                                    let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(130.0).align(egui::Align2::LEFT_CENTER));
+                                    // Menus draw plain words: the field and its button are drawn as in the window.
+                                    crate::ui::outline_fields(ui);
+                                    let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(170.0).align(egui::Align2::LEFT_CENTER));
                                     field.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Label of your own"));
                                     let entered = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                                     field.on_hover_text("Any words. vCard, jCard, xCard, Google CSV and Excel files keep them; Outlook CSV and LDIF have no place for them");
                                     let typed = self.own.trim();
-                                    let keep = ui.add_enabled(!typed.is_empty(), Button::new("Use")).on_hover_text("Give the number this label (Return)");
+                                    let keep = ui.add_enabled(!typed.is_empty(), Button::new("Use").frame(true).fill(ui.visuals().widgets.inactive.weak_bg_fill).stroke(egui::Stroke::new(1.0, crate::theme::of(ui).separator))).on_hover_text("Give the number this label (Return)").on_disabled_hover_text("Type a label first");
                                     keep.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, !typed.is_empty(), "Use Label"));
                                     if (keep.clicked() || entered) && !typed.is_empty() {
                                         relabel = Some((row, typed.to_string()));

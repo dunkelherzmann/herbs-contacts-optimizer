@@ -3454,6 +3454,16 @@ fn a_number_gets_a_label_of_its_own_in_the_check() {
         assert!(!egui::Popup::is_any_open(&harness.ctx));
         assert_eq!(contacts(&harness)[0].phones[1].kind, "Beach house, yes & no");
         assert!(state(&harness).books[0].changed && state(&harness).numbers.on_whatsapp("+506 2200 0131").is_none() && opened(&harness).is_empty());
+        press(&mut harness, "Label of +506 2200 0131: Beach house, yes & no");
+        picture(&mut harness, &format!("check-own-label-kept-{end}.png"));
+        harness.get_by_label("Use Label").hover();
+        harness.run_steps(60);
+        picture(&mut harness, &format!("hover-own-label-use-{end}.png"));
+        harness.get_by_label("Label of your own").hover();
+        harness.run_steps(60);
+        picture(&mut harness, &format!("hover-own-label-field-{end}.png"));
+        key(&mut harness, egui::Key::Escape);
+        harness.get_by_label("Check Numbers");
         // Offered again for the next number; the button keeps a new one too.
         press(&mut harness, "Label of +506 8300 0130: mobile");
         harness.query_all_by_label("Beach house, yes & no").rfind(|node| node.accesskit_node().role() == egui::Role::Button).unwrap().click();
@@ -3493,8 +3503,9 @@ fn a_number_gets_a_label_of_its_own_in_the_check() {
 
 #[test]
 fn the_label_menu_fits_the_smallest_window_however_many_labels_there_are() {
-    let dir = scratch("check-own-small");
-    let mut harness = check_view(egui::Theme::Dark, &dir);
+    for (theme, end) in [(egui::Theme::Light, "light"), (egui::Theme::Dark, "dark")] {
+    let dir = scratch(&format!("check-own-small-{end}"));
+    let mut harness = check_view(theme, &dir);
     for n in 0..30 {
         harness.state_mut().as_mut().unwrap().books[0].contacts[3].phones.push(Typed::new(&format!("Own label {n}"), &format!("+1 212 555 {n:04}")));
     }
@@ -3502,7 +3513,8 @@ fn the_label_menu_fits_the_smallest_window_however_many_labels_there_are() {
     harness.run();
     press(&mut harness, "Label of +506 8300 0130: mobile");
     harness.run();
-    picture(&mut harness, "check-own-label-small.png");
+    picture(&mut harness, &format!("check-own-label-small-{end}.png"));
     let (field, button) = (harness.get_by_label("Label of your own").rect(), harness.get_by_label("Use Label").rect());
     assert!(field.top() > 8.0 && field.bottom() < 448.0 && button.bottom() < 448.0, "{field:?} {button:?}");
+    }
 }

@@ -122,10 +122,14 @@ struct Groups {
 impl Groups {
     /// Gives every labelled line its label. A label of anything else stays among the other lines.
     fn label(self, contact: &mut Contact) {
+        let mut named = std::collections::HashSet::new();
         for (group, label, line) in self.labels {
-            let label = label.trim().strip_prefix("_$!<").and_then(|l| l.strip_suffix(">!$_")).map_or_else(|| label.trim().to_string(), usual_label);
+            let plain = label.trim();
+            let label = usual_label(plain.strip_prefix("_$!<").and_then(|l| l.strip_suffix(">!$_")).unwrap_or(plain));
+            // A second label of the same group names nothing more: it stays among the other lines.
+            let second = !named.insert(group.clone());
             let mut found = false;
-            for (_, list, at) in self.lines.iter().filter(|(each, _, _)| *each == group && !label.is_empty()) {
+            for (_, list, at) in self.lines.iter().filter(|(each, _, _)| *each == group && !label.is_empty() && !second) {
                 let kind = match list {
                     0 => contact.phones.get_mut(*at).map(|each| &mut each.kind),
                     1 => contact.emails.get_mut(*at).map(|each| &mut each.kind),
@@ -561,5 +565,10 @@ TEL;CELL;VOICE:0170 1234567\nNOTE;ENCODING=QUOTED-PRINTABLE;CHARSET=ISO-8859-1:C
         assert_eq!(mac[0].phones.iter().map(|p| p.kind.as_str()).collect::<Vec<_>>(), ["Boat", "home", "work", "mobile"]);
         assert_eq!(mac[1].phones[0].kind, "");
         assert!(mac[0].extra.is_empty());
+        // A usual word without the Mac's signs is the usual one; a second label of a group isn't lost.
+        let odd = parse("BEGIN:VCARD\nFN:Ana\nitem1.TEL:555\nitem1.X-ABLabel:Work\nitem1.X-ABLabel:Boat\nitem2.TEL:\nitem2.X-ABLabel:Empty\nEND:VCARD\n");
+        assert_eq!(odd[0].phones, [Typed::new("work", "555")]);
+        assert_eq!(odd[0].extra, ["item1.X-ABLabel:Boat", "item2.X-ABLabel:Empty"]);
+        assert_eq!(parse(&write(&odd, Version::V3)), odd);
     }
 }
