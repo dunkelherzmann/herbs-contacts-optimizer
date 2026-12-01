@@ -1678,6 +1678,7 @@ dependencies = [
  "hco-core",
  "image",
  "rfd",
+ "serde_json",
  "winresource",
  "zbus",
 ]

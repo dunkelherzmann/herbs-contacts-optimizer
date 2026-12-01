@@ -19,7 +19,7 @@ macOS first, then Linux and Windows, in Rust.
 
 - `cargo test --workspace` and `cargo clippy --workspace --all-targets`.
 - The window tests (`app/tests/window.rs`) draw the window off screen with `egui_kittest`, click by
-  accessibility label, and save pictures to `target/pictures/`: look at them after any change to the window.
+  accessibility label, and save pictures to `target/pictures/` (with each control's place and size in `NAME.controls.json`): look at them after any change to the window.
   They open no window and touch nothing on the desktop.
 - `scripts/check.sh [mac linux windows]` tests the last commit on all three machines (`-w` sends the working
   tree); logs in `.build/check/`. `linux/scripts/build.sh [--install]` (on Linux) makes the Flatpak;

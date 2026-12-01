@@ -243,3 +243,8 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
+
+- [x] 2026-12-01 (Mac, Linux, Windows): The window tests write each control's place and size beside every picture (`NAME.controls.json`), so the Designer judges spacing from numbers. Pilot, at Herbert's request ("apply them", persona item 6); tests only, the app is unchanged. In #48.
+  - [x] Mac
+  - [x] Linux
+  - [x] Windows

@@ -55,6 +55,62 @@ fn picture(harness: &mut Harness<'_, Option<AppState>>, name: &str) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/pictures");
     std::fs::create_dir_all(&dir).unwrap();
     harness.render().expect("drawing off screen").save(dir.join(name)).unwrap();
+    let list = std::path::Path::new(name).with_extension("controls.json");
+    std::fs::write(dir.join(list), controls(harness)).unwrap();
+}
+
+/// Every control of the window as JSON, in reading order: role, label, place and size in points, from the
+/// accessibility tree. The Designer judges spacing from this, never from the picture.
+fn controls<S>(harness: &Harness<'_, S>) -> String {
+    let quoted = |t: &str| serde_json::to_string(t).unwrap();
+    let mut rows: Vec<(i32, i32, String)> = Vec::new();
+    let mut waiting: Vec<_> = harness.root().children().collect();
+    while let Some(node) = waiting.pop() {
+        waiting.extend(node.children());
+        let access = node.accesskit_node();
+        // not every node has a place (a group without one): those have nothing to measure
+        let Some(rect) = access.bounding_box() else { continue };
+        let label = access.label().or_else(|| access.value()).unwrap_or_default();
+        let scale = f64::from(harness.ctx.pixels_per_point());
+        let (x, y, w, h) = (rect.x0 / scale, rect.y0 / scale, rect.width() / scale, rect.height() / scale);
+        if label.is_empty() || ![x, y, w, h].iter().all(|n| n.is_finite()) || w <= 0.0 {
+            continue;
+        }
+        let row = format!(
+            "{{\"role\": {}, \"label\": {}, \"x\": {:.1}, \"y\": {:.1}, \"w\": {:.1}, \"h\": {:.1}}}",
+            quoted(&format!("{:?}", access.role())), quoted(&label), x, y, w, h
+        );
+        rows.push((y.round() as i32, x.round() as i32, row));
+    }
+    rows.sort();
+    format!("[\n{}\n]\n", rows.into_iter().map(|r| r.2).collect::<Vec<_>>().join(",\n"))
+}
+
+#[test]
+fn the_control_list_shows_a_gap_of_four_points_that_is_wrong() {
+    let two = |gap: f32| {
+        let harness = Harness::new_ui(move |ui| {
+            ui.spacing_mut().item_spacing.y = gap;
+            let _ = (ui.button("First"), ui.button("Second"));
+        });
+        let list: serde_json::Value = serde_json::from_str(&controls(&harness)).expect("the list is valid JSON");
+        let at = |label: &str, key: &str| list.as_array().unwrap().iter().find(|c| c["label"] == label).expect(label)[key].as_f64().unwrap();
+        at("Second", "y") - at("First", "y") - at("First", "h")
+    };
+    assert!((two(8.0) - 8.0).abs() <= 0.5, "{}", two(8.0));
+    assert!((two(4.0) - 4.0).abs() <= 0.5, "{}", two(4.0));
+}
+
+#[test]
+fn every_picture_has_its_control_list() {
+    let mut harness = window(egui::Theme::Light, |state| {
+        state.add_book(sample());
+        state.picked_books = [0].into();
+    });
+    harness.run();
+    let list: serde_json::Value = serde_json::from_str(&controls(&harness)).expect("the list is valid JSON");
+    assert!(list.as_array().unwrap().len() > 20, "{list}");
+    assert!(list.as_array().unwrap().iter().any(|c| c["label"].as_str().is_some_and(|l| l.contains("Ana García"))), "{list}");
 }
 
 #[test]
