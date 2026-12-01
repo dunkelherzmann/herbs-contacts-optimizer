@@ -18,6 +18,7 @@ zbus = { version = "5.19", default-features = false, features = ["async-io", "bl
 
 [dev-dependencies]
 egui_kittest = { version = "0.37.0", features = ["wgpu", "snapshot"] }
+serde_json = "1.0.154"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 
 [target.'cfg(windows)'.build-dependencies]
