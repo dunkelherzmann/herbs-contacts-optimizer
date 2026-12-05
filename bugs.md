@@ -60,3 +60,8 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
   - [x] Windows
 - [x] **`scripts/mutants.sh` ran outside the Mac's slot with no memory limit** (*found in review* 2026-12-05: a mutation run beside other heavy runs could take the Mac past its memory budget). It now takes the slot five mutants at a time and queues again after each chunk, runs one job and kills any of its processes above 4 GB.
   - [x] Mac
+- [x] **The window tests lose the graphics device on Windows** (*found in testing* 2026-12-05, `scripts/check.sh`): on the Pocket 4 many of them fail at once or the test program crashes in `d3d10warp.dll`, Windows' software renderer, on `main` too. GitHub's smaller runner passes. Fixed in #PR.
+  - [x] Windows
+- [x] **`scripts/check.sh` can test an earlier build on Linux and Windows** (*found in testing* 2026-12-05): the copied files carry their commit's time, so cargo can take them for older than what it built last and run those programs again; a test then looked for a folder already deleted. Fixed in #PR.
+  - [x] Linux
+  - [x] Windows

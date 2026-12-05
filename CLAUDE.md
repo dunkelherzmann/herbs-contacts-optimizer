@@ -79,6 +79,10 @@ macOS first, then Linux and Windows, in Rust.
   enough. Ordinary buttons take the instant click. A button made with `.selected(…)` is a toggle for
   assistive tools: `toggle` it, since `press` does nothing there.
 - The 8-point margin around the test pictures is the test harness's own frame, not the app's.
+- On Windows the window tests draw with the graphics chip (`graphics()` in `app/tests/window.rs`): Windows' software
+  renderer loses its device or crashes with many tests at once on the Pocket 4.
+- `check.sh` unpacks the other machines' copy with `tar -m`: dated by their commit, the files looked old to cargo,
+  which ran test programs built from an earlier commit's folder.
 - Linux and Windows draw with Inter, wider than the Mac's font. Before a three-machine round, run the window tests once on the
   Mac with the font line in `theme.rs` swapped for `Inter-Variable.ttf` (then put it back): it shows cut text in a minute.
 - `Painter::with_clip_rect` can only shrink: to paint a whole list row from its first cell use `across_painter`.
