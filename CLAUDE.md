@@ -29,7 +29,7 @@ macOS first, then Linux and Windows, in Rust.
 - `macos/scripts/build.sh [--install]` makes `dist/Herb's Contacts Optimizer.app` (and copies it to
   `/Applications` unless the app is running).
 - `scripts/mutants.sh [--all | -f FILE]` runs cargo-mutants on `hco-core` (the branch's changes against `main` by
-  default) and lists the mutants no test caught; a report, never a merge blocker.
+  default) and lists the mutants no test caught; a report, never a merge blocker. It takes the Mac's slot five mutants at a time (`MUTANTS_CHUNK`), one job, each process capped at 4 GB, so whoever waits for the slot goes next; keep it that way (`node --test scripts/mutants-test.mjs`).
 - The version is `VERSION` plus the commits since it changed (`scripts/version.sh`), baked in by `app/build.rs`.
 
 ## Where things are
