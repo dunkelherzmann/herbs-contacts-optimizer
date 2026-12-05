@@ -65,3 +65,6 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
 - [x] **`scripts/check.sh` can test an earlier build on Linux and Windows** (*found in testing* 2026-12-05): the copied files carry their commit's time, so cargo can take them for older than what it built last and run those programs again; a test then looked for a folder already deleted. Fixed in #52.
   - [x] Linux
   - [x] Windows
+- [ ] **Two `scripts/check.sh` runs at once can pass on each other's build** (*found in review* 2026-12-05, not reproduced): on Linux and Windows every run builds in one shared folder and nothing holds it from unpacking to the last test, so a run could take another commit's programs as fresh and report them as its own.
+  - [ ] Linux
+  - [ ] Windows
