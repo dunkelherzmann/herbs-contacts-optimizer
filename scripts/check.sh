@@ -61,7 +61,7 @@ esac
 for machine in $MACHINES; do
     case "$machine" in
     mac)
-        (cargo test --workspace 2>&1 && cargo clippy --workspace --all-targets -- -D warnings 2>&1
+        (node --test scripts/mutants-test.mjs 2>&1 && cargo test --workspace 2>&1 && cargo clippy --workspace --all-targets -- -D warnings 2>&1
          echo $? >"$LOGS/mac.status") >"$LOGS/mac.log" 2>&1 &
         ;;
     linux)
