@@ -66,7 +66,7 @@ for machine in $MACHINES; do
         ;;
     linux)
         (mc-exec "$LINUX_HOST" --put "$TAR" "/tmp/$DIR.tar" \
-         && mc-exec "$LINUX_HOST" --timeout 1900 "rm -rf /tmp/$DIR && mkdir -p /tmp/$DIR && tar -x -C /tmp/$DIR -f /tmp/$DIR.tar \
+         && mc-exec "$LINUX_HOST" --timeout 1900 "rm -rf /tmp/$DIR && mkdir -p /tmp/$DIR && tar -x -m -C /tmp/$DIR -f /tmp/$DIR.tar \
             && rm -f /tmp/$DIR.tar && cd /tmp/$DIR && PATH=\$HOME/.cargo/bin:\$PATH CARGO_TARGET_DIR=\$HOME/.cache/hco-check-target timeout 1800 sh -c 'cargo test --workspace 2>&1 && cargo clippy --workspace --all-targets -- -D warnings 2>&1'; \
             code=\$?; rm -rf /tmp/$DIR /tmp/$DIR.tar; exit \$code"
          echo $? >"$LOGS/linux.status") >"$LOGS/linux.log" 2>&1 &
@@ -79,7 +79,7 @@ for machine in $MACHINES; do
          && mc-exec "$WINDOWS_HOST" --put "$TAR" "$WTEMP\\$DIR.tar" \
          && mc-exec "$WINDOWS_HOST" --timeout 3600 "(forfiles /p %TEMP% /m hco-check-* /d -1 /c \"cmd /c if @isdir==TRUE rmdir /s /q @path\" >nul 2>&1) \
             & (if exist %TEMP%\\$DIR rmdir /s /q %TEMP%\\$DIR) & mkdir %TEMP%\\$DIR \
-            && tar -x -C %TEMP%\\$DIR -f %TEMP%\\$DIR.tar && del /q %TEMP%\\$DIR.tar && cd /d %TEMP%\\$DIR \
+            && tar -x -m -C %TEMP%\\$DIR -f %TEMP%\\$DIR.tar && del /q %TEMP%\\$DIR.tar && cd /d %TEMP%\\$DIR \
             && set CARGO_TARGET_DIR=%LOCALAPPDATA%\\hco-check-target&& cargo test --workspace 2>&1 && cargo clippy --workspace --all-targets -- -D warnings 2>&1"
          echo $? >"$LOGS/windows.status"
          mc-exec "$WINDOWS_HOST" "cd /d %TEMP% & rmdir /s /q %TEMP%\\$DIR & del /q %TEMP%\\$DIR.tar" >/dev/null 2>&1) >"$LOGS/windows.log" 2>&1 &

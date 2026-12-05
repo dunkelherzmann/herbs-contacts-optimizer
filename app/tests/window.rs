@@ -33,11 +33,29 @@ fn sample() -> Book {
     Book { id: Default::default(), name: "Family.vcf".into(), path: None, format: Format::VCard3, contacts, changed: false }
 }
 
+/// What the off-screen pictures are drawn with. egui_kittest takes a software renderer first. Windows' own
+/// (d3d10warp.dll) lost its device or crashed with the tests drawing many windows at once on a 24-thread PC, so
+/// on Windows a graphics chip goes first, through Direct3D 12 if it can. A PC without one still draws in software.
+fn graphics() -> eframe::egui_wgpu::WgpuSetup {
+    use eframe::{egui_wgpu::WgpuSetup, wgpu};
+    let mut setup = egui_kittest::wgpu::default_wgpu_setup();
+    herbs_contacts_optimizer::graphics(&mut setup);
+    if let (true, WgpuSetup::CreateNew(new)) = (cfg!(windows), &mut setup) {
+        let software = new.native_adapter_selector.take().expect("egui_kittest chooses the adapter");
+        new.native_adapter_selector = Some(std::sync::Arc::new(move |adapters, surface| {
+            let chips = adapters.iter().filter(|a| a.get_info().device_type != wgpu::DeviceType::Cpu);
+            match chips.min_by_key(|a| a.get_info().backend != wgpu::Backend::Dx12) {
+                Some(chip) => Ok(chip.clone()),
+                None => software(adapters, surface),
+            }
+        }));
+    }
+    setup
+}
+
 /// A window of the given state, 1000 × 780 points at double sharpness.
 fn window<'a>(theme: egui::Theme, prepare: impl Fn(&mut AppState) + 'a) -> Harness<'a, Option<AppState>> {
-    let mut graphics = egui_kittest::wgpu::default_wgpu_setup();
-    herbs_contacts_optimizer::graphics(&mut graphics);
-    Harness::builder().with_size([1000.0, 780.0]).with_pixels_per_point(2.0).with_theme(theme).wgpu_setup(graphics).build_ui_state(
+    Harness::builder().with_size([1000.0, 780.0]).with_pixels_per_point(2.0).with_theme(theme).wgpu_setup(graphics()).build_ui_state(
         move |ui, state: &mut Option<AppState>| {
             state
                 .get_or_insert_with(|| {
