@@ -54,3 +54,7 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
 - [x] 2026-11-30 (all platforms, found in testing): Saving wrote a label of one's own in capitals and without its commas, so it came back in small letters, and the Mac's own labels (X-ABLabel) were not read. Fixed in #44.
 - [x] 2026-11-30 (all platforms, found in testing): The test of About compared its version with the app's own, so a wrong one passed; the version itself was right. It's now compared with the one counted from VERSION and git. Fixed in #46.
 - [x] 2026-11-30 (all platforms, found in testing): `scripts/check.sh` said a machine passed "(0 tests)" when no test ran on it. It now fails and says so. Fixed in #47.
+- [x] **`cargo audit` fails on RUSTSEC-2026-0628 in `calamine` 0.38.0** (*found in testing* 2026-12-05, `scripts/check.sh`'s security step): crafted .xls, .xlsb or .ods files can make it panic or allocate without end. Upgraded to `calamine` 0.39.0. Fixed in #PR.
+  - [x] Mac
+  - [x] Linux
+  - [x] Windows
