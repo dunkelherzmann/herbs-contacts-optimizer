@@ -6,9 +6,10 @@ colours, placeholder icons. Each SVG has a PNG beside it. Orange numbers point t
 `sh design/render.sh` draws everything (`mockups.py`, `icons.py`) and renders the PNGs with headless Microsoft Edge, the mockups at twice the size.
 The `-small` pictures are 860 x 468 (the title bar on top of 440).
 
-Settled, all approved 2026-11-30: the main window, title bar A, icon 3, Check Numbers with Telegram; Search and Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (his sketch,
-2026-11-30); Copy To / Move To are in both the
-ticked-contacts bar and ☰ Edit; the wizard's final preview comes before the summary.
+Settled, all approved 2026-11-30: the main window, title bar A, icon 3, Check Numbers with Telegram; Search and
+Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (his sketch,
+2026-11-30); Copy To / Move To in both the ticked-contacts bar and ☰ Edit; the wizard's final preview before the
+summary.
 
 **Approved by Herbert (2026-11-28):** the Toolbox, its steps, the wizard and the editor open in the main area beside
 the sidebar instead of as dialogs over a dimmed window (`toolbox`, `toolbox-step`, `wizard-*`, `editor`).
