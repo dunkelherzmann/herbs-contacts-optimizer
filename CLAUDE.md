@@ -59,8 +59,9 @@ macOS first, then Linux and Windows, in Rust.
 - A test or build on Windows that never ends, or a `window-*.exe` that will not link (LNK1104): look for a
   message box in the desktop session (`mctl windows windows`); a stuck test keeps its `.exe` open.
 - Starting the Windows `.exe` through `mctl exec` fails on the spaces in its name: use the `master-control`
-  MCP `exec` with `argv`. On Windows the window's controls can be pressed by name; in the Linux Flatpak they
-  are not exposed, so click by position there.
+  MCP `exec` with `argv`. On Windows the window's controls can be pressed by name. In the Linux Flatpak, try `find`/`press`
+  by name first (Master Control reads Flatpak apps since master-control#44, checked on Herb's Terminal's egui
+  Flatpak); click by position only when `tree` comes back empty.
 
 - egui 0.37 differs from older examples: `eframe::App::ui(&mut self, ui, frame)`, `egui::Panel::top/left/…`
   with `.show(ui, …)`, `egui::Id::unique`, `egui::Role`. Read the crate source in `~/.cargo/registry` before
