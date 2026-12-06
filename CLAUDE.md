@@ -46,7 +46,6 @@ macOS first, then Linux and Windows, in Rust.
   main area and `editor_view` in the contact's panel, each through `ui::pane` (Esc leaves); `working()` rests the
   toolbar, the address books and the list meanwhile. Confirmations and the rest stay `ui::modal` dialogs.
 - `scripts/mark-done.py "text" "note"` adds a platform note to one line of `enhancements.md`.
-
 - The toolbar is identical on all three systems: Search and Filter at the left; Open to New Contact at the right,
   then Keep on Top and ☰ at the right end (Herbert's picture, 2026-11-30). Every system keeps its own title bar; don't run
   the toolbar up into the Mac's title bar again. Shared design rules win over older notes here unless he says otherwise.
@@ -62,7 +61,6 @@ macOS first, then Linux and Windows, in Rust.
   MCP `exec` with `argv`. On Windows the window's controls can be pressed by name. In the Linux Flatpak, try `find`/`press`
   by name first (Master Control reads Flatpak apps since master-control#44, checked on Herb's Terminal's egui
   Flatpak); click by position only when `tree` comes back empty.
-
 - egui 0.37 differs from older examples: `eframe::App::ui(&mut self, ui, frame)`, `egui::Panel::top/left/…`
   with `.show(ui, …)`, `egui::Id::unique`, `egui::Role`. Read the crate source in `~/.cargo/registry` before
   trusting memory.
@@ -82,8 +80,8 @@ macOS first, then Linux and Windows, in Rust.
 - The 8-point margin around the test pictures is the test harness's own frame, not the app's.
 - On Windows the window tests draw with the graphics chip (`graphics()` in `app/tests/window.rs`): Windows' software
   renderer loses its device or crashes with many tests at once on the Pocket 4.
-- `check.sh` unpacks the other machines' copy with `tar -m`: dated by their commit, the files looked old to cargo,
-  which ran test programs built from an earlier commit's folder.
+- `check.sh` unpacks the other machines' copy with `tar -m`: without it the files keep their commit's date, look
+  old to cargo, and cargo runs test programs built from an earlier commit's folder.
 - Linux and Windows draw with Inter, wider than the Mac's font. Before a three-machine round, run the window tests once on the
   Mac with the font line in `theme.rs` swapped for `Inter-Variable.ttf` (then put it back): it shows cut text in a minute.
 - `Painter::with_clip_rect` can only shrink: to paint a whole list row from its first cell use `across_painter`.
