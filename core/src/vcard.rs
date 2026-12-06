@@ -329,7 +329,7 @@ fn param_values<'a>(params: &[&'a str], key: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// The type of a phone, e-mail, address or website: the first type that says something.
+/// The type of a phone, email, address or website: the first type that says something.
 fn kind_of(params: &[&str]) -> String {
     let bare = params.iter().copied().filter(|p| !p.contains('='));
     param_values(params, "TYPE")

@@ -36,7 +36,7 @@ sense, but it is written from scratch. None of that app's code, text, data or ar
 | | Manual merging | The user picks two or more contacts, orders them (move up, move down), previews and merges. |
 | Advanced optimization | Invalid contacts | Lists contacts that look wrong, for deletion. |
 | | Missing information | Lists incomplete contacts; a tap opens the editor. |
-| | Fill in empty names | Builds a missing display name from e-mail, organization or name parts. |
+| | Fill in empty names | Builds a missing display name from email, organization or name parts. |
 | | Capitalization | Fixes letter case in names. |
 | | Internationalization | Adds the country code to phone numbers. The country is chosen from a list; country code, international prefix and trunk prefix can be changed. |
 | | Simplify numbers | Strips non-digit characters from phone numbers. |
@@ -70,7 +70,7 @@ sense, but it is written from scratch. None of that app's code, text, data or ar
 
 - Name prefix, first, middle and last name, name suffix, nickname, display name.
 - Photo: add, change, remove.
-- Phones, e-mails, addresses (street, PO box, neighborhood, city, state, ZIP code, country), organizations
+- Phones, emails, addresses (street, PO box, neighborhood, city, state, ZIP/Postal code, country), organizations
   (company, department, title, position, address) and websites, each with a type and as many rows as needed.
 - Birthday, anniversary, note, groups, instant-messaging names, relatives.
 
@@ -109,8 +109,8 @@ One window. From left to right: the sidebar with address books, the contact list
 - **Sidebar**: address books with contact counts, read-only ones (a layout that can be read but not written) marked, a dot
   on those with unsaved changes; the shown or chosen ones are filled with the selection's colour. Open a file… under them;
   Merge Address Books at the foot, grey until two or more are chosen.
-- **Contact list**: tick box, picture or initials, name, phone and e-mail. A value that doesn't fit ends in "…"; in a narrow
-  list E-mail goes first, whole.
+- **Contact list**: tick box, picture or initials, name, phone and email. A value that doesn't fit ends in "…"; in a narrow
+  list Email goes first, whole.
 - **Ticked-contacts bar**, under the list and the details while any contact is ticked: how many, Copy To…, Move To…, Edit
   Ticked…, Delete (3.2); Deselect All at the right end.
 - **Details**: picture or initials beside the name; Edit and Delete at the top right, for this contact whatever is ticked;
@@ -140,7 +140,7 @@ One window. From left to right: the sidebar with address books, the contact list
 
 Each row has a tick box left of the name; the box in the header ticks or unticks every contact shown, and so
 do Select All (⌘A) and Deselect All (Esc). The status bar counts the ticked ones. A click on Name, Phone or
-E-mail in the header orders the list by that column, a second click turns the order around; View → Sort By
+Email in the header orders the list by that column, a second click turns the order around; View → Sort By
 also offers Last Name and the file's own order. Contacts without the value sorted by come last.
 
 | Key | In the list |
@@ -171,8 +171,8 @@ opens a bar above the list with one row per filter, and a contact is shown only 
 
 | Filter by | Match | Value |
 |---|---|---|
-| Text | Contains, Does not contain | the text, looked for in every part of the contact (names, nickname, company, numbers, e-mail addresses, websites, addresses, dates, note, groups); case, accents and spacing don't count, and a number matches however it is spaced |
-| Data | Has, Lacks | a name, a phone number, an e-mail address, an address, a company, a website, a birthday, a note, a group, a picture; a blank value counts as lacking |
+| Text | Contains, Does not contain | the text, looked for in every part of the contact (names, nickname, company, numbers, email addresses, websites, addresses, dates, note, groups); case, accents and spacing don't count, and a number matches however it is spaced |
+| Data | Has, Lacks | a name, a phone number, an email address, an address, a company, a website, a birthday, a note, a group, a picture; a blank value counts as lacking |
 | Group | In group, Not in group | a group the contacts of this address book are in |
 
 Add Filter adds a row, "−" at its end takes it away, Clear Filters (also View → Clear Filters) removes them all, and
@@ -218,7 +218,7 @@ file plus the number of commits since it last changed.
 | xCard (RFC 6351) | `.xml` | yes | yes |
 
 Each of these can be opened, saved back in place and chosen in File → Export. LDIF and Outlook CSV have a
-fixed number of places (two or three e-mail addresses, one phone number of each kind, a work and a home
+fixed number of places (two or three email addresses, one phone number of each kind, a work and a home
 address); what does not fit is left out when writing them. Pictures travel in vCard, jCard and xCard.
 
 Not built yet:
@@ -236,7 +236,7 @@ Not built yet:
 
 The format is recognised from the content, not the extension. Text encodings are detected (UTF-8, UTF-16,
 Latin-1).
-Unknown vCard properties are kept and written back unchanged. A label of your own on a number, address, e-mail or website keeps its
+Unknown vCard properties are kept and written back unchanged. A label of your own on a number, address, email or website keeps its
 capitals and signs in vCard (a grouped X-ABLabel line, as the Mac's Contacts writes it), jCard, xCard, Google CSV and Excel; Outlook CSV
 and LDIF have fixed kinds and no place for it.
 
@@ -251,17 +251,17 @@ anywhere.
 
 | Step | Rule |
 |---|---|
-| Comparing | Text is compared without case, accents, spacing and punctuation; e-mail addresses without case. Two phone numbers match when their digits are equal, or when one is the other with a country code or a leading 0 in front. |
+| Comparing | Text is compared without case, accents, spacing and punctuation; email addresses without case. Two phone numbers match when their digits are equal, or when one is the other with a country code or a leading 0 in front. |
 | Duplicates | A contact is a duplicate of another when it has the same name and everything it holds is also in the other one. The fuller contact is kept; of two equal ones, the first. |
 | Inner duplicates | Inside one contact, values that match are reduced to one; of a number with and without its country code, the longer form stays. |
-| Similar contacts | The same name in any word order; the same last name with one first name an initial or a short form of the other ("J. Smith", "John Smith"); a shared phone number or e-mail address; or names that differ by a typo. Shown as sets; nothing is ticked in advance. |
+| Similar contacts | The same name in any word order; the same last name with one first name an initial or a short form of the other ("J. Smith", "John Smith"); a shared phone number or email address; or names that differ by a typo. Shown as sets; nothing is ticked in advance. |
 | Merging | The primary contact keeps its fields; fields the others have and it lacks are added. |
-| Invalid contacts | No name and no data; a name of one character that is not an initial, or with `! ? _ # $ % * < >` in it; a phone number that is not 112 or 911, does not start with `*`, and has fewer than 5 or more than 15 digits; an e-mail address without exactly one `@`, or without a domain with a dot and two letters after it. |
-| Missing information | No name, or no phone number and no e-mail address. |
-| Fill in empty names | The nickname, then the organization, then the part of the e-mail address before `@`, then the phone number. |
+| Invalid contacts | No name and no data; a name of one character that is not an initial, or with `! ? _ # $ % * < >` in it; a phone number that is not 112 or 911, does not start with `*`, and has fewer than 5 or more than 15 digits; an email address without exactly one `@`, or without a domain with a dot and two letters after it. |
+| Missing information | No name, or no phone number and no email address. |
+| Fill in empty names | The nickname, then the organization, then the part of the email address before `@`, then the phone number. |
 | Tidy names | A contact whose Name field already holds the whole name while the middle and last names repeat it (a leftover from merging two copies). Only flagged when the parts are redundant with the Name field: a healthy contact with the full name in its display name and the parts separate is left alone. The fix either keeps the full name in the Name field and empties the parts, or splits the Name field into first, middle and last. |
-| Capitalization | "JOHN SMITH" and "john smith" become "John Smith" and "MCDONALD" becomes "McDonald"; particles (van, de, von), academic titles (Dr., Prof.), names already in mixed case and e-mail addresses are left alone. |
-| Search and replace | Replaces the exact text, upper and lower case included, everywhere in the ticked contacts. |
+| Capitalization | "JOHN SMITH" and "john smith" become "John Smith" and "MCDONALD" becomes "McDonald"; particles (van, de, von), academic titles (Dr., Prof.), names already in mixed case and email addresses are left alone. |
+| Find and replace | Replaces the exact text, upper and lower case included, everywhere in the ticked contacts. |
 | Country codes | With the chosen country: an international prefix becomes `+`, a trunk prefix is dropped, and the country code is put in front of national numbers. |
 | Simplify numbers | Everything but digits and a leading `+` is removed. |
 
@@ -283,19 +283,21 @@ open.
 Tidy Business and Job Names (Toolbox, Repairs) lists every business name, department, job title and name with words
 written together ("LikeThis" → "Like This", "BACCredomatic" → "BAC Credomatic", underscores and double spaces too), one
 line per text, each ticked on its own; nothing comes ticked, as where a word begins is a guess from the capitals. Web and
-e-mail addresses, "McDonald", "PhD" and "iPhone" are left alone (a name like "YouTube" is offered, for you to leave
+email addresses, "McDonald", "PhD" and "iPhone" are left alone (a name like "YouTube" is offered, for you to leave
 unticked), a name line fixes every name field of its contact, and words all in small letters or all in capitals have no seam
 to find. "Fix" can also turn business, department and job names in all capitals or all small letters into ordinary ones;
 abbreviations of up to four capitals stay.
 
 The editor (Edit in the contact's panel, Main Menu → Edit → Edit Contact, or New Contact, ⌘N) opens in the
-contact's panel, not as a dialog, and is a form over a copy of the contact: name parts, phones, e-mails, addresses, organization, websites, birthday, anniversary,
+contact's panel, not as a dialog, and is a form over a copy of the contact: name parts, phones, emails, addresses, organization, websites, birthday, anniversary,
 groups and note, and the picture. The round picture (or the contact's initials) stands at the left of the name
-fields, each label above its field. Each phone, e-mail, address and website row has its type as a dropdown of
-the usual types, with a field at its foot for a type of your own, and "−" at its end to remove it; "+ Add Phone"
+fields, each label above its field. Each phone, email, address and website row has its type as a dropdown of
+the usual types, with a Custom field at its foot for a type of your own, and "−" at its end to remove it; "+ Add Phone"
 and the like add a row. Add or Change Picture takes a JPEG, PNG or GIF file and keeps it byte for
 byte; Remove Picture takes it off. The contact's panel shows the picture above the name. Pictures are read
 from and written to vCard files of every version; a picture that is only a web address stays as it is.
+The address fields are Street, Apartment, suite, PO box, City, State/Province, ZIP/Postal code and Country; the contact's
+panel heads its groups PHONE NUMBERS, EMAILS, ADDRESSES, WEBSITES, OTHER DETAILS and NOTE.
 Save Contact keeps the changes; Cancel or Esc drops them. Delete Contact (⌫) asks first, with Cancel
 as the default.
 
@@ -310,8 +312,8 @@ afterwards.
 Every line of a step has Edit and Delete for its contact. Edit opens the editor and comes back to the step;
 Delete asks first, with Cancel as the default, and comes back too. The step then works out its lines anew.
 In Merge Contacts each set has an "Into" dropdown to choose which contact keeps its data and gains the
-others'; in Merge by Hand "Merge into" does the same for the ticked contacts. Preview, on each set in Merge
-Contacts and beside "Merge into" in Merge by Hand, shows under the list the contact the merge would make, laid
+others'; in Merge Ticked Contacts "Merge into" does the same for the ticked contacts. Preview, on each set in Merge
+Contacts and beside "Merge into" in Merge Ticked Contacts, shows under the list the contact the merge would make, laid
 out like the contact's panel, with every value the others add marked "+" in the accent colour; pressing it
 again hides it. A preview changes nothing. Tidy Names works on every contact, with a "Fix by" dropdown:
 joining puts the whole name in the Name field and empties the middle and last; splitting puts the whole name
@@ -327,7 +329,7 @@ contact with nothing. After the last contact the list is back for a look and the
 
 In Merge Contacts, One at a Time shows the contact's set as a list of its entries, in the address book's order:
 the contact "Contact N of M" stands on is semibold. Above it is "N similar contacts" with the count ticked and Preview (of the ticked entries, two at least), then a row per entry with its tick box and name, its first
-phone number or e-mail address (the rest in the hover text), "Into", Edit and Delete. Merge joins only the ticked
+phone number or email address (the rest in the hover text), "Into", Edit and Delete. Merge joins only the ticked
 entries; the others stay as they are. "Into" marks the ticked entry that keeps its data; when that one is unticked
 the next ticked one takes its place. A set needs two ticked entries to count as selected. A set with entries left
 out shows a dash in the list's tick box and "(N left out)". Select and Select All leave such a choice as it is;
@@ -363,7 +365,7 @@ Yes shows the number is in use, not whose it is; No is no proof that it is dead,
 from being found by number. A number without a country, or not valid, says why it
 can't be opened. "−" deletes one number, with Put Back; Delete Contact, on the contact's line, deletes the whole contact after asking
 (Cancel is the default) and goes on to the next; Edit beside it opens the editor and comes back, and a number's label (mobile, work,
-home…) is a small menu in its row, with the labels of your own this address book already has and a field for a new one. Delete Contact has no key, so it can't be hit by mistake. Undo takes back answers and deletions done
+home…) is a small menu in its row, with the custom labels this address book already has and a Custom field for a new one. Delete Contact has no key, so it can't be hit by mistake. Undo takes back answers and deletions done
 in the view, the last first. Nothing is ever deleted or ticked because of an answer. The answers are kept in `number-answers.json` in the app's data
 folder, by full number. Each contact's note also has them, two empty lines after what the note had: "Checked on 30/11/2026"
 (the newest answer's day), then "WhatsApp: +506 8300 0130 yes, +506 2200 0131 no" and "Telegram: …", changed and taken out with the

@@ -113,7 +113,7 @@ impl Contact {
 /// Puts spaces between words written together: "LikeThis" → "Like This", "BACCredomatic" → "BAC
 /// Credomatic". Underscores become spaces and runs of spaces one. A new word begins at a capital
 /// after a small letter, and at the last capital of a run before a small letter. Left alone: web and
-/// e-mail addresses ("AbanicosCostaRica.com"), "McDonald" and "MacDonald", and a single small letter
+/// email addresses ("AbanicosCostaRica.com"), "McDonald" and "MacDonald", and a single small letter
 /// before a capital ("iPhone", "eBay"). Words all in capitals or all small have no seam to find.
 pub fn spaced(text: &str) -> String {
     let fix = |word: &str| -> String {

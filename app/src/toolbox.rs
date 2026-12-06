@@ -42,7 +42,7 @@ impl Kind {
             Kind::InnerDuplicates => "Inner Duplicates",
             Kind::Similar => "Similar Contacts",
             Kind::Merging => "Merge Contacts",
-            Kind::ManualMerging => "Merge by Hand",
+            Kind::ManualMerging => "Merge Ticked Contacts",
             Kind::Invalid => "Invalid Contacts",
             Kind::Missing => "Missing Information",
             Kind::FillNames => "Fill In Empty Names",
@@ -51,7 +51,7 @@ impl Kind {
             Kind::Capitalization => "Capitalization",
             Kind::CountryCodes => "Country Codes",
             Kind::SimplifyNumbers => "Simplify Numbers",
-            Kind::SearchReplace => "Search and Replace",
+            Kind::SearchReplace => "Find and Replace",
             Kind::MassDelete => "Delete Contacts",
             Kind::MassDeleteData => "Delete Data",
         }
@@ -83,12 +83,12 @@ impl Kind {
         match self {
             Kind::Duplicates => "Each line is a contact that is there more than once, or whose data is all held by a fuller one. Ticked ones keep the fullest and lose the rest.",
             Kind::InnerDuplicates => "These contacts hold the same value more than once. Ticked ones keep one of each.",
-            Kind::Similar => "These contacts share a name, a phone number or an e-mail address. Tick the ones to delete.",
+            Kind::Similar => "These contacts share a name, a phone number or an email address. Tick the ones to delete.",
             Kind::Merging => "Each line is a set of similar contacts. Ticked sets become one contact: the first keeps its data and gains what the others have.",
             Kind::ManualMerging => "Tick two or more contacts. The first one ticked in the list keeps its data and gains what the others have.",
-            Kind::Invalid => "These contacts have no name and no data, a phone number without digits, or an e-mail address without @. Tick the ones to delete.",
-            Kind::Missing => "These contacts have no name, or neither a phone number nor an e-mail address. Edit them to fill in what is missing.",
-            Kind::FillNames => "These contacts have no name. Ticked ones are named after their company, e-mail address or phone number.",
+            Kind::Invalid => "These contacts have no name and no data, a phone number without digits, or an email address without @. Tick the ones to delete.",
+            Kind::Missing => "These contacts have no name, or neither a phone number nor an email address. Edit them to fill in what is missing.",
+            Kind::FillNames => "These contacts have no name. Ticked ones are named after their company, email address or phone number.",
             Kind::TidyBusiness => "Business names, departments, job titles and names with words written together, LikeThis. Ticked ones get their spaces. Where a word begins is a guess from the capitals, so look them over: nothing comes ticked.",
             Kind::TidyNames => "Every contact whose name the fix would change. Joining puts the whole name in the Name field and empties the middle and last; splitting puts it in first, middle and last. Names that repeat the middle and last in the Name field (a leftover from merging) come ticked.",
             Kind::Capitalization => "These names are in all capitals or all small letters. Ticked ones are fixed.",
@@ -197,7 +197,7 @@ pub struct Step {
     /// Shows one line at a time, at this place, when set.
     pub one_at_a_time: bool,
     pub at: usize,
-    /// Merge by Hand: the contact the others are merged into; the first ticked one when not set.
+    /// Merge Ticked Contacts: the contact the others are merged into; the first ticked one when not set.
     pub target: Option<usize>,
     /// The merged contact shown under the list: in Merge Contacts the line it is for, in Merge by
     /// Hand any value (it shows the ticked contacts merged).
@@ -342,7 +342,7 @@ impl Step {
             Kind::ManualMerging | Kind::MassDelete => each(&|c| Some(one_reach(c))),
             Kind::Invalid => each(&|c| optimize::is_invalid(c).then(|| reach(c))),
             Kind::Missing => each(&|c| {
-                optimize::is_missing_information(c).then(|| if c.has_name() { "no phone number or e-mail address" } else { "no name" }.to_string())
+                optimize::is_missing_information(c).then(|| if c.has_name() { "no phone number or email address" } else { "no name" }.to_string())
             }),
             Kind::FillNames => each(&|c| {
                 let mut named = c.clone();
@@ -578,7 +578,7 @@ impl Step {
             let mut again = false;
             if self.kind == Kind::SearchReplace {
                 ui.horizontal(|ui| {
-                    let label = ui.label("Search for");
+                    let label = ui.label("Find");
                     again |= ui.add(TextEdit::singleline(&mut self.pattern).desired_width(170.0)).labelled_by(label.id).on_hover_text("The text to look for in every contact").changed();
                     let label = ui.label("Replace with");
                     ui.add(TextEdit::singleline(&mut self.replacement).desired_width(170.0)).labelled_by(label.id).on_hover_text("What takes its place; empty removes the text");
@@ -1025,7 +1025,7 @@ fn set_list(ui: &mut egui::Ui, proposal: &mut Proposal, contacts: &[Contact], at
             let c = &contacts[index];
             let values: Vec<&str> = c.phones.iter().chain(&c.emails).map(|v| v.value.as_str()).filter(|v| !v.is_empty()).collect();
             // One value tells the entries apart; everything else is in the hover text.
-            let value = values.first().copied().unwrap_or("no phone number or e-mail address");
+            let value = values.first().copied().unwrap_or("no phone number or email address");
             let who = format!("{}, {value}", shown_name(c));
             let mut all: Vec<String> = values.iter().map(|v| v.to_string()).collect();
             all.extend([c.title.clone(), c.company.clone()].into_iter().chain(c.addresses.iter().map(|a| a.one_line())).chain([c.note.clone()]).filter(|t| !t.is_empty()));
@@ -1474,8 +1474,8 @@ fn merged_preview(ui: &mut egui::Ui, contacts: &[Contact], set: &[usize], height
         if !work(&merged).is_empty() {
             ui.label(value(&work(&merged), work(&merged) != work(primary)).weak());
         }
-        typed(ui, "PHONES", &merged.phones, &primary.phones);
-        typed(ui, "E-MAILS", &merged.emails, &primary.emails);
+        typed(ui, "PHONE NUMBERS", &merged.phones, &primary.phones);
+        typed(ui, "EMAILS", &merged.emails, &primary.emails);
         if !merged.addresses.is_empty() {
             heading(ui, "ADDRESSES");
             for a in &merged.addresses {

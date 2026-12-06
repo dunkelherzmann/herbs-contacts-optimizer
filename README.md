@@ -11,7 +11,7 @@ fixes, and parts of it are unfinished. `enhancements.md` says which.
 - Opens vCard, CSV (Google, Outlook and others), Excel, LDIF, jCard and xCard files, several at once, and
   saves each back in its own format with a backup of the file as it was.
 - Finds duplicates and similar contacts, merges them, and repairs the usual damage: names in capitals,
-  numbers without a country code, empty names, broken e-mail addresses.
+  numbers without a country code, empty names, broken email addresses.
 - Shows every proposed change as a tick list first. Nothing is written until you save.
 - A wizard walks through the clean-up steps in order; the Toolbox runs any one of them alone.
 - Edits contacts one by one or many at once, pictures included.
