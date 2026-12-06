@@ -30,7 +30,7 @@ the sidebar instead of as dialogs over a dimmed window (`toolbox`, `toolbox-step
 | `number-types.png`, `number-types-business.png`, `number-types-empty.png` | libphonenumber's and Twilio's types, Woosender's number-type filter | new (asked 2026-11-30), approved 2026-11-30: types with counts beside the numbers; `toolbox.png` gained the row that opens it |
 | `number-types-details.png` | Android keeps label and number apart | approved 2026-11-30: a small grey type on a number's row |
 | `number-types-filter.png` | Woosender's number-type filter | approved 2026-11-30: Filter by Number type |
-| `number-types-check*.png`, `number-types-telegram.png`, `number-types-filter-telegram.png` | diallers' outcome buttons and keys; WhatsApp's and Telegram's number links | approved and built for WhatsApp; Telegram and the name Check Numbers await him |
+| `number-types-check*.png`, `number-types-telegram.png`, `number-types-filter-telegram.png` | diallers' outcome buttons and keys; WhatsApp's and Telegram's number links | approved and built (WhatsApp, Telegram, the name Check Numbers) |
 | `number-types-filter-whatsapp.png` | Woosender's filter | approved 2026-11-30: Filter by WhatsApp; the answers are also in `number-types.png` and `number-types-details.png` |
 
 The wizard pictures share one worked example (5 before, 3 after, 3 modified), set out in `layout.md`.
