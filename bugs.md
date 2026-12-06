@@ -84,3 +84,5 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
   - [x] Mac
 - [x] **A re-run of `scripts/check.sh` loses the failed run's log** (*found in testing* 2026-12-05, master-control#67, whose first Windows panic was lost this way; fixed first in herbs-download-manager#134). Every run writes `.build/check/<machine>.log` afresh, so the log of a failed machine is gone once the check runs again. A failed log is now also copied to `.build/check/failed/<machine>-<YYYYMMDD-HHMMSS>-<commit>.log` (`scripts/keep-failed-log.sh`, the newest ten a machine kept), and its failure line names that copy.
   - [x] Mac
+- [x] **`CLAUDE.md` said the Linux Flatpak exposes no controls** (*found in review* 2026-11-30, the caveats review, CO-56; fixed 2026-12-06). Master Control has read Flatpak apps' controls since master-control#44 (2026-11-28, checked on Herb's Terminal's egui Flatpak), so the note now says to try names first and click by position only when the tree is empty. Not yet tried on this app's own Flatpak. Fixed in #PR.
+  - [x] Linux
