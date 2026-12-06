@@ -1,0 +1,2 @@
+- [x] **`CLAUDE.md` said the Linux Flatpak exposes no controls** (*found in review* 2026-11-30, the caveats review, CO-56; fixed 2026-12-06). Master Control has read Flatpak apps' controls since master-control#44 (2026-11-28, checked on Herb's Terminal's egui Flatpak), so the note now says to try names first and click by position only when the tree is empty. Not yet tried on this app's own Flatpak. Fixed in #58.
+  - [x] Linux
