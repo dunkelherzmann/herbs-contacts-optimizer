@@ -35,7 +35,7 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 |---|---|---|---|
 | tick, untick, ticked ("3 ticked", "Tick all", "the ticked contacts") | list, Toolbox, Wizard, hover text | MSG: use select and clear with checkboxes, not check and uncheck; GC "check the box", then "selected"; HIG "Select All"; CD tick and check both; no platform source says tick | **open**: Herbert's own request (2026-11-11) says "Tick boxes … tick/untick all", so keep; the industry word is select, but the app already uses "selected" for the one contact shown on the right, so a rename to select needs that one renamed too (for example "the contact shown") |
 | Edit Ticked…, Edit Ticked Contacts… | list, Edit menu | AP "Merge Selected Cards", "Link Selected Cards" | follows the tick verdict (Edit Selected…) |
-| Select All, Deselect All | Edit menu, lists | HIG Select All, no Deselect All; MSG avoids deselect | keep (his request of 2026-11-13) |
+| Select All, Deselect All | Edit menu, lists | HIG Select All, no Deselect All; MSG names select and deselect as wrong for checkboxes | keep: a mismatch, but his request of 2026-11-13 names both |
 | (read-only) | sidebar, Copy To and Move To | AP "read-only accounts" | keep |
 
 ## Menus and toolbar
@@ -44,6 +44,8 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 |---|---|---|---|
 | New Contact | toolbar, Edit menu | TB New Contact; GN Add New Contact | keep |
 | Open…, Save, Undo, Redo, Find, Delete…, About, Quit | menus | HIG the same | keep |
+| File, Edit, View, Tools, Help; Exit (Windows) | menu names, ☰ | HIG the same menus; Windows says Exit | keep |
+| New Address Book | Copy To and Move To, Merge Address Books | AP and TB call a contacts collection an address book or list | keep |
 | Export… | File menu, toolbar | TB Export…; GN Export; HIG Export As… | keep |
 | Restore Backup…, Restore | File menu, its dialog | CD Restore, Backup & Restore | keep |
 | Merge Address Books, Close Address Book | File menu | GC Merge; HIG Close for a document | keep |
@@ -60,6 +62,8 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 | Our word | Where | What the apps say | Verdict |
 |---|---|---|---|
 | Prefix, First name, Middle name, Last name, Suffix, Nickname, Display name | editor | TB the same seven | keep |
+| Last Name (Sort By), Name, Phone | View menu | HIG title case in menus; TB Last name as a field | keep (title case in the menu, sentence case in the editor, by each platform's rule) |
+| Address, Country | editor, Edit Ticked, Country Codes | TB and GN Address, Country | keep |
 | Street, City, PO box | editor | TB Street address, City; GN Street, City, PO box | keep |
 | State | editor, Edit Ticked | TB and GN State/Province | **change** to State/Province |
 | ZIP code | editor | TB ZIP/Postal code; GN Zip/Postal Code | **change** to ZIP/Postal code |
@@ -92,8 +96,9 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 | Preview, Skip, Undo All | Toolbox, Wizard | CD merged contact info, ignore; GC Undo changes | keep |
 
 Not found in any source, kept: the filter words (Contains, Does not contain, Has, Lacks, Match), Put Back, Quit
-Without Saving, Delete Data, Delete Contacts, Missing Information, Invalid Contacts, Tidy Names, Simplify Numbers,
-Number Types, Check Numbers and its answers (On WhatsApp, Not found on Telegram, Not checked).
+Without Saving, Delete Duplicates, Delete Data, Delete Contacts, Missing Information, Invalid Contacts, Fill In Empty
+Names, Tidy Names, Tidy Business and Job Names, Simplify Numbers, Next Found, Number Types, Check Numbers and its words
+(Open in WhatsApp, Next Unchecked, Use Label, On WhatsApp, Not found on Telegram, Not checked).
 
 ## Proposed renames
 
