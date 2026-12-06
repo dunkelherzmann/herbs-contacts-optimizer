@@ -47,8 +47,8 @@ macOS first, then Linux and Windows, in Rust.
   toolbar, the address books and the list meanwhile. Confirmations and the rest stay `ui::modal` dialogs.
 - `scripts/mark-done.py "text" "note"` adds a platform note to one line of `enhancements.md`.
 - The toolbar is identical on all three systems: Search and Filter at the left; Open to New Contact at the right,
-  then Keep on Top and ☰ at the right end (Herbert's picture, 2026-11-30). Every system keeps its own title bar; the
-  toolbar never runs up into the Mac's title bar. Shared design rules win over older notes here unless he says otherwise.
+  then Keep on Top and ☰ at the right end (Herbert's picture, 2026-11-30). Every system keeps its own title bar; don't run
+  the toolbar up into the Mac's title bar again. Shared design rules win over older notes here unless he says otherwise.
 
 ## Traps
 
