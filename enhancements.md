@@ -256,6 +256,5 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac
   - [x] Linux
   - [x] Windows
-
 - [x] 2026-12-06 (Mac): **check.sh skips a machine marked down and records the owed check.** Herbert's rule, relayed by the Commander: when a machine stops answering, reroute and don't hold work for it. A machine marked down (0 in the agent queue's `crew-slots.json`, read by `slot.py down`) isn't run; its line reads "windows: skipped (down), owed", `slot.py owe` adds the commit to the queue's `owed-checks.md`, and the run passes if the machines that ran pass. `scripts/check-down-test.mjs` covers both machines up, Windows down, Windows down with Linux failing, and both down. #PR
   - [x] Mac
