@@ -86,3 +86,6 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
   - [x] Mac
 - [x] **`CLAUDE.md` said the Linux Flatpak exposes no controls** (*found in review* 2026-11-30, the caveats review, CO-56; fixed 2026-12-06). Master Control has read Flatpak apps' controls since master-control#44 (2026-11-28, checked on Herb's Terminal's egui Flatpak), so the note now says to try names first and click by position only when the tree is empty. Not yet tried on this app's own Flatpak. Fixed in #58.
   - [x] Linux
+
+- [x] 2026-12-06 (Mac, *found in review* of #65): **check.sh's down-machine skip owed a check for a working tree and passed silently when nothing ran.** With `-w` a skipped machine was added to `owed-checks.md` under HEAD, which isn't what was tested; it now prints "skipped (down), working tree: nothing owed". A run where every machine asked for is down printed only the skipped lines and exited 0; it now also prints "nothing ran". `scripts/check-down-test.mjs` gains both cases (failed first).
+  - [x] Mac

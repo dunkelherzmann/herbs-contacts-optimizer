@@ -26,7 +26,8 @@ macOS first, then Linux and Windows, in Rust.
   `windows\scripts\build.ps1` (on Windows) makes the one `.exe` and copies it to the Desktop. `check.sh`
   reaches the two machines through Master Control (`mc-exec`) as `linux` and `windows`; other names go in an
   untracked `.hosts` file (`LINUX_HOST=…`, `WINDOWS_HOST=…`). A machine marked down (`slot.py down`) is skipped as
-  "skipped (down), owed" and its check added to the agent queue's `owed-checks.md` (`scripts/check-down-test.mjs`).
+  "skipped (down), owed" and its check added to the agent queue's `owed-checks.md` (`scripts/check-down-test.mjs`); with `-w` nothing is owed,
+  and a run where every machine asked for is down says "nothing ran".
 - `macos/scripts/build.sh [--install]` makes `dist/Herb's Contacts Optimizer.app` (and copies it to
   `/Applications` unless the app is running).
 - `scripts/mutants.sh [--all | -f FILE]` runs cargo-mutants on `hco-core` (the branch's changes against `main` by
