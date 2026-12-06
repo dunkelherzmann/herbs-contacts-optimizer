@@ -1079,7 +1079,7 @@ impl CheckView {
                             let (tip, ink) = (egui::pos2(label.rect.right() - 12.0, label.rect.center().y + 2.5), ui.visuals().text_color());
                             ui.painter().add(egui::Shape::convex_polygon(vec![tip + egui::vec2(-4.0, -5.0), tip + egui::vec2(4.0, -5.0), tip], ink, egui::Stroke::NONE));
                             label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), format!("Label of {number}: {word}")));
-                            let label = label.on_hover_text(format!("{word}: choose another label, or type one of your own"));
+                            let label = label.on_hover_text(format!("{word}: choose another label, or type a custom one"));
                             if label.clicked() {
                                 self.row = row;
                                 let usual = crate::editor::kinds("Phone").contains(&word);
@@ -1107,8 +1107,8 @@ impl CheckView {
                                     widgets.inactive.weak_bg_fill = if cfg!(target_os = "linux") && dark { egui::Color32::from_rgb(0x42, 0x42, 0x47) } else { palette.capsule };
                                     widgets.hovered.weak_bg_fill = palette.capsule_on;
                                     widgets.active.weak_bg_fill = palette.capsule_on;
-                                    let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Your own label").desired_width(170.0).align(egui::Align2::LEFT_CENTER));
-                                    field.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Label of your own"));
+                                    let field = ui.add(egui::TextEdit::singleline(&mut self.own).hint_text("Custom").desired_width(170.0).align(egui::Align2::LEFT_CENTER));
+                                    field.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Custom label"));
                                     let entered = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                                     field.on_hover_text("Any words. vCard, jCard, xCard, Google CSV and Excel files keep them; Outlook CSV and LDIF have no place for them");
                                     let typed = self.own.trim();

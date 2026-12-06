@@ -110,11 +110,11 @@ impl Editor {
                     ui.colored_label(crate::theme::of(ui).danger, self.picture_error.as_str());
                 }
 
-                typed_rows(ui, "PHONES", "Phone", &mut c.phones);
+                typed_rows(ui, "PHONE NUMBERS", "Phone", &mut c.phones);
                 if c.phones.iter().any(|p| hco_core::countries::lacks_country_code(&p.value)) {
                     ui.add(Label::new(RichText::new("A number without a country code: pick its country at the right, or type the code in front (+34…).").small().weak()).wrap());
                 }
-                typed_rows(ui, "E-MAILS", "E-mail", &mut c.emails);
+                typed_rows(ui, "EMAILS", "Email", &mut c.emails);
 
                 section(ui, "ADDRESSES");
                 let mut remove = None;
@@ -132,8 +132,8 @@ impl Editor {
                         field(ui, "Apartment, suite", &mut a.extended);
                         field(ui, "PO box", &mut a.po_box);
                         field(ui, "City", &mut a.city);
-                        field(ui, "State", &mut a.state);
-                        field(ui, "ZIP code", &mut a.zip);
+                        field(ui, "State/Province", &mut a.state);
+                        field(ui, "ZIP/Postal code", &mut a.zip);
                         field(ui, "Country", &mut a.country);
                         ui.add_space(6.0);
                     });
@@ -306,17 +306,17 @@ fn kind_menu(ui: &mut egui::Ui, noun: &str, kind: &mut String) {
                 }
             }
             ui.separator();
-            let own = ui.add(TextEdit::singleline(kind).hint_text("Other type").desired_width(KIND_WIDTH + 20.0));
-            own.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, format!("{noun} type of your own")));
+            let own = ui.add(TextEdit::singleline(kind).hint_text("Custom").desired_width(KIND_WIDTH + 20.0));
+            own.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, format!("Custom {} type", noun.to_lowercase())));
             if own.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 ui.close();
             }
         });
     combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, name.as_str()));
-    combo.response.on_hover_text(format!("What this {} is: {}, or a type of your own", noun.to_lowercase(), kinds(noun).join(", ")));
+    combo.response.on_hover_text(format!("What this {} is: {}, or a custom type", noun.to_lowercase(), kinds(noun).join(", ")));
 }
 
-/// Rows of type and value (phones, e-mails, websites) with "−" on each and a link to add one.
+/// Rows of type and value (phones, emails, websites) with "−" on each and a link to add one.
 fn typed_rows(ui: &mut egui::Ui, title: &str, noun: &str, list: &mut Vec<Typed>) {
     section(ui, title);
     let mut remove = None;

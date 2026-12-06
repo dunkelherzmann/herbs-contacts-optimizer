@@ -15,10 +15,10 @@ Approved and built before, unchanged here: the toolbar and its order (his sketch
    Find Duplicates moves its count to its hover text. The smallest window is 860 wide.
 3. Sidebar (6): ADDRESS BOOKS (semibold small heading), each with its count, "(read-only)", unsaved dot; the shown one is a row filled
    with the selection colour, white text; "Open a file…" under them; Merge Address Books at the foot, grey until two or more are chosen.
-4. Contact list: header (tick-all, Name, Phone, E-mail, sortable) (7); rows with a tick box that has a clear outline, filled with the accent
-   and a white tick when ticked; picture or initials in a circle; name, phone, e-mail (8). The selected row is filled, white text. Columns
-   shrink together, a value that doesn't fit ends in "…", and in a narrow list E-mail goes first, whole.
-5. Details pane (10): Edit and Delete (red) at its top right; picture or initials beside name and title; then PHONES, E-MAILS, ADDRESSES,
+4. Contact list: header (tick-all, Name, Phone, Email, sortable) (7); rows with a tick box that has a clear outline, filled with the accent
+   and a white tick when ticked; picture or initials in a circle; name, phone, email (8). The selected row is filled, white text. Columns
+   shrink together, a value that doesn't fit ends in "…", and in a narrow list Email goes first, whole.
+5. Details pane (10): Edit and Delete (red) at its top right; picture or initials beside name and title; then PHONES, EMAILS, ADDRESSES,
    OTHER DETAILS, NOTE. Every label is right-aligned to one line, every value starts on the next, the "Deleted …" line included; its Put Back
    ends where the "−" do. Every phone row ends with type, answers and "−" (41, 49, 63). With no contact selected: "No contact selected", centred (`filters.svg`).
 6. Ticked-contacts bar (9), while any are ticked: "2 ticked", Copy To…, Move To…, Edit Ticked…, Delete (red); Deselect All at the right
@@ -45,7 +45,7 @@ Approved and built before, unchanged here: the toolbar and its order (his sketch
 | Merge Address Books | Put the contacts of the selected address books into one new address book; new, grey: "Select two or more address books first" |
 | Header tick box | Tick or untick every contact shown |
 | Row's tick box (new) | Tick this contact for Copy To, Move To, Edit Ticked, Delete and Export |
-| Name, Phone, E-mail | Order the list by this column; click again to turn the order around |
+| Name, Phone, Email | Order the list by this column; click again to turn the order around |
 | Value ending in "…" (new) | The whole value |
 | Copy To… (new) | Copy the ticked contacts to another address book |
 | Move To… (new) | Move the ticked contacts to another address book |
@@ -113,7 +113,7 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   contact after the run (25); footer Undo All · ‹ Back, Keep Changes.
 - **Wizard summary** (`wizard-summary.svg`): before, after, modified (26); table per step (27); Undo All · Done.
 - **Editor** (`editor.svg`): the list narrows; the pane shows Edit Contact with Cancel and Save Contact (28);
-  picture and name fields (29); Phones, E-mails, Instant Messaging (30), Organizations (31), Relatives (32),
+  picture and name fields (29); Phones, Emails, Instant Messaging (30), Organizations (31), Relatives (32),
   Addresses, Websites, Dates, Groups, Note; Delete Contact at the end. The pane scrolls: the picture shows
   Addresses cut off at the bottom.
   Each organization (31) holds company, department and title on its row; its own address opens under the row.
@@ -328,7 +328,7 @@ Broken; Fill In Empty Names names the third "info"; Capitalization fixes ANA GAR
 - **File:** Open… (⌘O), Save (⌘S), Export… (⇧⌘E), Merge Address Books, Close Address Book, Restore Backup…
 - **Edit:** Undo (⌘Z), Redo (⇧⌘Z; Ctrl+Y on Linux and Windows) (65), Edit Contact, New Contact (⌘N), Edit Ticked Contacts…, Copy To…, Move To… (also in the ticked-contacts bar),
   Delete (⌫), Find (⌘F), Select All (⌘A), Deselect All (Esc)
-- **View:** Show Filters (⇧⌘F), Clear Filters, Sort By ▸ (Name, Last Name, Phone, E-mail, File Order),
+- **View:** Show Filters (⇧⌘F), Clear Filters, Sort By ▸ (Name, Last Name, Phone, Email, File Order),
   Appearance ▸ (As the System, Light, Dark), Keep on Top
 - **Tools:** Find Duplicates (⌘D), Delete Duplicates…, Optimization Wizard, Toolbox
 - **Help:** About Herb's Contacts Optimizer

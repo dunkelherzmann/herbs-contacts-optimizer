@@ -106,7 +106,7 @@ impl Sort {
             Sort::Name => "Name",
             Sort::LastName => "Last Name",
             Sort::Phone => "Phone",
-            Sort::Email => "E-mail",
+            Sort::Email => "Email",
         }
     }
 
@@ -1329,18 +1329,18 @@ impl AppState {
         };
         let (mut clicked, mut toggled, mut all, mut sort) = (None, None, None, None);
         let (current_sort, descending) = (self.sort, self.descending);
-        // The columns share the room; in a narrow list E-mail goes, whole.
+        // The columns share the room; in a narrow list Email goes, whole.
         const TICK: f32 = 30.0;
         const HIGH: f32 = 34.0;
         let gap = ui.spacing().item_spacing.x;
         let with_email = ui.available_width() >= 390.0;
         let room = ui.available_width() - TICK - gap * if with_email { 3.0 } else { 2.0 } - 8.0;
-        // A phone number of the usual length is whole; the name and the e-mail share the rest.
+        // A phone number of the usual length is whole; the name and the email share the rest.
         let usual = ui.fonts_mut(|fonts| fonts.layout_no_wrap("+00 00 0000 0000".into(), egui::TextStyle::Body.resolve(ui.style()), Color32::WHITE).size().x) - 4.0;
         let any_email = shown.iter().any(|&at| book.contacts[at].emails.first().is_some_and(|e| !e.value.is_empty()));
         let phone = if room > 560.0 { room * 0.3 } else { usual.min(room * 0.56) };
         let widths = if with_email { {
-            // With no e-mail in the list its column keeps only its heading.
+            // With no email in the list its column keeps only its heading.
             let email = if any_email { (room - phone) * 0.48 } else { 60.0 };
             vec![room - phone - email, phone, email]
         } } else { vec![room - phone, phone] };
@@ -1349,7 +1349,7 @@ impl AppState {
         ui.spacing_mut().item_spacing.y = 0.0;
         let mut columns = vec![("Name", Sort::Name), ("Phone", Sort::Phone)];
         if with_email {
-            columns.push(("E-mail", Sort::Email));
+            columns.push(("Email", Sort::Email));
         }
         let this: &AppState = self;
         let scroll = this.scroll_to_selected;
@@ -1487,7 +1487,7 @@ impl AppState {
                 });
             });
             self.numbers(ui, c, command);
-            typed_section(ui, "E-MAILS", &c.emails);
+            typed_section(ui, "EMAILS", &c.emails);
             if !c.addresses.is_empty() {
                 section(ui, "ADDRESSES");
                 for address in &c.addresses {
@@ -1520,7 +1520,7 @@ impl AppState {
         if c.phones.is_empty() && back.is_none() {
             return;
         }
-        section(ui, "PHONES");
+        section(ui, "PHONE NUMBERS");
         // A step works with the contacts as they are: while one is open the numbers rest.
         let free = !self.working();
         for (at, phone) in c.phones.iter().enumerate() {

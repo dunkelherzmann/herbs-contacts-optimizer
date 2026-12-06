@@ -136,7 +136,7 @@ fn first_last(c: &Contact) -> Option<(String, String)> {
 
 /// Groups of contacts that are probably the same person: the same name (in any word order), the
 /// same last name with one first name an initial or a short form of the other ("J. Smith" and
-/// "John Smith"), or a shared phone number or e-mail address.
+/// "John Smith"), or a shared phone number or email address.
 pub fn similar_groups(contacts: &[Contact]) -> Vec<Vec<usize>> {
     let mut parent: Vec<usize> = (0..contacts.len()).collect();
     fn root(parent: &mut [usize], mut i: usize) -> usize {
@@ -245,7 +245,7 @@ pub fn is_valid_phone(number: &str) -> bool {
     matches!(digits, "112" | "911") || number.trim().starts_with('*') || (5..=15).contains(&digits.len())
 }
 
-/// An e-mail address in a usable shape: one `@` with text before it, and after it a domain with a
+/// An email address in a usable shape: one `@` with text before it, and after it a domain with a
 /// dot and at least two letters after the last dot.
 pub fn is_valid_email(address: &str) -> bool {
     let address = address.trim();
@@ -261,7 +261,7 @@ fn is_odd_name(name: &str) -> bool {
     (name.chars().count() == 1 && name.chars().all(char::is_alphanumeric)) || name.contains(['!', '?', '_', '#', '$', '%', '*', '<', '>'])
 }
 
-/// No name and no data, an odd name, a phone number that cannot be dialled, or a broken e-mail address.
+/// No name and no data, an odd name, a phone number that cannot be dialled, or a broken email address.
 pub fn is_invalid(c: &Contact) -> bool {
     let empty = c.name().is_empty() && c.addresses.is_empty() && c.note.trim().is_empty();
     empty
@@ -270,12 +270,12 @@ pub fn is_invalid(c: &Contact) -> bool {
         || c.emails.iter().any(|e| !is_valid_email(&e.value))
 }
 
-/// No name, or neither a phone number nor an e-mail address.
+/// No name, or neither a phone number nor an email address.
 pub fn is_missing_information(c: &Contact) -> bool {
     !c.has_name() || (c.phones.is_empty() && c.emails.is_empty())
 }
 
-/// Gives a nameless contact a display name: the nickname, the company, the e-mail name or the phone number.
+/// Gives a nameless contact a display name: the nickname, the company, the email name or the phone number.
 /// Returns whether a name was set.
 pub fn fill_empty_name(c: &mut Contact) -> bool {
     if c.has_name() {
@@ -309,7 +309,7 @@ pub fn simplify_numbers(c: &mut Contact) -> usize {
 }
 
 /// "JOHN SMITH" and "john smith" become "John Smith", "MCDONALD" becomes "McDonald". Words in mixed
-/// case, name particles (van, de, von…) and e-mail addresses are left as they are.
+/// case, name particles (van, de, von…) and email addresses are left as they are.
 pub fn capitalize(name: &str) -> String {
     const PARTICLES: [&str; 12] = ["van", "von", "de", "del", "della", "der", "den", "di", "da", "la", "le", "bin"];
     if name.contains('@') {
@@ -352,7 +352,7 @@ pub fn capitalize_contact(c: &mut Contact) -> bool {
     changed
 }
 
-/// Every text of a contact that Search and Replace looks at.
+/// Every text of a contact that Find and Replace looks at.
 fn texts(c: &mut Contact) -> Vec<&mut String> {
     let mut all: Vec<&mut String> = vec![
         &mut c.prefix,
@@ -435,7 +435,7 @@ impl DataType {
     pub fn label(self) -> &'static str {
         match self {
             DataType::Phones => "Phones",
-            DataType::Emails => "E-mails",
+            DataType::Emails => "Emails",
             DataType::Addresses => "Addresses",
             DataType::Websites => "Websites",
             DataType::Organization => "Organization",

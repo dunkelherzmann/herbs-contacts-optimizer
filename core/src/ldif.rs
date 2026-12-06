@@ -104,7 +104,7 @@ pub fn parse(text: &str) -> Vec<Contact> {
     contacts
 }
 
-/// Writes the contacts as LDIF. The format has room for two e-mail addresses, one phone number of
+/// Writes the contacts as LDIF. The format has room for two email addresses, one phone number of
 /// each kind, a work and a home address and a work and a home web page; what does not fit is left out.
 pub fn write(contacts: &[Contact]) -> String {
     let mut out = String::new();

@@ -335,7 +335,7 @@ fn search_and_replace_changes_the_ticked_contacts() {
     use herbs_contacts_optimizer::toolbox::Kind;
     let mut harness = step(Kind::SearchReplace);
     harness.get_by_label("0 of 0 selected");
-    type_into(&mut harness, "Search for", "Acme");
+    type_into(&mut harness, "Find", "Acme");
     type_into(&mut harness, "Replace with", "Apex");
     harness.get_by_label("1 of 1 selected");
     picture(&mut harness, "step-replace.png");
@@ -724,7 +724,7 @@ fn the_list_sorts_by_name_last_name_phone_and_e_mail() {
     harness.run();
     assert_eq!(listed(&harness), vec!["Zed Abel", "Ana García", "Bob Stone", "Chen Wei"]);
 
-    // Contacts without a phone number or an e-mail address go last, whichever way the order runs.
+    // Contacts without a phone number or an email address go last, whichever way the order runs.
     harness.get_by_label("Phone").click();
     harness.run();
     assert_eq!(listed(&harness), vec!["Ana García", "Chen Wei", "Bob Stone", "Zed Abel"]);
@@ -1257,12 +1257,12 @@ fn the_list_is_filtered_by_text_data_and_group() {
     assert_eq!(listed(&harness).len(), 5);
     assert!(!listed(&harness).contains(&"Ana García".to_string()));
 
-    // A second filter, by data: lacking an e-mail address.
+    // A second filter, by data: lacking an email address.
     click_last(&mut harness, "Add Filter");
     click_last(&mut harness, "Filter by: Text");
     click_last(&mut harness, "Data");
     click_last(&mut harness, "Data: a phone number");
-    click_last(&mut harness, "an e-mail address");
+    click_last(&mut harness, "an email address");
     click_last(&mut harness, "Match: Has");
     click_last(&mut harness, "Lacks");
     assert_eq!(listed(&harness), vec!["Chen Wei"]);
@@ -1317,7 +1317,7 @@ fn both_merge_steps_preview_the_merged_contact() {
     harness.run();
     harness.get_by_label("MERGED CONTACT, FROM 2");
     harness.get_by_label("+ 555 0199");
-    // What the contact merged into has already, and the e-mail both have, are not marked.
+    // What the contact merged into has already, and the email both have, are not marked.
     assert!(harness.query_by_label("+ 555 0100").is_none() && harness.query_by_label("+ bob@example.org").is_none());
     picture(&mut harness, "merge-preview.png");
     // Choosing another contact to merge into turns the preview around.
@@ -1331,7 +1331,7 @@ fn both_merge_steps_preview_the_merged_contact() {
     assert!(harness.query_by_label_contains("MERGED CONTACT").is_none());
     assert_eq!(contacts(&harness).len(), 5, "a preview changes nothing");
 
-    // Merge by Hand: the ticked contacts, merged into the chosen one.
+    // Merge Ticked Contacts: the ticked contacts, merged into the chosen one.
     let mut harness = window(egui::Theme::Dark, |state| {
         state.add_book(messy());
         state.open_step(Kind::ManualMerging);
@@ -1459,7 +1459,7 @@ fn the_editor_matches_its_mockup() {
     // The type is a dropdown of the usual types, with room for one of your own.
     harness.get_by_role_and_label(egui::Role::ComboBox, "Phone type: mobile").click();
     harness.run();
-    harness.get_by_role_and_label(egui::Role::TextInput, "Phone type of your own");
+    harness.get_by_role_and_label(egui::Role::TextInput, "Custom phone type");
     harness.get_by_role_and_label(egui::Role::Button, "main").click();
     harness.run();
     harness.get_by_role_and_label(egui::Role::ComboBox, "Phone type: main");
@@ -1473,7 +1473,7 @@ fn the_editor_matches_its_mockup() {
     assert!(harness.query_by_label("Remove phone 2").is_none());
 
     // Rows are added with links.
-    for link in ["+ Add Phone", "+ Add E-mail", "+ Add Address", "+ Add Website"] {
+    for link in ["+ Add Phone", "+ Add Email", "+ Add Address", "+ Add Website"] {
         assert_eq!(harness.get_by_label(link).accesskit_node().role(), egui::Role::Link, "{link} should be a link");
     }
     harness.get_by_label("+ Add Phone").click();
@@ -1484,7 +1484,7 @@ fn the_editor_matches_its_mockup() {
     assert!((ends[0] - ends[1]).abs() < 0.5, "the number fields end at {ends:?}");
 
     harness.get_by_role_and_label(egui::Role::ComboBox, "Phone type: main");
-    harness.get_by_role_and_label(egui::Role::ComboBox, "E-mail type: home");
+    harness.get_by_role_and_label(egui::Role::ComboBox, "Email type: home");
     harness.get_by_role_and_label(egui::Role::ComboBox, "Address type: home");
 
     // The round picture sits beside the name fields, with its button under it.
@@ -1501,8 +1501,8 @@ fn the_editor_matches_its_mockup() {
         let field = harness.get_by_role_and_label(role, name).rect();
         assert!(label.bottom() <= field.top() + 1.0 && (label.left() - field.left()).abs() < 1.5, "{name}: label {label:?}, field {field:?}");
     }
-    let edge = harness.get_by_role_and_label(egui::Role::Label, "PHONES").rect().left();
-    for (role, name) in [(egui::Role::ComboBox, "E-mail type: home"), (egui::Role::Link, "+ Add Phone"), (egui::Role::TextInput, "Street"), (egui::Role::TextInput, "Company"), (egui::Role::MultilineTextInput, "Note")] {
+    let edge = harness.get_by_role_and_label(egui::Role::Label, "PHONE NUMBERS").rect().left();
+    for (role, name) in [(egui::Role::ComboBox, "Email type: home"), (egui::Role::Link, "+ Add Phone"), (egui::Role::TextInput, "Street"), (egui::Role::TextInput, "Company"), (egui::Role::MultilineTextInput, "Note")] {
         let left = harness.get_by_role_and_label(role, name).rect().left();
         assert!((left - edge).abs() < 1.5, "{name} starts at {left}, the sections at {edge}");
     }
@@ -2782,8 +2782,8 @@ fn the_main_window_fits_the_smallest_size() {
         harness.set_size(egui::vec2(876.0, 456.0));
         harness.run();
         harness.run();
-        // E-mail goes first, whole; the count goes from Find Duplicates.
-        assert!(harness.query_by_label("E-mail").is_none());
+        // Email goes first, whole; the count goes from Find Duplicates.
+        assert!(harness.query_by_label("Email").is_none());
         right_of(&harness, "Find Duplicates");
         let bar: Vec<egui::Rect> = ["Copy To…", "Move To…", "Edit Ticked…", "Delete the ticked contacts", "Deselect All"].iter().map(|label| right_of(&harness, label)).collect();
         assert!(bar.windows(2).all(|pair| pair[0].right() < pair[1].left()) && bar[4].right() < 860.0, "{bar:?}");
@@ -3556,7 +3556,7 @@ fn a_number_gets_a_label_of_its_own_in_the_check() {
         let mut harness = check_view(theme, &dir);
         let start = contacts(&harness).to_vec();
         let field = |harness: &mut Harness<'_, Option<AppState>>, text: &str| {
-            harness.get_by_label("Label of your own").focus();
+            harness.get_by_label("Custom label").focus();
             harness.run();
             harness.event(egui::Event::Text(text.into()));
             harness.run();
@@ -3575,7 +3575,7 @@ fn a_number_gets_a_label_of_its_own_in_the_check() {
         harness.get_by_label("Use Label").hover();
         harness.run_steps(60);
         picture(&mut harness, &format!("hover-own-label-use-{end}.png"));
-        harness.get_by_label("Label of your own").hover();
+        harness.get_by_label("Custom label").hover();
         harness.run_steps(60);
         picture(&mut harness, &format!("hover-own-label-field-{end}.png"));
         key(&mut harness, egui::Key::Escape);
@@ -3630,7 +3630,7 @@ fn the_label_menu_fits_the_smallest_window_however_many_labels_there_are() {
     press(&mut harness, "Label of +506 8300 0130: mobile");
     harness.run();
     picture(&mut harness, &format!("check-own-label-small-{end}.png"));
-    let (field, button) = (harness.get_by_label("Label of your own").rect(), harness.get_by_label("Use Label").rect());
+    let (field, button) = (harness.get_by_label("Custom label").rect(), harness.get_by_label("Use Label").rect());
     assert!(field.top() > 8.0 && field.bottom() < 448.0 && button.bottom() < 448.0, "{field:?} {button:?}");
     }
 }

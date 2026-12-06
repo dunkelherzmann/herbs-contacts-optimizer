@@ -38,7 +38,7 @@ impl Field {
         match self {
             Field::Name => "a name",
             Field::Phone => "a phone number",
-            Field::Email => "an e-mail address",
+            Field::Email => "an email address",
             Field::Address => "an address",
             Field::Company => "a company",
             Field::Website => "a website",

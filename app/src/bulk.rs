@@ -100,7 +100,7 @@ impl AppState {
                 field(ui, "Title", &mut form.title, "Replaces the job title");
                 section(ui, "ADDRESS");
                 field(ui, "City", &mut form.city, "Sets the city in each contact's addresses; a contact without an address gets one");
-                field(ui, "State", &mut form.state, "Sets the state or region");
+                field(ui, "State/Province", &mut form.state, "Sets the state or region");
                 field(ui, "Country", &mut form.country, "Sets the country");
                 section(ui, "GROUPS AND NOTE");
                 field(ui, "Add to group", &mut form.add_group, "Puts the contacts into this group");

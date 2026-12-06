@@ -84,7 +84,7 @@ impl Contact {
     }
 
     /// What to call this contact in a list: the display name, else the name parts, else the
-    /// company, the first e-mail address or the first phone number.
+    /// company, the first email address or the first phone number.
     pub fn name(&self) -> String {
         let candidates = [
             self.display_name.trim().to_string(),
