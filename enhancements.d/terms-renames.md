@@ -1,4 +1,0 @@
-- [x] 2026-12-06 (Mac, Linux, Windows): **The app's words follow matching contacts apps.** The renames approved from the terms table (`docs/terms.md`): State → State/Province, ZIP code → ZIP/Postal code, E-mail → Email, PHONES → PHONE NUMBERS, Other type and Your own label → Custom (Label of your own → Custom label), Merge by Hand → Merge Ticked Contacts, Search and Replace → Find and Replace (its Search for field → Find). Ticking contacts stays. In #63.
-  - [x] Mac
-  - [x] Linux
-  - [x] Windows
