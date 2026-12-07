@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="0" y="0" width="1200" height="28" rx="0" fill="#e4e4e4"/>
+<circle cx="16" cy="14.0" r="6" fill="#ff5f57"/>
+<circle cx="36" cy="14.0" r="6" fill="#febc2e"/>
+<circle cx="56" cy="14.0" r="6" fill="#28c840"/>
+<text x="600.0" y="19" font-size="13" fill="#222" text-anchor="middle" font-weight="600">Herb's Contacts Optimizer</text>
+<circle cx="705.0" cy="14" r="9" fill="#e07b00"/>
+<text x="705.0" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<line x1="0" y1="28" x2="1200" y2="28" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="0" y="28" width="1200" height="52" rx="0" fill="#f3f3f3"/>
+<rect x="12" y="41" width="180" height="26" rx="5" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+<text x="20" y="58.5" font-size="13" fill="#7a7a7a" text-anchor="start">Search</text>
+<rect x="200" y="41" width="70" height="26" rx="6" fill="#dedede"/>
+<text x="235.0" y="58.5" font-size="13" fill="#222" text-anchor="middle">Filter</text>
+<circle cx="270" cy="35" r="9" fill="#e07b00"/>
+<text x="270" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">14</text>
+<rect x="506.5999999999999" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="535.3999999999999" y="58.5" font-size="13" fill="#222" text-anchor="middle">Open</text>
+<rect x="570.1999999999999" y="41" width="57.6" height="26" rx="6" fill="#dedede"/>
+<text x="598.9999999999999" y="58.5" font-size="13" fill="#222" text-anchor="middle">Save</text>
+<rect x="633.8" y="41" width="65.4" height="26" rx="6" fill="#dedede"/>
+<text x="666.5" y="58.5" font-size="13" fill="#222" text-anchor="middle">Export</text>
+<rect x="705.1999999999999" y="41" width="139.40000000000003" height="26" rx="6" fill="#dedede"/>
+<text x="774.9" y="58.5" font-size="13" fill="#222" text-anchor="middle">Find Duplicates (3)</text>
+<rect x="850.5999999999999" y="41" width="67.39999999999999" height="26" rx="6" fill="#dedede"/>
+<text x="884.3" y="58.5" font-size="13" fill="#222" text-anchor="middle">Wizard</text>
+<rect x="923.9999999999999" y="41" width="75.5" height="26" rx="6" fill="#dedede"/>
+<text x="961.7499999999999" y="58.5" font-size="13" fill="#222" text-anchor="middle">Toolbox</text>
+<rect x="1005.4999999999999" y="41" width="102.5" height="26" rx="6" fill="#dedede"/>
+<text x="1056.75" y="58.5" font-size="13" fill="#222" text-anchor="middle">New Contact</text>
+<circle cx="506.5999999999999" cy="35" r="9" fill="#e07b00"/>
+<text x="506.5999999999999" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<circle cx="774.9" cy="35" r="9" fill="#e07b00"/>
+<text x="774.9" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<rect x="1114" y="41" width="34" height="26" rx="6" fill="#dedede"/>
+<circle cx="1131" cy="51" r="4" fill="#222"/>
+<line x1="1131" y1="55" x2="1131" y2="62" stroke="#222" stroke-width="2"/>
+<circle cx="1116" cy="35" r="9" fill="#e07b00"/>
+<text x="1116" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">4</text>
+<rect x="1154" y="41" width="34" height="26" rx="6" fill="#dedede"/>
+<line x1="1164" y1="49" x2="1178" y2="49" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="54" x2="1178" y2="54" stroke="#222" stroke-width="2"/>
+<line x1="1164" y1="59" x2="1178" y2="59" stroke="#222" stroke-width="2"/>
+<circle cx="1184" cy="35" r="9" fill="#e07b00"/>
+<text x="1184" y="39" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">5</text>
+<line x1="0" y1="80" x2="1200" y2="80" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="0" y="80" width="210" height="674" rx="0" fill="#ececec"/>
+<line x1="210" y1="80" x2="210" y2="754" stroke="#c8c8c8" stroke-width="1"/>
+<text x="14" y="104" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">ADDRESS BOOKS</text>
+<circle cx="192" cy="100" r="9" fill="#e07b00"/>
+<text x="192" y="104" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">6</text>
+<rect x="6" y="116" width="198" height="26" rx="5" fill="#4a6fa5"/>
+<text x="18" y="134" font-size="13" fill="#ffffff" text-anchor="start">Family.vcf  •</text>
+<text x="194" y="134" font-size="12" fill="#ffffff" text-anchor="end">6</text>
+<text x="18" y="164" font-size="13" fill="#222" text-anchor="start">Work.csv</text>
+<text x="194" y="164" font-size="12" fill="#7a7a7a" text-anchor="end">1</text>
+<text x="18" y="194" font-size="13" fill="#222" text-anchor="start">Old phone.vcf</text>
+<text x="115" y="194" font-size="11" fill="#7a7a7a" text-anchor="start">(read-only)</text>
+<text x="194" y="194" font-size="12" fill="#7a7a7a" text-anchor="end">214</text>
+<text x="18" y="226" font-size="13" fill="#4a6fa5" text-anchor="start">Open a file…</text>
+<rect x="12" y="714" width="186" height="26" rx="6" fill="#dedede"/>
+<text x="105.0" y="731.5" font-size="13" fill="#7a7a7a" text-anchor="middle">Merge Address Books</text>
+<rect x="222" y="89" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<text x="284" y="101" font-size="12" fill="#7a7a7a" text-anchor="start">Name ▲</text>
+<text x="486" y="101" font-size="12" fill="#7a7a7a" text-anchor="start">Phone</text>
+<text x="628" y="101" font-size="12" fill="#7a7a7a" text-anchor="start">E-mail</text>
+<circle cx="260" cy="96" r="9" fill="#e07b00"/>
+<text x="260" y="100" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">7</text>
+<line x1="210" y1="112" x2="790" y2="112" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="214" y="113" width="572" height="36" rx="4" fill="#4a6fa5"/>
+<rect x="222" y="124" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<circle cx="260" cy="131" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="135.2" font-size="10" fill="#7a7a7a" text-anchor="middle">AG</text>
+<text x="284" y="136" font-size="13" fill="#ffffff" text-anchor="start">Ana García</text>
+<text x="486" y="136" font-size="13" fill="#ffffff" text-anchor="start">+34 600 111 222</text>
+<text x="628" y="136" font-size="13" fill="#ffffff" text-anchor="start">ana@example.org</text>
+<rect x="210" y="149" width="580" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="160" width="14" height="14" rx="3" fill="#4a6fa5" stroke="#ffffff" stroke-width="1"/>
+<path d="M225 167 l3 3 l5 -6" stroke="#fff" stroke-width="2" fill="none"/>
+<circle cx="260" cy="167" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="171.2" font-size="10" fill="#7a7a7a" text-anchor="middle">BS</text>
+<text x="284" y="172" font-size="13" fill="#222" text-anchor="start">Bob Stone</text>
+<text x="486" y="172" font-size="13" fill="#7a7a7a" text-anchor="start">555 0100</text>
+<text x="628" y="172" font-size="13" fill="#7a7a7a" text-anchor="start">bob@example.org</text>
+<rect x="222" y="196" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<circle cx="260" cy="203" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="207.2" font-size="10" fill="#7a7a7a" text-anchor="middle">CW</text>
+<text x="284" y="208" font-size="13" fill="#222" text-anchor="start">Chen Wei</text>
+<text x="486" y="208" font-size="13" fill="#7a7a7a" text-anchor="start">+86 10 5550 0100</text>
+<text x="628" y="208" font-size="13" fill="#7a7a7a" text-anchor="start">chen.wei.oficina@examp…</text>
+<rect x="210" y="221" width="580" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="232" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<circle cx="260" cy="239" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="243.2" font-size="10" fill="#7a7a7a" text-anchor="middle">CW</text>
+<text x="284" y="244" font-size="13" fill="#222" text-anchor="start">chen  WEI</text>
+<text x="486" y="244" font-size="13" fill="#7a7a7a" text-anchor="start">+86 10 55500100</text>
+<text x="628" y="244" font-size="13" fill="#7a7a7a" text-anchor="start">Chen@example.cn</text>
+<rect x="222" y="268" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+<circle cx="260" cy="275" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="279.2" font-size="10" fill="#7a7a7a" text-anchor="middle">DM</text>
+<text x="284" y="280" font-size="13" fill="#222" text-anchor="start">Dana Müller</text>
+<text x="486" y="280" font-size="13" fill="#7a7a7a" text-anchor="start">0170 1234567</text>
+<text x="628" y="280" font-size="13" fill="#7a7a7a" text-anchor="start"></text>
+<rect x="210" y="293" width="580" height="36" rx="0" fill="#f6f6f6"/>
+<rect x="222" y="304" width="14" height="14" rx="3" fill="#4a6fa5" stroke="#ffffff" stroke-width="1"/>
+<path d="M225 311 l3 3 l5 -6" stroke="#fff" stroke-width="2" fill="none"/>
+<circle cx="260" cy="311" r="12" fill="#dedede" stroke="#c8c8c8"/>
+<text x="260" y="315.2" font-size="10" fill="#7a7a7a" text-anchor="middle">BS</text>
+<text x="284" y="316" font-size="13" fill="#222" text-anchor="start">Bob Stone</text>
+<text x="486" y="316" font-size="13" fill="#7a7a7a" text-anchor="start">555-0100</text>
+<text x="628" y="316" font-size="13" fill="#7a7a7a" text-anchor="start">bob@example.org</text>
+<circle cx="410" cy="239" r="9" fill="#e07b00"/>
+<text x="410" y="243" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">8</text>
+<rect x="211" y="710" width="989" height="44" rx="0" fill="#f3f3f3"/>
+<line x1="210" y1="710" x2="1200" y2="710" stroke="#c8c8c8" stroke-width="1"/>
+<text x="224" y="737" font-size="13" fill="#222" text-anchor="start" font-weight="600">2 ticked</text>
+<rect x="292" y="719" width="84.10000000000001" height="26" rx="6" fill="#dedede"/>
+<text x="334.05" y="736.5" font-size="13" fill="#222" text-anchor="middle">Copy To…</text>
+<rect x="382.1" y="719" width="86.10000000000001" height="26" rx="6" fill="#dedede"/>
+<text x="425.15000000000003" y="736.5" font-size="13" fill="#222" text-anchor="middle">Move To…</text>
+<rect x="474.20000000000005" y="719" width="102.8" height="26" rx="6" fill="#dedede"/>
+<text x="525.6" y="736.5" font-size="13" fill="#222" text-anchor="middle">Edit Ticked…</text>
+<rect x="583.0" y="719" width="65.4" height="26" rx="6" fill="#dedede" stroke="#c0392b" stroke-width="1"/>
+<text x="615.7" y="736.5" font-size="13" fill="#c0392b" text-anchor="middle">Delete</text>
+<rect x="1090" y="719" width="98" height="26" rx="6" fill="#dedede"/>
+<text x="1139.0" y="736.5" font-size="13" fill="#222" text-anchor="middle">Deselect All</text>
+<circle cx="284" cy="718" r="9" fill="#e07b00"/>
+<text x="284" y="722" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">9</text>
+<line x1="790" y1="80" x2="790" y2="710" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="1054" y="94" width="60" height="26" rx="6" fill="#dedede"/>
+<text x="1084.0" y="111.5" font-size="13" fill="#222" text-anchor="middle">Edit</text>
+<rect x="1120" y="94" width="66" height="26" rx="6" fill="#dedede" stroke="#c0392b" stroke-width="1"/>
+<text x="1153.0" y="111.5" font-size="13" fill="#c0392b" text-anchor="middle">Delete</text>
+<circle cx="836" cy="156" r="32" fill="#dedede" stroke="#c8c8c8"/>
+<text x="836" y="167.2" font-size="28" fill="#7a7a7a" text-anchor="middle">AG</text>
+<circle cx="872" cy="130" r="9" fill="#e07b00"/>
+<text x="872" y="134" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">10</text>
+<text x="882" y="154" font-size="22" fill="#222" text-anchor="start">Ana García</text>
+<text x="882" y="176" font-size="13" fill="#7a7a7a" text-anchor="start">Manager, Acme</text>
+<text x="804" y="218" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">PHONES</text>
+<circle cx="872" cy="214" r="9" fill="#e07b00"/>
+<text x="872" y="218" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">41</text>
+<circle cx="1176" cy="214" r="9" fill="#e07b00"/>
+<text x="1176" y="218" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">63</text>
+<circle cx="1140" cy="214" r="9" fill="#e07b00"/>
+<text x="1140" y="218" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">49</text>
+<text x="870" y="242" font-size="13" fill="#7a7a7a" text-anchor="end">mobile</text>
+<text x="882" y="242" font-size="13" fill="#222" text-anchor="start">+34 600 111 222</text>
+<rect x="1160" y="226" width="26" height="24" rx="6" fill="#dedede"/>
+<line x1="1168" y1="238" x2="1178" y2="238" stroke="#c0392b" stroke-width="2"/>
+<text x="1152" y="236" font-size="11" fill="#7a7a7a" text-anchor="end">on WhatsApp</text>
+<text x="1152" y="250" font-size="11" fill="#7a7a7a" text-anchor="end">not found on Telegram</text>
+<text x="870" y="274" font-size="13" fill="#7a7a7a" text-anchor="end">work</text>
+<text x="882" y="274" font-size="13" fill="#222" text-anchor="start">+34 910 000 000</text>
+<rect x="1160" y="258" width="26" height="24" rx="6" fill="#dedede"/>
+<line x1="1168" y1="270" x2="1178" y2="270" stroke="#c0392b" stroke-width="2"/>
+<text x="1152" y="274" font-size="11" fill="#7a7a7a" text-anchor="end">fixed line</text>
+<text x="882" y="306" font-size="12" fill="#7a7a7a" text-anchor="start">Deleted 910 000 001</text>
+<rect x="1108" y="291" width="78" height="22" rx="6" fill="#dedede"/>
+<text x="1147.0" y="306.5" font-size="13" fill="#222" text-anchor="middle">Put Back</text>
+<text x="804" y="342" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">E-MAILS</text>
+<text x="870" y="364" font-size="13" fill="#7a7a7a" text-anchor="end">home</text>
+<text x="882" y="364" font-size="13" fill="#222" text-anchor="start">ana@example.org</text>
+<text x="804" y="398" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">ADDRESSES</text>
+<text x="870" y="420" font-size="13" fill="#7a7a7a" text-anchor="end">home</text>
+<text x="882" y="420" font-size="13" fill="#222" text-anchor="start">Calle Mayor 1, 28001 Madrid</text>
+<text x="804" y="454" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">OTHER DETAILS</text>
+<text x="870" y="476" font-size="13" fill="#7a7a7a" text-anchor="end">birthday</text>
+<text x="882" y="476" font-size="13" fill="#222" text-anchor="start">1980-02-03</text>
+<text x="870" y="498" font-size="13" fill="#7a7a7a" text-anchor="end">groups</text>
+<text x="882" y="498" font-size="13" fill="#222" text-anchor="start">Friends, Work</text>
+<text x="804" y="532" font-size="11" fill="#7a7a7a" text-anchor="start" font-weight="600">NOTE</text>
+<text x="870" y="554" font-size="13" fill="#7a7a7a" text-anchor="end"></text>
+<text x="882" y="554" font-size="13" fill="#222" text-anchor="start">Met at the conference in Lisbon.</text>
+<rect x="0" y="754" width="1200" height="26" rx="0" fill="#f3f3f3"/>
+<line x1="0" y1="754" x2="1200" y2="754" stroke="#c8c8c8" stroke-width="1"/>
+<text x="14" y="772" font-size="12" fill="#7a7a7a" text-anchor="start">6 contacts, 2 ticked, unsaved changes</text>
+<circle cx="266.8" cy="767" r="9" fill="#e07b00"/>
+<text x="266.8" y="771" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">13</text>
+<text x="1186" y="772" font-size="12" fill="#7a7a7a" text-anchor="end">Opened Work.csv with 1 contact.</text>
+<rect x="938" y="82" width="250" height="196" rx="8" fill="#f7f7f7" stroke="#c8c8c8" stroke-width="1"/>
+<text x="952" y="107" font-size="13" fill="#222" text-anchor="start">File</text>
+<text x="1176" y="107" font-size="11" fill="#7a7a7a" text-anchor="end">▸</text>
+<rect x="943" y="116" width="240" height="28" rx="4" fill="#4a6fa5"/>
+<text x="952" y="135" font-size="13" fill="#ffffff" text-anchor="start">Edit</text>
+<text x="1176" y="135" font-size="11" fill="#ffffff" text-anchor="end">▸</text>
+<text x="952" y="163" font-size="13" fill="#222" text-anchor="start">View</text>
+<text x="1176" y="163" font-size="11" fill="#7a7a7a" text-anchor="end">▸</text>
+<text x="952" y="191" font-size="13" fill="#222" text-anchor="start">Tools</text>
+<text x="1176" y="191" font-size="11" fill="#7a7a7a" text-anchor="end">▸</text>
+<text x="952" y="219" font-size="13" fill="#222" text-anchor="start">Help</text>
+<text x="1176" y="219" font-size="11" fill="#7a7a7a" text-anchor="end">▸</text>
+<line x1="946" y1="236" x2="1180" y2="236" stroke="#c8c8c8" stroke-width="1"/>
+<text x="952" y="260" font-size="13" fill="#222" text-anchor="start">Quit Herb's Contacts Optimizer</text>
+<text x="1176" y="260" font-size="12" fill="#7a7a7a" text-anchor="end">⌘Q</text>
+<rect x="686" y="112" width="250" height="310" rx="8" fill="#f7f7f7" stroke="#c8c8c8" stroke-width="1"/>
+<circle cx="684" cy="134" r="9" fill="#e07b00"/>
+<text x="684" y="138" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">65</text>
+<text x="700" y="137" font-size="13" fill="#222" text-anchor="start">Undo Edit Bob Stone</text>
+<text x="924" y="137" font-size="12" fill="#7a7a7a" text-anchor="end">⌘Z</text>
+<text x="700" y="165" font-size="13" fill="#7a7a7a" text-anchor="start">Redo</text>
+<text x="924" y="165" font-size="12" fill="#7a7a7a" text-anchor="end">⇧⌘Z</text>
+<line x1="694" y1="178" x2="928" y2="178" stroke="#c8c8c8" stroke-width="1"/>
+<text x="700" y="202" font-size="13" fill="#222" text-anchor="start">Edit Contact</text>
+<text x="924" y="202" font-size="12" fill="#7a7a7a" text-anchor="end"></text>
+<text x="700" y="230" font-size="13" fill="#222" text-anchor="start">New Contact</text>
+<text x="924" y="230" font-size="12" fill="#7a7a7a" text-anchor="end">⌘N</text>
+<text x="700" y="258" font-size="13" fill="#222" text-anchor="start">Edit Ticked Contacts…</text>
+<text x="924" y="258" font-size="12" fill="#7a7a7a" text-anchor="end"></text>
+<text x="700" y="286" font-size="13" fill="#222" text-anchor="start">Copy To…</text>
+<text x="924" y="286" font-size="12" fill="#7a7a7a" text-anchor="end"></text>
+<text x="700" y="314" font-size="13" fill="#222" text-anchor="start">Move To…</text>
+<text x="924" y="314" font-size="12" fill="#7a7a7a" text-anchor="end"></text>
+<text x="700" y="342" font-size="13" fill="#222" text-anchor="start">Delete</text>
+<text x="924" y="342" font-size="12" fill="#7a7a7a" text-anchor="end">⌫</text>
+<line x1="694" y1="355" x2="928" y2="355" stroke="#c8c8c8" stroke-width="1"/>
+<text x="700" y="379" font-size="13" fill="#222" text-anchor="start">Select All</text>
+<text x="924" y="379" font-size="12" fill="#7a7a7a" text-anchor="end">⌘A</text>
+<text x="700" y="407" font-size="13" fill="#222" text-anchor="start">Deselect All</text>
+<text x="924" y="407" font-size="12" fill="#7a7a7a" text-anchor="end">Esc</text>
+</svg>

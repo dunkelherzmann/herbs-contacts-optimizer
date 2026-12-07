@@ -1,0 +1,261 @@
+# Enhancements
+
+Requests in the order received. `- [x]` once shipped, with the version.
+
+- [x] 2026-11-11 (all platforms): Study Contacts Optimizer for Android and list everything it does in `specs.md`. Done in 0.1.
+- [ ] 2026-11-11: The app for macOS first, then Linux and Windows, built on Rust. (All three are built and installed as of 0.2.)
+  - [ ] Mac (0.1: opens vCard and CSV files, lists and searches contacts, finds and deletes duplicates, exports, contact editor, Toolbox; the rest is in the entries of 2026-11-28 below)
+  - [ ] Linux (0.2: the same app as a Flatpak, built, installed and seen running; what was not shown is in the Linux entries of 2026-11-28 below)
+  - [ ] Windows (0.2: the same app as one portable `.exe`, built, on the Desktop and seen running; what was not shown is in the Windows entries of 2026-11-28 below)
+  - Next (plan 2026-11-28): ticked per platform once that platform's open entries below are ticked and its window has been clicked through with Master Control; it closes last, after the items below.
+- [ ] 2026-11-11 (all platforms): Read and write every known contacts file format. vCard 2.1/3.0/4.0 and CSV in 0.1; the others are in SPECIFICATION.md §4, "Not built yet".
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+  - Next (plan 2026-11-28): one PR per format, test-first, in SPECIFICATION.md §4 order: CSV column mapping, Windows `.contact`, then the read-only formats. `.pst`/`.ost`/`.msg` are large closed formats and may be noted as not doable rather than built.
+- [x] 2026-11-11 (all platforms): Connect to Outlook, Google and iCloud accounts to scan, import, export and edit their contacts, alongside local files.
+  - Replaced on 2026-11-28 by the request to work with contact files only, with no account connections (below); closed, not built further.
+- [ ] 2026-11-11: An About page with version and info, like Herb's Terminal's. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+  - [x] Mac (0.1)
+  - [ ] Linux (in 0.2, drawn by the off-screen tests; not opened in the real window)
+  - [ ] Windows (in 0.2, drawn by the off-screen tests; not opened in the real window)
+  - Next (plan 2026-11-28): open About in the installed Linux Flatpak and the Windows `.exe` through Master Control, take a picture of each, then tick.
+- [x] 2026-11-11 (Mac; Linux and Windows come with their ports): Contact editor and Toolbox. Done in 0.1.
+- [x] 2026-11-11 (all platforms): Follow the reference app more closely in how duplicates, similar contacts, invalid contacts, names and capitalization are judged. Done in 0.1.
+- [x] 2026-11-11 (Mac; Linux and Windows come with their ports): Save back to the file with a backup, Restore, and the Optimization Wizard with its summary. Done in 0.1.
+- [x] 2026-11-11 (Mac first): Accounts. iCloud and other CardDAV servers with the locked store for sign-ins are in 0.1 on the Mac and 0.2 on Linux and Windows (tested against a pretend server, not yet a real account); Google and Microsoft are open.
+  - Replaced on 2026-11-28 by the request to work with contact files only, with no account connections (below); closed, not built further.
+- [x] 2026-11-11 (all platforms): Edit or delete a contact at any stage of the Wizard or Toolbox. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Import several contact files and work on them together. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Tick boxes left of the name in the list, with tick/untick all; export the ticked contacts to a new file. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Merge several contact files into one. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [ ] 2026-11-11 (all platforms): Convert contact files into other formats. (Mac: vCard 3.0/4.0, Google and Outlook CSV, Excel, LDIF, jCard and xCard in 0.1; the rest are listed in SPECIFICATION.md §4)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+  - Next (plan 2026-11-28): closes with the formats item above; each new writable format comes with a round-trip test.
+- [x] 2026-11-11 (all platforms): Profile pictures on contacts. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Light and dark themes, looking like macOS 27's Finder where possible. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports; the Finder-colour details are still open in the light-colours entry below.)
+- [x] 2026-11-11 (all platforms): A country code on every contact: pick it by country from a dropdown, or type it. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Edit common fields in bulk for the ticked contacts. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): ⌘A / Ctrl+A selects all. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Common keyboard shortcuts for moving around and editing. (List navigation keys: Mac in 0.1, Linux and Windows in 0.2 with the ports.) Undo and Redo done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-11 (all platforms): Choose which of the similar contacts to merge into. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Go through the wizard or the list one contact at a time. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Wizard/Toolbox: show every number without a country code and pick the code (country and code dropdown, or typed) contact by contact. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Sort contacts by name, last name, phone and e-mail. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Select several address books: ⌘A / Ctrl+A, click and drag, ⌘-click, Shift-click a range. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): Keep the app's own layout and shapes (toolbar across the top, plain sidebar, rounded-rectangle buttons); take only the colours from Finder, not its design. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-11 (all platforms): The toolbar buttons are the same, in the same places, on every platform; the Main Menu button does not move. (Done: Mac in 0.1, Linux and Windows in 0.2 with the ports; each system keeps its own title bar.)
+- [x] 2026-11-12 (all platforms): In the editor, flatten the name parts into the Name field (first, middle, last become one line, middle and last emptied) and split a full Name back into first, middle and last. (Done: Mac in 0.2 (PR #4), Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-12 (all platforms): A Toolbox and wizard step that catches contacts where the Name field already holds the full name and the middle and last names repeat it (a merge artefact), and offers to tidy them, one at a time or all at once: merge the parts into the Name and empty the rest, or split the Name into the three parts. (Done: Mac in 0.2 (PR #4), Linux and Windows in 0.2 with the ports.)
+- [x] 2026-11-12 (all platforms): Read and write Google and Microsoft account contacts through the operating system's own contacts store (the accounts already signed in at OS level), so the app needs no developer registration. Evaluated 2026-11-12. Reading: Mac in 0.2 (PR #2); Linux in 0.2 from Evolution Data Server (PR #5), tried with a local address book, not with an online account; Windows in 0.2 from the Windows contact store (PR #6), tried only with an empty store. Writing back is open on all three.
+  - Replaced on 2026-11-28 by the request to work with contact files only, with no account connections (below); closed, not built further.
+- [x] 2026-11-11: Publish the repository. Public since 2026-11-11 at https://github.com/dunkelherzmann/herbs-contacts-optimizer, as version 0.2.
+- [x] 2026-11-12: Publish the builds as a release. Release 0.2.5 (tag `v0.2.5`), built on each system from the tagged commit: the Mac app as a zip, the Linux Flatpak bundle and the Windows `.exe` as a zip, with checksums. Each passed its self-check. First published as a pre-release, then made a full release marked Latest the same day, so the repository's front page shows it.
+- [x] 2026-11-12: Plain wording in the spec. A pass with the humanizer skill over the text files: four long dashes in `specs.md` (Tidy Names) became colons and brackets. The rest already read plainly.
+- [x] 2026-11-12 (all platforms): Filter the contact list by text (contains or not), by data (has or lacks) and by group (in or outside it). Done in 0.2, PR #11.
+  - [x] Mac (window tests pass; built and installed)
+  - [x] Linux (window tests pass; the installed Flatpak was clicked through: text, data, the View menu, Clear Filters)
+  - [x] Windows (window tests pass; the `.exe` was clicked through: text, group, Remove, Ctrl+Shift+F)
+- [x] 2026-11-13 (all platforms): A preview of the merged contact in both merge steps (Merge Contacts and Merge by Hand), marking what the other contacts add. Done in 0.2, PR #12.
+  - [x] Mac (window tests pass; built and installed)
+  - [x] Linux (window tests pass; the installed Flatpak was clicked through: Merge by Hand, Preview)
+  - [x] Windows (window tests pass; the `.exe` was clicked through: Merge Contacts, Preview)
+- [x] 2026-11-13 (all platforms): Every contact file that is opened and changed is saved as a copy beside it, `<filename> - optimized.<extension>`, leaving the original as it was. Done in 0.2, PR #13.
+  - [x] Mac (window tests pass; built and installed)
+  - [x] Linux (window tests pass; saved in the installed Flatpak: the copy was written, the original unchanged)
+  - [x] Windows (window tests pass; saved in the `.exe`: the copy was written and shown in the sidebar, the original unchanged)
+- [x] 2026-11-13 (all platforms): The Toolbox and the wizard can go through all contacts, one contact at a time. Done in 0.2, PR #13: One at a Time walks every contact, with Next Found to skip to the next one the step found.
+  - [x] Mac (window tests pass)
+  - [x] Linux (window tests pass)
+  - [x] Windows (window tests pass; gone through in the `.exe` with Tidy Names, a contact with nothing shown as such)
+- [x] 2026-11-13 (all platforms): Going into Edit or Delete for a contact keeps the ticks of the view it came from. Done in 0.2, PR #13, for the steps and the contact list.
+  - [x] Mac (window tests pass)
+  - [x] Linux (window tests pass; in the installed Flatpak two ticks stayed after deleting a third contact from Delete Contacts)
+  - [x] Windows (window tests pass)
+- [x] 2026-11-13 (all platforms): Every list with tick boxes has Select All and Deselect All. Done in 0.2, PR #13; the wizard's list of steps was the one without them.
+  - [x] Mac (window tests pass)
+  - [x] Linux (window tests pass)
+  - [x] Windows (window tests pass)
+- [x] 2026-11-26 (developer tooling): Scripts run commands on the Linux and Windows machines through Master Control (mc-exec) instead of SSH. Done in PR #15. `scripts/check.sh` copies the files with `mc-exec --put` and builds and tests through `mc-exec`, by the Master Control names `linux` and `windows`.
+- [ ] 2026-11-27 (Mac, Linux, Windows): The platform rules: each system ships a self-contained installable variant and a portable binary (Mac: the `.app`; Linux: a Flatpak and one static binary; Windows: a zip with an install script that gets past SmartScreen and the missing signature, explained with its caveats, beside the `.exe` installer that installs to Program Files with an uninstaller `.exe` and an entry in installed apps, plus the portable `.exe`); the app follows the system's light or dark mode in each platform's own Finder, File Explorer or window-manager colours; and on top of the feature tests, a side-by-side check against the Mac with pictures of every window.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+  - Next (plan 2026-11-28, done first with crash reports): Linux static binary beside the Flatpak; Windows Inno Setup installer, uninstaller and install script, adapted from Herb's DM; then the side-by-side pictures against the Mac in both appearances.
+- [x] 2026-11-27 (Mac): Security and dependency checks in scripts/check.sh: gitleaks on the history, cargo audit on the dependencies (PR #17)
+- [x] 2026-11-27: Local crash reports: when the app crashes it saves a report (what happened, the version, the stack) in its own data folder on that machine, never sent anywhere, and shows it at the next start so the agent can read it. Done in #40.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+  - Next (plan 2026-11-28, done first): a panic hook in the core that writes the report to the app's data folder, and a dialog at the next start; tested by a forced crash on each system.
+- [x] 2026-11-28 (all platforms): Work with contact files and contact export files only, with no account connections (they are easy to download and upload again). Remove Accounts from the app: CardDAV accounts, the locked store for sign-ins and its password (unless something else uses it), Add This Computer's Accounts and the pretend server; then from the spec, the README, the docs and the trackers. This replaces three requests of 2026-11-11 and 2026-11-12: connecting to Outlook, Google and iCloud accounts, CardDAV and Google/Microsoft accounts, and the computer's own contacts store. Done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Wizard preview and older backups.** The Wizard's final preview with changed contacts marked, and Restore choosing among older backups. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Country Codes: remember the last country and search it.** Remember the last country between runs; add a search box to the country dropdown. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Similar contacts: names that differ by a typo.** Find similar contacts whose names differ by a typo (spec: Similar contacts). (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Text encodings and a can't-hold list.** Text encodings beyond UTF-8, UTF-16 and Latin-1; before exporting, list what the chosen format cannot hold. The formats themselves are in the entry above. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Pictures in HEIC and other kinds.** Profile pictures in HEIC and other kinds beyond those now read. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Logging switch and full Edit and View menus.** A logging switch, and the Edit and View menus in full. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Check the CSV and LDIF formats against real exports.** The Google and Thunderbird CSV column names were written from memory and Outlook's follow Microsoft's template; try a real export from each, a real Thunderbird LDIF file and a workbook made in Excel (the tests use files the app wrote itself and the standards' examples). (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac): **Check the light colours against a light Finder window.** The dark colours follow a Finder window captured on macOS 27; the light ones are the system's light colours and no light Finder window was looked at. (From `pending.md`.)
+  - [ ] Mac
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Test dragging over several address books.** Dragging over several address books in the sidebar has no test. (From `pending.md`.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac): **Click through the real Mac window.** The window has only been drawn off screen by the tests and started; click through it, including the question on closing with unsaved changes, which has no test. (From `pending.md`.)
+  - [ ] Mac
+- [ ] 2026-11-28 (Mac): **VoiceOver on the Mac app.** VoiceOver has not been tried. (From `pending.md`.)
+  - [ ] Mac
+- [ ] 2026-11-28 (Linux): **Click through the real window on Linux.** Editor, Wizard, Toolbox, Export, bulk edit, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the installed Flatpak. (From `linux/pending.md`.)
+  - [ ] Linux
+- [ ] 2026-11-28 (Linux): **Linux: screen reader and accessibility.** Assistive tools did not find the window's controls in the Flatpak; try Orca. (From `linux/pending.md`.)
+  - [ ] Linux
+- [ ] 2026-11-28 (Linux): **Linux: try a Wayland session.** The test desktop runs X11; run the app under Wayland. (From `linux/pending.md`.)
+  - [ ] Linux
+- [ ] 2026-11-28 (Linux): **Linux: app-list entry and opening a .vcf from the file manager.** The menu entry and its icon in the desktop's app list were installed but not looked at; opening a `.vcf` from the file manager has not been tried. (From `linux/pending.md`.)
+  - [ ] Linux
+- [ ] 2026-11-28 (Linux): **Linux: aarch64 build.** There is no aarch64 build. (From `linux/pending.md`.)
+  - [ ] Linux
+- [ ] 2026-11-28 (Windows): **Click through the real window on Windows.** Editor, Wizard, Toolbox, Export, bulk edit, the light theme, dropping a file on the window and the question on closing with unsaved changes were only drawn off screen by the tests; click them through in the `.exe`. (From `windows/pending.md`.)
+  - [ ] Windows
+- [ ] 2026-11-28 (Windows): **Windows: look at where the backup lands.** Where the backup of a saved file lands (`%APPDATA%\HerbsContactsOptimizer`) was not looked at. (From `windows/pending.md`.)
+  - [ ] Windows
+- [ ] 2026-11-28 (Windows): **Windows: Narrator.** Narrator has not been tried. (From `windows/pending.md`.)
+  - [ ] Windows
+- [ ] 2026-11-28 (Windows): **Windows: a PC without Direct3D 12 or Vulkan.** Try the app on a PC without Direct3D 12 or Vulkan; it no longer asks for OpenGL (see `bugs.md`). (From `windows/pending.md`.)
+  - [ ] Windows
+- [ ] 2026-11-28 (Windows): **Windows: SmartScreen on another PC.** The `.exe` is not signed, so SmartScreen may warn on another PC; see the platform-rules entry for the install script. (From `windows/pending.md`.)
+  - [ ] Windows
+- [x] 2026-11-28 (Mac, Linux, Windows): **One set of trackers for every platform.** His request: SPECIFICATION.md as the spec, no pending.md; open port items moved into the trackers. In #23.
+  - [x] Mac
+  - [x] Linux
+  - [x] Windows
+- [x] 2026-11-28 (Mac, Linux, Windows): **Copy and move ticked contacts to another address book.** The reference app's mass copy and mass move between accounts, for open address books: Copy To and Move To for the ticked contacts, read-only ones included as a source (spec 1.1, Accounts; 2). Merge Address Books already covers "move all contacts". (Found in the Prime Directive inspect against the reference app.) Done in #41.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-28 (Mac, Linux, Windows): **Duplicate count and one-press Delete Duplicates.** The count of exact duplicates in the address book, shown where Find Duplicates is, and deleting them all in one step after asking, with Cancel as the default (spec 1.1, Start screen). (Found in the Prime Directive inspect against the reference app.) Done in #41: the count stands on Find Duplicates, whose press asks before deleting them all.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Editor: instant messaging, relatives, more organizations.** Instant-messaging names, relatives, and as many organizations as needed, each with department, title and its own address, in the model, the editor and every format that holds them; now they are only kept unchanged in vCard (spec 1.1, Contact editor). (Found in the Prime Directive inspect against the reference app.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Capitalization leaves academic titles alone.** "Dr.", "Prof.", "Ing." and the like keep their case, as in the reference app; now only values with `@` are skipped (spec 6, Capitalization). (Found in the Prime Directive inspect against the reference app.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [ ] 2026-11-28 (Mac, Linux, Windows): **Fuller wizard summary.** Per step: found, deleted, merged, repaired and added; for the address book: contacts before, after and modified (spec 1.1, Summary). Now it shows before and now and one line per step. (Found in the Prime Directive inspect against the reference app.)
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [x] 2026-11-28 (Mac, Linux, Windows): **Toolbox, wizard and editor in the main area.** His yes to the Drafter's proposal: the Toolbox, its steps and the wizard open in the main area beside the sidebar, and the editor in the contact's panel, instead of dialogs over a dimmed window; laid out as in `design/toolbox.png`, `toolbox-step.png`, `wizard-start.png`, `wizard-step.png` and `editor.png` (spec 6.1, 6.2). Done in 0.2.50, #28; the small gaps to the mockups are in bugs.md.
+  - [x] Mac (window tests pass; installed in /Applications)
+  - [x] Linux (tests pass; Flatpak installed, self-check passed)
+  - [x] Windows (tests pass; `.exe` on the Desktop, self-check passed)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Classify numbers: fixed line, mobile, business.** Evaluate whether a number's type can be told from the number itself, with a WhatsApp API or whatever existing method there is. Done in #40.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first. Done in #40.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Sets to merge shown as a list, one by one.** When a set of several entries is viewed individually, show its entries as a list: tick or untick the ones to merge, delete irrelevant ones by hand, and merge what is ticked. Done in #35.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Follow the revised GUI design pattern.** Make sure the app follows the revised GUI design pattern (the look rules shared by all his apps).
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** His choice: for every number of every contact, a button opens it in WhatsApp, he sees the answer and records it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (his main countries, with the USA). Done in #40.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **The same check with Telegram.** Is it possible? Done in #41; what the real Telegram link shows was not tried.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Delete a single number.** A button that deletes one number inside a contact card without having to modify the whole card. Done in #39.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Name tidying for business names and positions.** The name tidying logic also for business names and position names (position = job = occupation). Done in #39.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Spaces between joined words.** Some contacts have their business put together with no spaces, LikeThis instead of Like This: add the spaces between words, if possible. Done in #39.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **A new app icon.** Chosen from three drawings ("Icon 3"): two contact cards becoming one. Done in #41.
+  - [x] Mac (drawn in every size)
+  - [x] Linux (drawn in every size)
+  - [x] Windows (drawn in every size)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Delete the whole contact in Check Numbers.** "This stage should allow me to delete the contact outright if I want to." Done in #43.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **Edit the contact in Check Numbers.** "It should also allow me to edit that particular contact further, such as changing a number type from mobile to work, home, etc." Done in #43.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; his choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too. Done in #43.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **How the answers stand in the note.** Two empty lines after what the note had, then "Checked on DD/MM/YYYY", "WhatsApp: number yes, number no, …" and "Telegram: …" ("Or, instead of yes / no you can use ✅ and ❎ if they make more sense": yes / no, as the app's fonts have neither sign and ❎ is green; "let's drop the :" between number and answer). Done in #43.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+- [x] 2026-11-30 (Mac, Linux, Windows): **A label of your own for a number in Check Numbers.** "Add the ability to add a custom label for number type". Done in #44.
+  - [x] Mac (tests pass)
+  - [x] Linux (tests pass)
+  - [x] Windows (tests pass)
+
+- [x] 2026-12-01 (Mac, Linux, Windows): The window tests write each control's place and size beside every picture (`NAME.controls.json`), so the Designer judges spacing from numbers. Pilot, at dunkelherzmann's request ("apply them", persona item 6); tests only, the app is unchanged. In #48.
+  - [x] Mac
+  - [x] Linux
+  - [x] Windows
+- [ ] 2026-12-03 (Mac, Linux, Windows): **Translate the app with a language file: export the English one, translate its entries 1:1, import it back.** His words: "For all apps, add the ability to export the english language file and change 1:1 the text entries to the desired language so that any person or AI agent can translate the app to any other language and then import that language file into the app". Every text the app shows moves into one English language file, one entry per text (a fixed key and its English words); Settings gets Export English Language File… and Import Language File…, and an imported file joins the language list (an entry it leaves out shows in English). The file format, the checks on import and the commands are the ones planned for Herb's Download Manager (its `enhancements.md`, same date), so every app takes the same file.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
+- [x] 2026-12-06 (Mac, Linux, Windows): **The app's words follow matching contacts apps.** The renames approved from the terms table (`docs/terms.md`): State → State/Province, ZIP code → ZIP/Postal code, E-mail → Email, PHONES → PHONE NUMBERS, Other type and Your own label → Custom (Label of your own → Custom label), Merge by Hand → Merge Ticked Contacts, Search and Replace → Find and Replace (its Search for field → Find). Ticking contacts stays. In #63.
+  - [x] Mac
+  - [x] Linux
+  - [x] Windows
+- [x] 2026-12-06 (Mac): **check.sh skips a machine marked down and records the owed check.** dunkelherzmann's rule, relayed by the Commander: when a machine stops answering, reroute and don't hold work for it. A machine marked down (0 in the agent queue's `crew-slots.json`, read by `slot.py down`) isn't run; its line reads "windows: skipped (down), owed", `slot.py owe` adds the commit to the queue's `owed-checks.md`, and the run passes if the machines that ran pass. `scripts/check-down-test.mjs` covers both machines up, Windows down, Windows down with Linux failing, and both down. #65
+  - [x] Mac
+- [x] 2026-12-07: **README in the style of the other apps' pages.** dunkelherzmann: "adopt how they styled their pelican-down / README.md and adapt it to our repos so they show in a similar style". A centred header with the icon, badges, a release button, the window picture in light and dark, a four-part feature table, shortcuts, downloads and builds per system, a Status box and a link back to all of Herb's apps; the facts stay this repo's own. (#69)
