@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Cleans up address books, on macOS, Linux and Windows.</b><br>
-  Finds duplicates, merges and repairs contacts, and moves them between vCard, CSV, Excel, LDIF, jCard and xCard files.<br>
+  Finds duplicates, merges and repairs contacts, and moves them between vCard, CSV, Excel, LDIF, jCard and xCard.<br>
   Every change is shown first as a tick list; nothing is written until you save, and never over the file you opened.
 </p>
 
