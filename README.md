@@ -36,10 +36,10 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/window-dark.png">
-    <img src="docs/readme/window-light.png" alt="Herb's Contacts Optimizer's window: the toolbar with Open, Save, Export, Find Duplicates, Wizard, Toolbox and New Contact; two address books on the left; six contacts in the middle, among them two Bob Stones and two spellings of Chen Wei; and Ana García's card on the right with her numbers, email, address, birthday, groups and note" width="100%">
+    <img src="docs/readme/window-light.png" alt="Herb's Contacts Optimizer's window: the toolbar with Open, Save, Export, Find Duplicates, Wizard, Toolbox and New Contact; two address books on the left; six contacts in the middle, among them two Bob Stones and Chen Wei twice, once in different capitals; and Ana García's card on the right with her numbers, email, address, birthday, groups and note" width="100%">
   </picture>
   <br>
-  <sub>An address book with duplicates to find: two Bob Stones and two spellings of Chen Wei.</sub>
+  <sub>An address book with duplicates to find: two Bob Stones, and Chen Wei twice in different capitals.</sub>
 </p>
 
 <p align="center">
@@ -111,7 +111,8 @@ How each part works is in [SPECIFICATION.md](SPECIFICATION.md).
 | ⌘S | Save |
 | ⇧⌘E | Export |
 | ⌘N | New contact |
-| ⌘F, ⇧⌘F | Find, show or hide the filters |
+| ⌘F | Find |
+| ⇧⌘F | Show or hide the filters |
 | ⌘D | Find duplicates |
 | ⌘A | Select all |
 | ⌘Z, ⇧⌘Z | Undo, Redo (Ctrl+Y also redoes) |
@@ -155,7 +156,7 @@ Or try to open the app once, then go to System Settings ▸ Privacy & Security a
 
 A Flatpak for x86_64. Download `Herbs-Contacts-Optimizer-<version>-Linux.flatpak`, then run:
 
-```sh
+```text
 flatpak install --user Herbs-Contacts-Optimizer-<version>-Linux.flatpak
 flatpak run org.herbscontactsoptimizer.app
 ```
@@ -176,9 +177,9 @@ You need Rust (rustup), and nothing else on the Mac. Each system's version is bu
 |---|---|---|
 | macOS | `macos/scripts/build.sh` | `dist/Herb's Contacts Optimizer.app` |
 | Linux | `linux/scripts/build.sh --install` | Flatpak `org.herbscontactsoptimizer.app` |
-| Windows | `powershell -File windows\scripts\build.ps1` | `dist\HerbsContactsOptimizer.exe`, one portable file |
+| Windows | `powershell -File windows\scripts\build.ps1` | `dist\HerbsContactsOptimizer.exe` |
 
-An app built on your own Mac isn't quarantined, so it opens without a warning. `cargo test --workspace` runs the
+On Windows the build is one portable file. An app built on your own Mac isn't quarantined, so it opens without a warning. `cargo test --workspace` runs the
 tests; the window tests draw the window off screen, so they open nothing. The code is a Cargo workspace: `core/`
 holds the contact model, the formats and the clean-up rules, `app/` the window.
 
