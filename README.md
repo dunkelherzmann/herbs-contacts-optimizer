@@ -116,7 +116,7 @@ How each part works is in [SPECIFICATION.md](SPECIFICATION.md).
 | ⌘D | Find duplicates |
 | ⌘A | Select all |
 | ⌘Z, ⇧⌘Z | Undo, Redo (Ctrl+Y also redoes) |
-| ⌫ | Delete the contact, after asking |
+| ⌫ (Del on Linux and Windows) | Delete the contact, after asking |
 | ⌃⌘T | Keep on Top (Ctrl+Alt+T on Windows, Ctrl+Shift+T on Linux) |
 | ⌘Q | Quit, after asking if something is unsaved |
 
@@ -199,7 +199,7 @@ what's done is tracked in the open: [bugs.md](bugs.md) and [enhancements.md](enh
 
 ## Privacy
 
-The app makes no network connection. It reads only the files you open, writes only the copies you save, and
+The app connects to no account and has no network code. It reads only the files you open, writes only the copies you save, and
 keeps its settings and backups in its own folder on your computer. Logging is off unless you switch it on.
 
 ---
