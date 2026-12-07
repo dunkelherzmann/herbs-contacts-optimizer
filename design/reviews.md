@@ -41,3 +41,4 @@ One line per Designer verdict and per approval by Herbert, newest last, written 
 - 2026-11-30 · same, with Edit, Delete Contact, the label menu and the notes · Designer FAIL, 1 medium · round 2 · @ 0ac0f2b · label menu looked disabled; fixed, with its lows
 - 2026-11-30 · same, last round · Designer PASS, 0 high, 0 medium · round 3 · @ 4bb97d9 · 55 of 483 pictures opened; only Esc's handling changed after
 - 2026-11-30 · own labels in Check Numbers' label menu (.build/pics-*; three systems off screen) · Designer FAIL round 1 @ 7cd5839 and round 2 @ 60cf1a1 (Use without a button's look) · PASS, 0 high, 0 medium · round 3 · @ c998761 · 24 pictures; Use's fill on Linux dark made a step lighter after
+- 2026-12-07 · README (README.md, docs/readme/window-{light,dark}.png) · Designer PASS, 0 high · round 1 · @ 24a1fd6 · judged 17bdce7; 4 lows fixed in 24a1fd6
