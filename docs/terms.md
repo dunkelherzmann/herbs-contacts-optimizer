@@ -1,13 +1,13 @@
 # Terms
 
-His rule (`owner-preferences`, product.md, 2026-12-06): every label, setting, message and help term uses the name
+My rule (`owner-preferences`, product.md, 2026-12-06): every label, setting, message and help term uses the name
 the apps that do the same job use, or the industry standard where they differ. No coined words. This table checks the
 words the window shows (`app/src/ui.rs`, `toolbox.rs`, `editor.rs`, `bulk.rs`, `history.rs`, `numbers.rs`) against
 those apps. The app is English only.
 
-"Keep" means the word already matches, or no source has a better one. "Change" was approved by the Commander in
-dunkelherzmann's name on 2026-12-06 and is in the app. His own
-names stay: Main Menu, Keep on Top, and the words of his requests in `enhancements.md` (Wizard, Toolbox, tick boxes,
+"Keep" means the word already matches, or no source has a better one. "Change" was approved by the Commander on
+my behalf on 2026-12-06 and is in the app. My own
+names stay: Main Menu, Keep on Top, and the words of my requests in `enhancements.md` (Wizard, Toolbox, tick boxes,
 Select All and Deselect All, flatten and split).
 
 ## Sources (all read 2026-12-06)
@@ -33,9 +33,9 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 
 | Our word | Where | What the apps say | Verdict |
 |---|---|---|---|
-| tick, untick, ticked ("3 ticked", "Tick all", "the ticked contacts") | list, Toolbox, Wizard, hover text | MSG: use select and clear with checkboxes, not check and uncheck; GC "check the box", then "selected"; HIG "Select All"; CD tick and check both; no platform source says tick | keep (approved): dunkelherzmann's own request (2026-11-11) says "Tick boxes … tick/untick all", and the app already uses "selected" for the one contact shown on the right |
+| tick, untick, ticked ("3 ticked", "Tick all", "the ticked contacts") | list, Toolbox, Wizard, hover text | MSG: use select and clear with checkboxes, not check and uncheck; GC "check the box", then "selected"; HIG "Select All"; CD tick and check both; no platform source says tick | keep (approved): my own request (2026-11-11) says "Tick boxes … tick/untick all", and the app already uses "selected" for the one contact shown on the right |
 | Edit Ticked…, Edit Ticked Contacts… | list, Edit menu | AP "Merge Selected Cards", "Link Selected Cards" | keep (tick stays) |
-| Select All, Deselect All | Edit menu, lists | HIG Select All, no Deselect All; MSG names select and deselect as wrong for checkboxes | keep: a mismatch, but his request of 2026-11-13 names both |
+| Select All, Deselect All | Edit menu, lists | HIG Select All, no Deselect All; MSG names select and deselect as wrong for checkboxes | keep: a mismatch, but my request of 2026-11-13 names both |
 | (read-only) | sidebar, Copy To and Move To | AP "read-only accounts" | keep |
 
 ## Menus and toolbar
@@ -55,7 +55,7 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 | Sort By, Name (by last name) | View menu, list column | AP Sort By, first or last name; TB Sort by name | keep |
 | Appearance: As the System, Light, Dark | View menu | not found in the sources read | keep |
 | Find Duplicates | toolbar, Tools menu | AP Look for Duplicates; GC Merge & fix; CD Scan | keep (the shared word is Duplicates; Look for Duplicates is Apple's alternative) |
-| Optimization Wizard…, Wizard, Toolbox… | Tools menu, toolbar | no source; the reference app's words and his request's | keep (his names) |
+| Optimization Wizard…, Wizard, Toolbox… | Tools menu, toolbar | no source; the reference app's words and my request's | keep (my terms) |
 
 ## The contact
 
@@ -79,7 +79,7 @@ TB, GN, MS Email) were checked again at their sources in a second, separate run.
 | + Add … | editor | AP Add; TB Add prefix and the like | keep |
 | home fax, work fax | number labels | TB Fax, with Home and Work | keep |
 | Save Contact | editor | AP Done | keep (only Apple read) |
-| Flatten, Split | editor | no source | keep (his words) |
+| Flatten, Split | editor | no source | keep (my words) |
 
 ## The Toolbox and the Wizard
 
@@ -109,4 +109,4 @@ Names, Tidy Names, Tidy Business and Job Names, Simplify Numbers, Next Found, Nu
 5. Other type, Your own label → Custom; Label of your own → Custom label (editor, Check Numbers).
 6. Merge by Hand → Merge Ticked Contacts (Toolbox).
 7. Search and Replace → Find and Replace; Search for → Find (Toolbox).
-8. tick stays (not renamed to select): dunkelherzmann asked for tick boxes in his own words.
+8. tick stays (not renamed to select): I asked for tick boxes in my own words.

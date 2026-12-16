@@ -2,11 +2,11 @@
 
 Rough arrangement only: no final spacing, colours or icons. Numbers point to the rows of `references.md`.
 The same layout on macOS, Linux and Windows; only the title bar and its window buttons are each system's own.
-Title bar: A, chosen by dunkelherzmann 2026-11-30; every picture but `titlebar-b-*` shows A, as built.
+Title bar: A, chosen on 2026-11-30; every picture but `titlebar-b-*` shows A, as built.
 
-## Main window (`main-light.svg`, `main-dark.svg`, `main-small.svg`, `main-menu.svg`, `main-menu-small.svg`): approved by dunkelherzmann 2026-11-30
+## Main window (`main-light.svg`, `main-dark.svg`, `main-small.svg`, `main-menu.svg`, `main-menu-small.svg`): approved 2026-11-30
 
-Approved and built before, unchanged here: the toolbar and its order (his sketch, #37), Keep on Top and ☰ (#37), the numbers' types, answers,
+Approved and built before, unchanged here: the toolbar and its order (my sketch, #37), Keep on Top and ☰ (#37), the numbers' types, answers,
 "−" and Put Back in the panel (#39, #40), "Open a file…" (#36), Quit (#36). Everything else below: approved 2026-11-30.
 
 1. Title bar (1): A or B, below.
@@ -75,27 +75,27 @@ can't. Put Back of a number is the same step as Undo of its deletion: neither do
 
 **Accounts:** nowhere: no menu, dialog, link or word.
 
-## Title bar, A or B (`titlebar-compare.svg`; whole windows: `titlebar-a-*.svg`, `titlebar-b-*.svg`): A, chosen by dunkelherzmann 2026-11-30
+## Title bar, A or B (`titlebar-compare.svg`; whole windows: `titlebar-a-*.svg`, `titlebar-b-*.svg`): A, chosen on 2026-11-30
 
-- **A**: the system's own title bar with the app's name, the toolbar under it. As built, and as in his sketch of 2026-11-30.
+- **A**: the system's own title bar with the app's name, the toolbar under it. As built, and as in my sketch of 2026-11-30.
 - **B**: the toolbar inside the title bar, one row, each system's window buttons on their own side: the shared rule of 2026-11-27
   (`product.md`). On Linux and Windows ☰ is the toolbar's last button, just left of the window buttons. **The project's note of 2026-11-11 says the
   opposite: "don't run the toolbar up into the Mac's title bar again"**, because the toolbar had to be the same on all three, with ☰ first at the left.
   - Mac: the real window buttons stay; the toolbar starts after them and the row's empty part moves the window.
   - Linux: the app draws its own frame, window buttons, shadow and resize edges, and they don't follow every desktop's theme.
   - Windows: the app draws its own frame and buttons; the snap menu over Maximize has to be built by hand.
-  - Linux and Windows: ☰ ends beside the window buttons, against his rule that it doesn't stand beside them.
+  - Linux and Windows: ☰ ends beside the window buttons, against my rule that it doesn't stand beside them.
   - The buttons stand in different places on each system, moved over by its window buttons.
   - All: the name is gone from the window, and the smallest window grows from 860 to about 1000 wide, which hurts Check Numbers beside WhatsApp.
 
 Not tried on the machines: B's costs are from how such windows are made, not from a build.
 
-## App icon (`icons.svg`; each `icon-N.svg`, `icon-N-32.svg`, `icon-N-16.svg`): 3, chosen by dunkelherzmann 2026-11-30
+## App icon (`icons.svg`; each `icon-N.svg`, `icon-N-32.svg`, `icon-N-16.svg`): 3, chosen on 2026-11-30
 
 1 Address book (white book, person on it, amber brown, the colour of today's icon); 2 Checked contact (person and tick, teal); 3 Two cards into one
 (amber on a dark tile). One flat glyph on one tile, nothing cut by the edge; 32 and 16 px are drawings of their own, on whole pixels (66-68).
 
-## Work views in the main area (16), approved by dunkelherzmann 2026-11-28
+## Work views in the main area (16), approved 2026-11-28
 
 Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and ☰.
 
@@ -103,7 +103,7 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   "›" (34); Close at the right. A row opens its step.
 - **Toolbox step** (`toolbox-step.svg`): "‹ Toolbox", title, one line; tick-list header (17); lines (18);
   preview (19); footer with Close and the step's button (20).
-- **Merge Contacts, one at a time** (asked by dunkelherzmann 2026-11-30): "N SIMILAR CONTACTS", the count ticked and
+- **Merge Contacts, one at a time** (requested 2026-11-30): "N SIMILAR CONTACTS", the count ticked and
   Preview; a row per entry: tick box and name, one value, Into, Edit, Delete; Previous, Next Found · Leave, Select.
 - **Wizard start** (`wizard-start.svg`): the empty progress strip; title and line; "11 of 11 ticked", Select All,
   Deselect All (17); the 11 steps ticked, each with its line (35); Cancel and Start at the right.
@@ -119,7 +119,7 @@ Sidebar, toolbar and status line stay; the toolbar rests except Keep on Top and 
   Each organization (31) holds company, department and title on its row; its own address opens under the row.
   Addresses, Websites, Dates (birthday, anniversary), Groups and Note follow the same pattern as the groups drawn.
 
-## Number Types (asked and approved by dunkelherzmann 2026-11-30, its Telegram parts too)
+## Number Types (requested and approved 2026-11-30, its Telegram parts too)
 
 Work view, read-only (`number-types.svg`, `number-types-telegram.svg`, `number-types-business.svg`, `number-types-empty.svg`), opened from the
 Toolbox's OVERVIEW group (43). No wizard step; this view sends nothing anywhere. The toolbar and sidebar rest, as in every step.
@@ -197,7 +197,7 @@ A Telegram answer stands on a second small line under the first ("on Telegram", 
 taller. Its No adds the hover line "the person may only hide from being found by number".
 In a narrow pane the type gives way first, then the answer, before the number does. The contact list and the editor show no types.
 
-Each number's row ends with a small "−" (63, asked by dunkelherzmann, being built): it deletes that number at once, and a line under PHONES says
+Each number's row ends with a small "−" (63, my request, being built): it deletes that number at once, and a line under PHONES says
 "Deleted 2663 6768" with Put Back. The type and the answer stand before it.
 
 **Filter bar** (`number-types-filter.svg`, 42): Filter by "Number type", Match Has or Lacks, Value one of the seven.
@@ -211,7 +211,7 @@ The first dropdown is wide enough for "Number type", in every row.
 **☰ and commands:** no new menu item (the Toolbox's tools have none of their own) and no command-line command.
 **Same on every system:** no words or keys differ.
 
-## Check Numbers (Check on WhatsApp approved by dunkelherzmann 2026-11-30, with Telegram too)
+## Check Numbers (Check on WhatsApp approved 2026-11-30, with Telegram too)
 
 The approved and built view, renamed to fit both services, with Telegram added ("add telegram check"). What Telegram changes: the name, the second
 service in every row (59), its keys (58), progress (51), the line about its No (52), and Next (64). The rest is as approved.
@@ -235,7 +235,7 @@ Parts, in order:
    where the saved label already says it, as in the details pane. A small second line says "opens +506 8300 0135" when the code comes from
    the country above, or "also in Ana Lizano" when others have it too. The current row is marked.
 6. The keys, in one quiet line (58).
-   At the right end of the contact's line (53): Edit, then Delete Contact (red; "Delete" in a low window), asked by dunkelherzmann 2026-11-30: Edit opens the editor and comes back; Delete asks first; Undo takes both back. A number's label is a small menu, with a field at its foot for a label of your own (asked by dunkelherzmann 2026-11-30).
+   At the right end of the contact's line (53): Edit, then Delete Contact (red; "Delete" in a low window), requested 2026-11-30: Edit opens the editor and comes back; Delete asks first; Undo takes both back. A number's label is a small menu, with a field at its foot for a label of your own (requested 2026-11-30).
    As built, in a low window the contact's counts shorten to "5 numbers", and Number Types has one explaining line, Telegram's own when Telegram is chosen. In Merge Contacts' low window
    Preview takes the place of the set's rows. The quit question over Edit Ticked Contacts stands low, so the form's title and values stay in sight.
 7. Footer: Undo (60) and "Next:" WhatsApp, Telegram or Both (64) at the left; Close, ‹ Previous, Next Unchecked › (61) at the right, all grey: Return opens a number, so none is the main
@@ -266,7 +266,7 @@ arrows itself. "−" has no key of its own, so it can't be hit by mistake. Keep 
 WhatsApp Web. No message is written or sent. The app makes no request and reads nothing back; the browser and WhatsApp do see the
 number, as with any link. Opening records nothing: only Yes or No does. An extension is left out. If no browser opens, the status line says so.
 
-**Open in Telegram** opens `https://t.me/+` and the full number, digits only, in the browser, which hands it to Telegram. The same holds: his press,
+**Open in Telegram** opens `https://t.me/+` and the full number, digits only, in the browser, which hands it to Telegram. I open each link myself. As with WhatsApp,
 no message, no request by the app, nothing read back, opening records nothing. Telegram's own words: such a link "will only work if your privacy
 settings let others find you by your phone number". To try when building: what it shows for a number that isn't found.
 
@@ -283,8 +283,8 @@ and neither the wizard nor any tool uses the answers to tick or delete anything.
 question, and a line under the rows, which doesn't scroll with them, says "Deleted +506 2200 0131" with Put Back, which restores its row and label where they were.
 One line only, showing the latest deletion of this contact. A second deletion takes the line over; putting that one back shows the first again: last
 in, first out, the same list as in the details pane, and like there as long as nothing else changed in the contact (answers don't count). Never
-automatic, one number at a time, and the number's answer stays. The address book becomes unsaved; the file changes only when he saves. If it was the
-contact's last number, the contact and the line stay in sight until he moves on. "−" is greyed in a read-only address book; recording works there.
+automatic, one number at a time, and the number's answer stays. The address book becomes unsaved; the file changes only when I save. If it was the
+contact's last number, the contact and the line stay in sight until I move on. "−" is greyed in a read-only address book; recording works there.
 
 **Hover texts:** Open: "Open +506 8300 0135 in WhatsApp (O)", "… in Telegram (⇧O)". Telegram's Yes: "Telegram has this number (⇧Y): in use, not
 whose"; its No: "Telegram doesn't show this number (⇧N): the person may only hide from being found by number". Next: "What Next Unchecked looks for". Yes: "WhatsApp has this number (Y): in use, not whose". No: "WhatsApp doesn't have this
@@ -294,7 +294,7 @@ last thing done here (⌘Z): +506 8300 0132, Yes". Can't be opened: "Not valid, 
 
 **Where the answers are kept:** in the app's own folder (spec 7), in a file of their own, `number-answers.json`, saved at each press. Keyed
 by the full number (+50683000135), not by contact or address book: the same number has the same answer in every contact and file, and
-merging, renaming or moving contacts loses nothing. Each holds the service, the answer and its date. Since dunkelherzmann asked
+merging, renaming or moving contacts loses nothing. Each holds the service, the answer and its date. Since I asked
 (2026-11-30), the answers also stand in the contact's Note, in one block after two empty lines ("Checked on DD/MM/YYYY", "WhatsApp: number yes, number no", "Telegram: …"), so recording does mark the address book unsaved. They stay when a
 number or contact is deleted.
 

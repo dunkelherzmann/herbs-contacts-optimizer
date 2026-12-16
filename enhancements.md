@@ -155,7 +155,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Windows
 - [ ] 2026-11-28 (Windows): **Windows: SmartScreen on another PC.** The `.exe` is not signed, so SmartScreen may warn on another PC; see the platform-rules entry for the install script. (From `windows/pending.md`.)
   - [ ] Windows
-- [x] 2026-11-28 (Mac, Linux, Windows): **One set of trackers for every platform.** His request: SPECIFICATION.md as the spec, no pending.md; open port items moved into the trackers. In #23.
+- [x] 2026-11-28 (Mac, Linux, Windows): **One set of trackers for every platform.** My request: SPECIFICATION.md as the spec, no pending.md; open port items moved into the trackers. In #23.
   - [x] Mac
   - [x] Linux
   - [x] Windows
@@ -179,7 +179,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [x] 2026-11-28 (Mac, Linux, Windows): **Toolbox, wizard and editor in the main area.** His yes to the Drafter's proposal: the Toolbox, its steps and the wizard open in the main area beside the sidebar, and the editor in the contact's panel, instead of dialogs over a dimmed window; laid out as in `design/toolbox.png`, `toolbox-step.png`, `wizard-start.png`, `wizard-step.png` and `editor.png` (spec 6.1, 6.2). Done in 0.2.50, #28; the small gaps to the mockups are in bugs.md.
+- [x] 2026-11-28 (Mac, Linux, Windows): **Toolbox, wizard and editor in the main area.** I accepted the Drafter's proposal: the Toolbox, its steps and the wizard open in the main area beside the sidebar, and the editor in the contact's panel, instead of dialogs over a dimmed window; laid out as in `design/toolbox.png`, `toolbox-step.png`, `wizard-start.png`, `wizard-step.png` and `editor.png` (spec 6.1, 6.2). Done in 0.2.50, #28; the small gaps to the mockups are in bugs.md.
   - [x] Mac (window tests pass; installed in /Applications)
   - [x] Linux (tests pass; Flatpak installed, self-check passed)
   - [x] Windows (tests pass; `.exe` on the Desktop, self-check passed)
@@ -187,7 +187,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. His ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in his browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first. Done in #40.
+- [x] 2026-11-30 (Mac, Linux, Windows): **Which numbers have WhatsApp.** Determine which numbers have an active WhatsApp account and which don't, and show them by type: mobile, fixed line, business. My ideas (2026-11-30): ask wa.me with a plain request; check in the WhatsApp Web session open in my browser, asking to sign in when there is none; or a small browser of the app's own just for WhatsApp Web. Feasibility first. Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
@@ -195,11 +195,11 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [ ] 2026-11-30 (Mac, Linux, Windows): **Follow the revised GUI design pattern.** Make sure the app follows the revised GUI design pattern (the look rules shared by all his apps).
+- [ ] 2026-11-30 (Mac, Linux, Windows): **Follow the revised GUI design pattern.** Make sure the app follows the revised GUI design pattern (the look rules shared by all my apps).
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** His choice: for every number of every contact, a button opens it in WhatsApp, he sees the answer and records it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (his main countries, with the USA). Done in #40.
+- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** My choice: for every number of every contact, a button opens it in WhatsApp, I see the answer and record it. The idea: some numbers may not be valid any more, and in Costa Rica and Spain WhatsApp is so universal that it is a very good way to check (my main countries, with the USA). Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
@@ -231,7 +231,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
-- [x] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; his choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too. Done in #43.
+- [x] 2026-11-30 (Mac, Linux, Windows): **The answers in each contact's note.** "add to each contact card notes if they have/don't have whatsapp and/or telegram"; my choice: written in the contact's own Note, updated and removed with the answer, those recorded before added too. Done in #43.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
@@ -244,11 +244,11 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
 
-- [x] 2026-12-01 (Mac, Linux, Windows): The window tests write each control's place and size beside every picture (`NAME.controls.json`), so the Designer judges spacing from numbers. Pilot, at dunkelherzmann's request ("apply them", persona item 6); tests only, the app is unchanged. In #48.
+- [x] 2026-12-01 (Mac, Linux, Windows): The window tests write each control's place and size beside every picture (`NAME.controls.json`), so the Designer judges spacing from numbers. Pilot, at my request ("apply them", persona item 6); tests only, the app is unchanged. In #48.
   - [x] Mac
   - [x] Linux
   - [x] Windows
-- [ ] 2026-12-03 (Mac, Linux, Windows): **Translate the app with a language file: export the English one, translate its entries 1:1, import it back.** His words: "For all apps, add the ability to export the english language file and change 1:1 the text entries to the desired language so that any person or AI agent can translate the app to any other language and then import that language file into the app". Every text the app shows moves into one English language file, one entry per text (a fixed key and its English words); Settings gets Export English Language File… and Import Language File…, and an imported file joins the language list (an entry it leaves out shows in English). The file format, the checks on import and the commands are the ones planned for Herb's Download Manager (its `enhancements.md`, same date), so every app takes the same file.
+- [ ] 2026-12-03 (Mac, Linux, Windows): **Translate the app with a language file: export the English one, translate its entries 1:1, import it back.** My words: "For all apps, add the ability to export the english language file and change 1:1 the text entries to the desired language so that any person or AI agent can translate the app to any other language and then import that language file into the app". Every text the app shows moves into one English language file, one entry per text (a fixed key and its English words); Settings gets Export English Language File… and Import Language File…, and an imported file joins the language list (an entry it leaves out shows in English). The file format, the checks on import and the commands are the ones planned for Herb's Download Manager (its `enhancements.md`, same date), so every app takes the same file.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
@@ -256,6 +256,8 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [x] Mac
   - [x] Linux
   - [x] Windows
-- [x] 2026-12-06 (Mac): **check.sh skips a machine marked down and records the owed check.** dunkelherzmann's rule, relayed by the Commander: when a machine stops answering, reroute and don't hold work for it. A machine marked down (0 in the agent queue's `crew-slots.json`, read by `slot.py down`) isn't run; its line reads "windows: skipped (down), owed", `slot.py owe` adds the commit to the queue's `owed-checks.md`, and the run passes if the machines that ran pass. `scripts/check-down-test.mjs` covers both machines up, Windows down, Windows down with Linux failing, and both down. #65
+- [x] 2026-12-06 (Mac): **check.sh skips a machine marked down and records the owed check.** My rule, relayed by the Commander: when a machine stops answering, reroute and don't hold work for it. A machine marked down (0 in the agent queue's `crew-slots.json`, read by `slot.py down`) isn't run; its line reads "windows: skipped (down), owed", `slot.py owe` adds the commit to the queue's `owed-checks.md`, and the run passes if the machines that ran pass. `scripts/check-down-test.mjs` covers both machines up, Windows down, Windows down with Linux failing, and both down. #65
   - [x] Mac
-- [x] 2026-12-07: **README in the style of the other apps' pages.** dunkelherzmann: "adopt how they styled their pelican-down / README.md and adapt it to our repos so they show in a similar style". A centred header with the icon, badges, a release button, the window picture in light and dark, a four-part feature table, shortcuts, downloads and builds per system, a Status box and a link back to all of Herb's apps; the facts stay this repo's own. (#69)
+- [x] 2026-12-07: **README in the style of the other apps' pages.** My request was "adopt how they styled their pelican-down / README.md and adapt it to our repos so they show in a similar style". A centred header with the icon, badges, a release button, the window picture in light and dark, a four-part feature table, shortcuts, downloads and builds per system, a Status box and a link back to all of Herb's apps; the facts stay this repo's own. (#69)
+
+- [x] 2026-12-17 **Write in my voice.** Use first person for my decisions in the trackers, documentation and comments. Use `dunkelherzmann` where I need to identify myself.

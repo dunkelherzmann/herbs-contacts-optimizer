@@ -35,7 +35,7 @@ fn main() {
         // The curved apostrophe: winresource writes the straight one with a backslash before it.
         resource.set("ProductName", "Herb\u{2019}s Contacts Optimizer");
         resource.set("FileDescription", "Herb\u{2019}s Contacts Optimizer");
-        resource.set("LegalCopyright", "my old name");
+        resource.set("LegalCopyright", "dunkelherzmann");
         // The app's version, not the Rust package's, in the file's properties (File Explorer, installed apps).
         resource.set("ProductVersion", &version);
         resource.set("FileVersion", &version);

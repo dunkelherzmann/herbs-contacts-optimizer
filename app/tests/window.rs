@@ -1356,7 +1356,7 @@ fn both_merge_steps_preview_the_merged_contact() {
 }
 
 /// The Toolbox, its steps, the wizard and the editor open in the window itself, beside the address
-/// books, not as dialogs over a dimmed window (dunkelherzmann's yes of 2026-11-28; `design/toolbox.png`,
+/// books, not as dialogs over a dimmed window (approved 2026-11-28; `design/toolbox.png`,
 /// `toolbox-step.png`, `wizard-start.png`, `wizard-step.png`, `editor.png`).
 #[test]
 fn work_views_open_in_the_window_beside_the_address_books() {

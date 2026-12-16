@@ -7,16 +7,16 @@ colours, placeholder icons. Each SVG has a PNG beside it. Orange numbers point t
 The `-small` pictures are 860 x 468 (the title bar on top of 440).
 
 Settled, all approved 2026-11-30: the main window, title bar A, icon 3, Check Numbers with Telegram; Search and
-Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (his sketch,
+Filter at the left of the toolbar, the buttons at the right, Keep on Top and ☰ at its right end (my sketch,
 2026-11-30); Copy To / Move To in both the ticked-contacts bar and ☰ Edit; the wizard's final preview before the
 summary.
 
-**Approved by dunkelherzmann (2026-11-28):** the Toolbox, its steps, the wizard and the editor open in the main area beside
+**Approved (2026-11-28):** the Toolbox, its steps, the wizard and the editor open in the main area beside
 the sidebar instead of as dialogs over a dimmed window (`toolbox`, `toolbox-step`, `wizard-*`, `editor`).
 
 | Mockup | What it borrows, and from where | What differs from the window today |
 |---|---|---|
-| `main-light.png`, `main-dark.png` | pictures in list rows (GNOME Contacts); the ticked-contacts bar (GNOME's selection bar, Outlook's Move); picture header in details (Thunderbird, macOS Contacts); duplicate count (macOS Contacts, ContactsMate, reference app) | toolbar order of his sketch, Keep on Top and ☰ at the right end; "Find Duplicates (3)"; pictures or initials in rows and details; Copy To / Move To / Edit Ticked / Delete bar; Email column ends in "…" instead of being cut; no "Add an account…" |
+| `main-light.png`, `main-dark.png` | pictures in list rows (GNOME Contacts); the ticked-contacts bar (GNOME's selection bar, Outlook's Move); picture header in details (Thunderbird, macOS Contacts); duplicate count (macOS Contacts, ContactsMate, reference app) | toolbar order of my sketch, Keep on Top and ☰ at the right end; "Find Duplicates (3)"; pictures or initials in rows and details; Copy To / Move To / Edit Ticked / Delete bar; Email column ends in "…" instead of being cut; no "Add an account…" |
 | `empty.png` | Thunderbird's empty-book placeholder | no "Add an account…"; the line names more formats |
 | `filters.png` | Thunderbird keeps search above the list; the filter rows are the app's own (spec 3.2) | "Remove" becomes "−"; Done at the bar's right end; "No contact selected" in the details pane (the one match, Dana Müller, has no email address) |
 | `copy-to.png` | reference app's copy targets, Outlook's Move | new (queued request); one even veil over the whole window, details pane included, lighter than today's dim |
