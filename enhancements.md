@@ -199,7 +199,7 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
-- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** I can open any contact’s number in WhatsApp and record the result. Some numbers may be out of date. WhatsApp is common enough in Costa Rica and Spain to make this a useful check. Those are two of the three countries I work with most, along with the USA. Done in #40.
+- [x] 2026-11-30 (Mac, Linux, Windows): **WhatsApp check: you press, the app records.** I can open any contact's number in WhatsApp and record the result. Some numbers may be out of date. WhatsApp is common enough in Costa Rica and Spain to make this a useful check. Those are two of the three countries I work with most, along with the USA. Done in #40.
   - [x] Mac (tests pass)
   - [x] Linux (tests pass)
   - [x] Windows (tests pass)
