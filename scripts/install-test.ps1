@@ -23,6 +23,17 @@ try {
     $hash = (Get-FileHash "$root\download\v1.2.3\$asset").Hash
     Set-Content "$root\latest\download\SHA256SUMS.txt" "$hash  $asset"
     Copy-Item "$root\latest\download\SHA256SUMS.txt" "$root\download\v1.2.3"
+    & {
+        function Get-Process {
+            $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+            [pscustomobject]@{ Path = $target; SessionId = $session }
+            [pscustomobject]@{ Path = $target; SessionId = $session + 1 }
+        }
+        try { Invoke-Expression $source; throw 'Ignored another session' }
+        catch { if ($_ -notlike '*another session*open*') { throw } }
+        if ((Get-Content $target) -ne 'old') { throw 'Another session lost its copy' }
+        'Stopped before closing either session'
+    }
     Invoke-Expression $source
     if ((Get-Content $target) -ne 'new') { throw 'Upgrade failed' }
     & ([scriptblock]::Create($source)) -Version 1.2.3

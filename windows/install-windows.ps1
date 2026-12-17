@@ -53,6 +53,10 @@ function Install-HerbsContactsOptimizer {
         } finally { $archive.Dispose() }
         Unblock-File -LiteralPath $new
         $running = @(Get-Process -Name HerbsContactsOptimizer -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $target })
+        $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
+        if ($running | Where-Object { $_.SessionId -ne $session }) {
+            throw 'Another session has Contacts Optimizer open. Try again after it closes.'
+        }
         foreach ($app in $running) {
             Write-Host 'Closing Contacts Optimizer. Save any changes when prompted.'
             if (!$app.CloseMainWindow() -or !$app.WaitForExit(120000)) { throw 'Close the app and try again.' }
