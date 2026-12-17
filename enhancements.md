@@ -266,3 +266,4 @@ Requests in the order received. `- [x]` once shipped, with the version.
   - [ ] Mac
   - [ ] Linux
   - [ ] Windows
+- [x] 2026-12-17: **Retire the old releases carrying my name; publish the latest version under the new naming convention.** 0.2.227 ships the Mac, Linux and Windows files built from one commit, with `dunkelherzmann` in About, the Mac's Info.plist and the Windows file properties; 0.2.5 is deleted and listed in `docs/releases-retired.md`.

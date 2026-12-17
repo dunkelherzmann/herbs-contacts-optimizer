@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest"><img alt="Get the latest release" src="https://img.shields.io/badge/Get%20the%20latest%20release-1f6feb?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
   <br>
-  <sub>Release 0.2.5 is older than the app pictured below; build from source for the newest.</sub>
+  <sub>For macOS, Linux and Windows.</sub>
 </p>
 
 <p align="center">
@@ -138,7 +138,8 @@ unchanged. The formats still to come are listed in [SPECIFICATION.md](SPECIFICAT
 
 Prebuilt files for all three systems are on the [Releases](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest) page, with `SHA256SUMS.txt` to
 check them. They aren't signed by Apple or Microsoft, so each system asks once before opening them, as described
-below. Or [build it yourself](#build-from-source).
+below. Or [build it yourself](#build-from-source). Releases before 0.2.227 were retired
+([docs/releases-retired.md](docs/releases-retired.md)).
 
 ### macOS
 
