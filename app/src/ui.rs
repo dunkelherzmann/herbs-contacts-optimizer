@@ -525,7 +525,8 @@ impl AppState {
                     std::fs::remove_file(old)?;
                 }
             }
-            let fresh = path.with_extension("saving");
+            // A hidden name of its own: "with_extension" would write over a file of the user's named "<stem>.saving".
+            let fresh = path.with_file_name(format!(".{copy_name}.saving"));
             std::fs::write(&fresh, text)?;
             std::fs::rename(&fresh, &path)
         })();

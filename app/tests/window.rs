@@ -531,6 +531,9 @@ fn saving_writes_an_optimized_copy_and_restore_brings_it_back() {
     harness.run();
     assert!(harness.state().as_ref().unwrap().books[0].changed);
 
+    // A file of the user's that happens to share the copy's stem with ".saving" is never written over.
+    let theirs = dir.join("People - optimized.saving");
+    std::fs::write(&theirs, "mine").unwrap();
     // Save writes a copy beside the file and leaves the file itself alone.
     harness.state_mut().as_mut().unwrap().save();
     harness.run();
@@ -554,8 +557,9 @@ fn saving_writes_an_optimized_copy_and_restore_brings_it_back() {
     let backups: Vec<_> = std::fs::read_dir(dir.join("data/backups")).unwrap().flatten().collect();
     assert_eq!(backups.len(), 1);
     assert_eq!(std::fs::read_to_string(backups[0].path()).unwrap(), saved);
-    assert!(!dir.join("People - optimized.saving").exists());
-    assert_eq!(std::fs::read_dir(&*dir).unwrap().flatten().filter(|e| e.path().is_file()).count(), 2, "the file and its copy");
+    assert_eq!(std::fs::read_to_string(&theirs).unwrap(), "mine");
+    assert!(!dir.join(".People - optimized.vcf.saving").exists());
+    assert_eq!(std::fs::read_dir(&*dir).unwrap().flatten().filter(|e| e.path().is_file()).count(), 3, "the file, its copy and theirs");
 
     harness.state_mut().as_mut().unwrap().restore_backup();
     harness.run();
