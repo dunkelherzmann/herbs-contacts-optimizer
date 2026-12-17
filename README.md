@@ -47,6 +47,7 @@
   <a href="#features">Features</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
   <a href="#formats">Formats</a> ·
+  <a href="#install">Install</a> ·
   <a href="#downloads">Downloads</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="#status">Status</a>
@@ -133,6 +134,38 @@ How each part works is in [SPECIFICATION.md](SPECIFICATION.md).
 
 The format is recognised from the content, not the extension. Unknown vCard properties are kept and written back
 unchanged. The formats still to come are listed in [SPECIFICATION.md](SPECIFICATION.md#4-formats).
+
+## Install
+
+**Windows · PowerShell**
+
+```powershell
+irm https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest/download/install-windows.ps1 | iex
+```
+
+**macOS · Terminal**
+
+```sh
+curl -fsSL https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest/download/install-macos.sh | sh
+```
+
+**Linux · Terminal**
+
+```sh
+curl -fsSL https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest/download/install-linux.sh | sh
+```
+
+These commands run a script from the latest release. You can also read and save the script first.
+For a specific release, run the saved script with `-Version 0.2.228` in PowerShell or
+`--version 0.2.228` with `sh`, substituting the version you want.
+
+Save your work first. Each script checks the download against the release's `SHA256SUMS.txt`,
+updates the installed copy and reopens it if it was running. Your settings and address books stay in place.
+
+* Windows asks for administrator rights to install in Program Files. The script removes the SmartScreen
+  download mark from the verified program and stops if Smart App Control is on. Portable copies stay separate.
+* macOS installs in `/Applications` or, if you can't write there, `~/Applications`. It clears the quarantine flag.
+* Linux needs Flatpak. It installs for your account. If the window stays open, close it to finish the update.
 
 ## Downloads
 

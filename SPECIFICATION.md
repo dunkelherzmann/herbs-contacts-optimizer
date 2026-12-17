@@ -443,3 +443,14 @@ and each is built and tested on its own system. What differs:
 - On Windows the app draws with Direct3D 12 or Vulkan and never asks for OpenGL.
 - `--self-check` starts the program without a window, tries the core, and says whether it passed; every
   build script ends with it. On Windows it prints nothing; its exit code tells.
+
+## Install
+
+Each release includes the Mac and Windows ZIPs, Linux Flatpak, SHA256SUMS.txt and three scripts
+named install-macos.sh, install-linux.sh and install-windows.ps1. Run `scripts/release.sh VERSION DIRECTORY`
+to stage the scripts and checksums with the packages. Add `--attach` to attach all seven files to an approved draft.
+
+The scripts verify the latest or requested package before closing the installed copy. They wait for
+unsaved work and reopen a running copy after replacement. On Wayland the user closes the window.
+The Mac app goes in Applications (the user's Applications folder if necessary), the Flatpak in the
+user's installation and the Windows executable in Program Files. Contact files and settings stay in place.
