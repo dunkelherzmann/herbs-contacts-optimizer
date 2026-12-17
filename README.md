@@ -156,8 +156,8 @@ curl -fsSL https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/l
 ```
 
 These commands run a script from the latest release. You can also read and save the script first.
-For a specific release, run the saved script with `-Version 0.2.228` in PowerShell or
-`--version 0.2.228` with `sh`, substituting the version you want.
+For a specific release, run the saved script with `-Version 0.2.235` in PowerShell or
+`--version 0.2.235` with `sh`, substituting the version you want.
 
 Save your work first. Each script checks the download against the release's `SHA256SUMS.txt`,
 updates the installed copy and reopens it if it was running. Your settings and address books stay in place.
@@ -171,7 +171,7 @@ updates the installed copy and reopens it if it was running. Your settings and a
 
 Prebuilt files for all three systems are on the [Releases](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest) page, with `SHA256SUMS.txt` to
 check them. They aren't signed by Apple or Microsoft, so each system asks once before opening them, as described
-below. Or [build it yourself](#build-from-source). Releases before 0.2.228 were retired
+below. Or [build it yourself](#build-from-source). Releases before 0.2.235 were retired
 ([docs/releases-retired.md](docs/releases-retired.md)).
 
 ### macOS
