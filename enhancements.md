@@ -261,3 +261,8 @@ Requests in the order received. `- [x]` once shipped, with the version.
 - [x] 2026-12-07: **README in the style of the other apps' pages.** My request was "adopt how they styled their pelican-down / README.md and adapt it to our repos so they show in a similar style". A centred header with the icon, badges, a release button, the window picture in light and dark, a four-part feature table, shortcuts, downloads and builds per system, a Status box and a link back to all of Herb's apps; the facts stay this repo's own. (#69)
 
 - [x] 2026-12-17 **Write in my voice.** Use first person for my decisions in the trackers, documentation and comments. Use `dunkelherzmann` where I need to identify myself.
+
+- [ ] 2026-12-17 **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github", then "in fact, this request applies to all of our apps". Immich² first, then this app, with the wording and steps of Herb's Download Manager's Check for Updates.
+  - [ ] Mac
+  - [ ] Linux
+  - [ ] Windows
