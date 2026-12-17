@@ -138,7 +138,7 @@ unchanged. The formats still to come are listed in [SPECIFICATION.md](SPECIFICAT
 
 Prebuilt files for all three systems are on the [Releases](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest) page, with `SHA256SUMS.txt` to
 check them. They aren't signed by Apple or Microsoft, so each system asks once before opening them, as described
-below. Or [build it yourself](#build-from-source). Releases before 0.2.227 were retired
+below. Or [build it yourself](#build-from-source). Releases before 0.2.228 were retired
 ([docs/releases-retired.md](docs/releases-retired.md)).
 
 ### macOS

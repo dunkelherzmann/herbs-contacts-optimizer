@@ -1,7 +1,7 @@
 # Retired releases
 
-On 2026-12-17 I retired every release before 0.2.227. Its files and the sources it was built from carried my real
-name, so I deleted it from GitHub once [v0.2.227](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/tag/v0.2.227)
+On 2026-12-17 I retired every release before 0.2.228. Its files and the sources it was built from carried my real
+name, so I deleted it from GitHub once [v0.2.228](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/tag/v0.2.228)
 was published and checked. That release has the Mac, Linux and Windows downloads; the newest one is always under
 [Releases](https://github.com/dunkelherzmann/herbs-contacts-optimizer/releases/latest). The tag went with it; its
 commit is still in `main`'s history.
