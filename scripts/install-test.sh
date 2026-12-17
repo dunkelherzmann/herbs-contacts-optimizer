@@ -3,7 +3,7 @@
 set -eu
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export HOME=$work
+export HOME="$work"
 mkdir -p "$work/latest/download" "$work/download/v1.2.3" "$work/Applications"
 case $(uname) in
 Darwin)
@@ -21,18 +21,24 @@ Darwin)
 Linux)
     platform=linux
     package=Herbs-Contacts-Optimizer-1.2.3-Linux.flatpak
-    export FLATPAK_USER_DIR=$work/flatpak
+    export FLATPAK_USER_DIR="$work/flatpak" XDG_DATA_HOME="$work/data"
     id=org.example.HcoFixture$$
     data=$work/.var/app/$id
-    flatpak build-init "$work/build" "$id" org.freedesktop.Sdk org.freedesktop.Platform 25.08
-    mkdir -p "$work/build/files/bin"
-    flatpak build-finish --command=fixture "$work/build"
+    mkdir -p "$work/build/files/bin" "$work/build/export"
+    cat > "$work/build/metadata" <<END
+[Application]
+name=$id
+runtime=org.freedesktop.Platform/x86_64/25.08
+sdk=org.freedesktop.Sdk/x86_64/25.08
+command=fixture
+END
+    # The isolated installation has no runtime. Only inspect the installed files.
     for version in old new; do
         echo "$version" > "$work/build/files/bin/fixture"
         flatpak build-export "$work/repo" "$work/build"
         flatpak build-bundle "$work/repo" "$work/$package" "$id"
         if [ "$version" = old ]; then
-            flatpak install --user --bundle -y "$work/$package"
+            flatpak install --no-deps --user --bundle -y "$work/$package"
         fi
     done
     binary=$work/flatpak/app/$id/current/active/files/bin/fixture
@@ -41,7 +47,7 @@ Linux)
 esac
 mkdir -p "$data"
 echo saved > "$data/settings"
-sed -e "s|^releases=https:.*|releases=file://$work|" -e "s|^dir=/Applications|dir=$work/Applications|" \
+sed -e 's/flatpak install --user/flatpak install --no-deps --user/' -e "s|^releases=https:.*|releases=file://$work|" -e "s|^dir=/Applications|dir=$work/Applications|" \
     -e "s/^id=org.herbscontactsoptimizer.app/id=${id:-unused}/" "$platform/install-$platform.sh" > "$work/install"
 grep -q '^releases=file:' "$work/install"
 cd "$work"
