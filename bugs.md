@@ -93,3 +93,5 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
   - [x] Mac
   - [x] Linux
   - [x] Windows
+- [ ] 2026-12-18 (Linux): **build.sh's Linux self-check fails with rofiles-fuse.** The self-check stops on a rofiles-fuse error, so the Linux build of 0.2.235 had to be checked by other means. *Found in the 0.2.235 release*.
+  - [ ] Linux
