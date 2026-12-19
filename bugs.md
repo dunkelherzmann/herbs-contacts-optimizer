@@ -95,3 +95,5 @@ Reports in the order received. `- [x]` once the fix has shipped, with the versio
   - [x] Windows
 - [ ] 2026-12-18 (Linux): **build.sh's Linux self-check fails with rofiles-fuse.** The self-check stops on a rofiles-fuse error, so the Linux build of 0.2.235 had to be checked by other means. *Found in the 0.2.235 release*.
   - [ ] Linux
+- [x] 2026-12-19 (Mac, *found in the 0.3.0 release*): **The Mac program named my home folder.** Panic messages keep the source files' paths, so the release binary held 76 `/Users/<me>/.cargo/...` paths (0.2.235 shipped them; 0.3.0 was rebuilt by hand without them). `macos/scripts/build.sh` now remaps the toolchain's and the checkout's paths and stops when the program still names the home folder (failed first). Linux (Flatpak) and Windows builds never had them.
+  - [x] Mac
